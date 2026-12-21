@@ -1,0 +1,53 @@
+{
+ "origen": "docs/REFERENCIA_6.md (braille-utils de DAISY y filtros de OpenPrinting). Medidas en mm; papeles como [ancho transversal, largo]; modos: código DP a una cara y a doble cara.",
+ "modelos": [
+  {
+   "clave": "everest-d",
+   "nombre": "Everest-D V5",
+   "continuo": false,
+   "ancho": [130, 297],
+   "largo": [120, 590],
+   "papeles": [],
+   "papeles_cuadernillo": [],
+   "celdas_max": 47,
+   "modos": {"normal": [1, 2], "cuadernillo": [8, 4]},
+   "verificado": true
+  },
+  {
+   "clave": "basic-d",
+   "nombre": "Basic-D V5",
+   "continuo": true,
+   "ancho": [120, 325],
+   "largo": [25.4, 431.8],
+   "papeles": [],
+   "papeles_cuadernillo": [],
+   "celdas_max": 49,
+   "modos": {"normal": [1, 2], "z": [5, 3]},
+   "verificado": false
+  },
+  {
+   "clave": "fanfold-d",
+   "nombre": "FanFold-D V5",
+   "continuo": true,
+   "ancho": [120, 325],
+   "largo": [25.4, 431.8],
+   "papeles": [],
+   "papeles_cuadernillo": [],
+   "celdas_max": 49,
+   "modos": {"normal": [1, 2], "z": [5, 3]},
+   "verificado": false
+  },
+  {
+   "clave": "braillebox",
+   "nombre": "BrailleBox V5",
+   "continuo": false,
+   "ancho": [279.4, 297],
+   "largo": [210, 292.1],
+   "papeles": [[297, 210], [279.4, 215.9], [279.4, 292.1]],
+   "papeles_cuadernillo": [[297, 420]],
+   "celdas_max": 48,
+   "modos": {"normal": [1, 2], "cuadernillo": [8, 4]},
+   "verificado": false
+  }
+ ]
+}

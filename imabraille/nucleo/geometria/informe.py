@@ -1,0 +1,166 @@
+"""Página de texto de una figura: elementos con sus propiedades, claves y escala."""
+
+from imabraille.i18n import CASTELLANO, Contenido
+from imabraille.nucleo.braille.maquetacion import Bloque, Estilo, maquetar
+from imabraille.nucleo.braille.tablas import Tabla, contenido_de
+from imabraille.nucleo.braille.traductor import Traductor
+from imabraille.nucleo.claves_graficas import DISTANCIA_LETRAS_MM
+from imabraille.nucleo.documento_braille import PaginaBraille, PaginaGrafica
+from imabraille.nucleo.funciones.descripcion import describir_decimal, describir_valor, enumerar
+from imabraille.nucleo.funciones.ejes import CADA_LARGA
+from imabraille.nucleo.funciones.informe import Seccion
+from imabraille.nucleo.funciones.paginas import NOMBRES_TRAMA
+from imabraille.nucleo.funciones.textos import texto as texto_funciones
+
+from .elementos import Angulo, Circular, Elemento, Elipse, Lineal, Poligono, Punto, TipoLinea
+from .exactos import a_valor
+from .figura import FiguraTactil
+from .propiedades import nombre_lado, nombre_vertice, propiedades
+from .textos import nombrar_todos, texto
+
+
+def redactar_figura(
+    dibujo: FiguraTactil, idioma: Contenido = CASTELLANO
+) -> tuple[Seccion, ...]:
+    """Un apartado por elemento y, detrás, claves, rellenos, símbolos y escala."""
+    elementos = dibujo.figura.elementos
+    nombres = nombrar_todos(elementos, idioma)
+    secciones = [
+        Seccion(nombre[0].upper() + nombre[1:], _elemento(e, dibujo.figura.ejes, idioma))
+        for e, nombre in zip(elementos, nombres)]
+    rellenos = tuple(
+        texto(
+            "relleno", idioma, trama=texto_funciones(NOMBRES_TRAMA[e.trama], idioma), region=nombre)
+        for e, nombre in zip(elementos, nombres)
+        if isinstance(e, Poligono | Circular | Elipse) and e.trama)
+    secciones += [
+        Seccion(texto(clave, idioma), frases)
+        for clave, frases in (
+            ("claves", _claves(dibujo, idioma)), ("rellenos", rellenos),
+            ("simbolos", _simbolos(elementos, idioma)), ("escala", _escala(dibujo, idioma)))
+        if frases]
+    return tuple(secciones)
+
+
+def componer_figura(dibujo: FiguraTactil, tabla: Tabla, titulo: str = "") -> list[PaginaBraille]:
+    """Páginas de texto, en el idioma de la tabla, y la figura en la última.
+
+    Lanza `ErrorTraduccion` si no se puede pasar a braille.
+    """
+    traductor, idioma = Traductor(), contenido_de(tabla)
+    frases = [(titulo or texto("titulo", idioma), Estilo.TITULO)]
+    for seccion in redactar_figura(dibujo, idioma):
+        frases.append((seccion.titulo, Estilo.TITULO))
+        frases += [(frase, Estilo.LISTA) for frase in seccion.frases]
+    bloques = [Bloque(traductor.a_braille(frase, tabla), estilo, frase) for frase, estilo in frases]
+    pagina = dibujo.escala.pagina
+    return [
+        *maquetar(bloques, pagina.caracteres_por_linea, pagina.lineas_por_pagina),
+        PaginaGrafica(dibujo.malla)]
+
+
+def _elemento(e: Elemento, ejes: bool, idioma: Contenido) -> tuple[str, ...]:
+    """Posición, si hay ejes o no tiene otros datos, medidas y marcas."""
+    frases = []
+    if isinstance(e, Punto):
+        frases.append(texto("coordenadas", idioma, **_coordenadas(e, idioma)))
+    elif ejes or (isinstance(e, Lineal) and e.tipo is not TipoLinea.SEGMENTO):
+        for que, nombre, punto in _puntos(e):
+            quien = f"{texto(que, idioma).capitalize()} {nombre}".strip()
+            frases.append(
+                texto("posicion", idioma, quien=quien, **_coordenadas(punto, idioma)))
+    frases += [
+        texto(p.medida.value, idioma, de=p.de, v=describir_valor(p.valor, idioma))
+        for p in propiedades(e)]
+    return (*frases, *frases_marcas(e, idioma))
+
+
+def _coordenadas(punto: Punto, idioma: Contenido) -> dict[str, str]:
+    return {
+        eje: describir_valor(a_valor(v), idioma) for eje, v in (("x", punto.x), ("y", punto.y))}
+
+
+def _puntos(e: Elemento) -> list[tuple[str, str, Punto]]:
+    """Los que sitúan el elemento en el plano."""
+    if isinstance(e, Poligono):
+        return [("vertice", nombre_vertice(e, i), v) for i, v in enumerate(e.vertices)]
+    if isinstance(e, Circular | Elipse):
+        return [("centro", e.centro.nombre, e.centro)]
+    if isinstance(e, Angulo):
+        return [("vertice", e.vertice.nombre, e.vertice)]
+    if isinstance(e, Lineal):
+        return [("punto", p.nombre or str(i), p) for i, p in enumerate((e.inicio, e.fin), 1)]
+    return []
+
+
+def frases_marcas(e: Elemento, idioma: Contenido) -> list[str]:
+    """Lados iguales y paralelos y ángulos rectos marcados."""
+    def trazos(n: int) -> str:
+        return texto("un_trazo", idioma) if n == 1 else texto("trazos", idioma, n=n)
+
+    frases = []
+    if isinstance(e, Lineal):
+        if e.iguales:
+            frases.append(texto("segmento_iguales", idioma, n=trazos(e.iguales)))
+        if e.paralelo:
+            frases.append(texto("segmento_paralelo", idioma))
+    elif isinstance(e, Poligono):
+        for n in sorted(set(e.iguales) - {0}):
+            lados = [nombre_lado(e, i) for i, suyos in enumerate(e.iguales) if suyos == n]
+            frases.append(texto(
+                "marca_iguales", idioma, n=trazos(n), lados=enumerar(lados, idioma)))
+        if e.paralelos:
+            lados = [nombre_lado(e, i) for i in e.paralelos]
+            frases.append(texto("marca_paralelos", idioma, lados=enumerar(lados, idioma)))
+        if e.rectos:
+            vertices = [nombre_vertice(e, i) for i in e.rectos]
+            frases.append(texto("marca_recto", idioma, vertices=enumerar(vertices, idioma)))
+    return frases
+
+
+def _claves(dibujo: FiguraTactil, idioma: Contenido) -> tuple[str, ...]:
+    """«a: vértice A». Si la malla no admite letras, el orden de los rombos."""
+    que = {c.que: texto(c.que, idioma) for c in dibujo.claves}
+    if not dibujo.claves:
+        return ()
+    if dibujo.escala.pagina.distancia_mm == DISTANCIA_LETRAS_MM:
+        return tuple(f"{c.clave}: {que[c.que]} {c.nombre}" for c in dibujo.claves)
+    en_orden = sorted(dibujo.claves, key=lambda c: (c.fila, c.columna))
+    nombres = enumerar([f"{que[c.que]} {c.nombre}" for c in en_orden], idioma)
+    return (texto("rombos", idioma, claves=nombres),)
+
+
+def _simbolos(elementos: tuple[Elemento, ...], idioma: Contenido) -> tuple[str, ...]:
+    """Solo los que se usan en la figura."""
+    lineales = [e for e in elementos if isinstance(e, Lineal)]
+    poligonos = [e for e in elementos if isinstance(e, Poligono)]
+    angulos = [e for e in elementos if isinstance(e, Angulo)]
+    curvas = [e for e in elementos if isinstance(e, Circular | Elipse)]
+    usados = {
+        "ley_punto": any(isinstance(e, Punto) for e in elementos)
+        or any(e.marcar_puntos for e in lineales) or any(e.marcar_vertices for e in poligonos),
+        "ley_centro": any(e.marcar_centro for e in poligonos + curvas)
+        or any(e.centro.nombre for e in curvas),
+        "ley_recto": any(e.rectos for e in poligonos) or any(e.recto for e in angulos),
+        "ley_angulo": any(not e.recto for e in angulos),
+        "ley_iguales": any(any(e.iguales) for e in poligonos) or any(e.iguales for e in lineales),
+        "ley_paralelos": any(e.paralelos for e in poligonos) or any(e.paralelo for e in lineales),
+        "ley_sigue": any(e.tipo is not TipoLinea.SEGMENTO for e in lineales),
+    }
+    return tuple(texto(clave, idioma) for clave, usado in usados.items() if usado)
+
+
+def _escala(dibujo: FiguraTactil, idioma: Contenido) -> tuple[str, ...]:
+    def n(numero: float) -> str:
+        return describir_decimal(numero, idioma)
+
+    escala = dibujo.escala
+    frases = [
+        texto("pagina_siguiente", idioma),
+        texto("unidad", idioma, mm=n(round(escala.mm_por_unidad_x, 2)))]
+    if dibujo.figura.mm_por_unidad is not None:
+        frases.append(texto("redondeo", idioma, mm=n(escala.pagina.distancia_mm)))
+    if dibujo.figura.ejes:
+        paso = escala.ventana.paso_x
+        frases.append(texto("ejes", idioma, paso=n(paso), larga=n(CADA_LARGA * paso)))
+    return tuple(frases)

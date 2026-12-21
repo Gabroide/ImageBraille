@@ -1,0 +1,670 @@
+# Manual de ImaBraille
+
+ImaBraille convierte las líneas de una imagen en puntos braille y los imprime en una Index Everest-D V5 (y, de forma experimental, en otros modelos Index V5). También pasa textos y documentos completos a braille, estudia funciones matemáticas y dibuja gráficas, figuras geométricas y gráficos estadísticos táctiles. Todo se puede hacer con el teclado. La interfaz está en castellano, catalán, euskera y gallego; F1 abre este manual en el idioma de la interfaz.
+
+## Abrir el programa
+Abra `ImaBraille.exe`. Debe estar en su carpeta, junto a `_internal`: no mueva el archivo suelto.
+
+Con una imagen, la ventana tiene cinco paneles: opciones, líneas, rótulos, regiones y vista. Pase de uno a otro con F6 y Mayús+F6. La barra de estado muestra cada aviso.
+
+![Ventana principal con una imagen abierta. A la izquierda, el panel de opciones: papel A4 vertical, margen de 10 mm, distancia de 2 mm, preajuste Dibujo de líneas y opciones de detección. En el centro, el panel de líneas con 4 líneas activadas y, debajo, el de rótulos con el rótulo a: CASA. A la derecha, el panel de regiones con 3 regiones y la vista de puntos con el dibujo de una casa. La barra de estado dice: Detección terminada.](manual/capturas/es/principal.png)
+
+## Uso paso a paso
+1. **Abra una imagen** con Ctrl+O (PNG, JPG, BMP, TIFF o WebP). Funcionan mejor los dibujos de líneas oscuras sobre fondo claro.
+2. **Elija el papel** en el panel de opciones: tamaño, orientación, margen y distancia entre puntos. Hágalo antes de editar: cambiarlo después borra los puntos editados a mano, y el programa pide confirmación.
+3. **Elija un preajuste**. El cálculo empieza solo tras cada cambio. La barra de estado avisa al terminar.
+4. **Revise las líneas** en el panel de líneas. Cada fila dice número, orientación, longitud, color y si está activada; si no lo está, dice por qué. Con Espacio activa o desactiva la línea elegida. Lo que decida a mano manda sobre los filtros; «Quitar ajustes manuales» lo anula.
+5. **Revise los rótulos y las regiones**, si los hay: vea las dos secciones siguientes.
+6. **Edite los puntos** en la vista: mueva el cursor con las flechas y ponga o quite puntos con Espacio.
+7. **Guarde el proyecto** con Ctrl+S. Conserva la imagen, las opciones, los rótulos, las tramas y la edición, pero no el historial de deshacer.
+8. **Imprima** con Ctrl+P. Lea el resumen, elija por dónde enviar, las copias y los impactos, y pulse Enviar. Con Ctrl+Mayús+X se exporta sin imprimir: vea «Formatos de exportación».
+
+## Rótulos de la imagen
+Al abrir una imagen, el programa busca el texto que contiene con el reconocimiento de texto (OCR) de Windows. Cada rótulo encontrado se quita del dibujo, para que sus letras no salgan como puntos, y recibe una clave: a, b, c… Al imprimir o exportar sale antes una página de texto con la leyenda, por ejemplo «a: Río Ebro».
+
+El reconocimiento se equivoca: **revise siempre la lista** del panel de rótulos. Cada fila dice la clave, el texto, dónde está, la confianza y si se omite del dibujo. La confianza es una estimación del programa.
+
+- **Corregir el texto**: F2.
+- **Borrar un rótulo**: Supr. Lo que haya en su zona vuelve a detectarse como líneas. Sirve para quitar los falsos.
+- **Añadir uno que falta**: en la vista, lleve el cursor a su sitio o seleccione la zona con Mayús y las flechas. Después pulse «Añadir en la posición marcada».
+- **Dibujar como líneas**: el rótulo se dibuja con puntos, sin clave ni leyenda.
+- **Buscar ahora** (Alt+H): repite la búsqueda, por ejemplo con otro idioma. Conserva los rótulos corregidos o escritos a mano.
+
+Para que no busque nada, desmarque «Buscar rótulos al abrir una imagen» (Alt+B). La elección y el idioma se recuerdan.
+
+### Instalar el idioma del reconocimiento
+Si el idioma no está en Windows, la lista lo dice y el panel explica qué hacer. Hay dos formas:
+- En Windows: Configuración, Hora e idioma, Idioma y región. Añada el idioma con su reconocimiento de texto.
+- En PowerShell abierto como administrador:
+
+```powershell
+Add-WindowsCapability -Online -Name "Language.OCR~~~es-ES~0.0.1.0"
+```
+Para el catalán, el euskera o el gallego, cambie `es-ES` por `ca-ES`, `eu-ES` o `gl-ES`, si Windows lo ofrece. Después reinicie el programa. Si Windows no tiene el idioma de los contenidos, el programa usa el castellano y lo avisa. Tesseract, que es opcional, sí tiene los cuatro idiomas (ver «Instalar Tesseract»).
+
+### Claves braille en el dibujo
+- **A 2,5 mm**, la clave se escribe con letras braille. Tras la z siguen aa, ab… Es la distancia recomendada si hay rótulos.
+- **A 2,0 y 1,6 mm** no caben letras: en cada sitio hay un rombo, y la leyenda sigue el orden de lectura, de arriba abajo y de izquierda a derecha.
+
+Si la clave no cabe en el sitio del rótulo, se pone en el hueco libre más cercano, unida con una línea guía de puntos. Si tampoco cabe, el programa avisa y la clave solo sale en la leyenda. Para hacer sitio, use 2,5 mm con papel A3 o quite líneas.
+
+## Regiones y tramas
+Una región es una zona encerrada por las líneas del dibujo, como un país en un mapa. El panel de regiones las numera en orden de lectura y dice su nombre, su trama, su superficie y sus vecinas.
+
+1. Elija una región en la lista: la vista la resalta.
+2. Elija su trama. Supr la quita.
+3. Cambie el nombre con F2. Si hay un rótulo dentro, la región ya lleva su texto; con el nombre vacío se vuelve a él.
+
+«Asignar tramas automáticamente» da una trama a las regiones que no la tienen, distinta de la de sus vecinas, y deja sin ella las pequeñas.
+
+| Trama | Cómo se nota |
+|---|---|
+| Punteado disperso | Puntos sueltos, separados |
+| Punteado denso | Puntos sueltos, más juntos |
+| Rayado horizontal, vertical o diagonal | Líneas en esa dirección |
+| Cuadrícula | Líneas horizontales y verticales cruzadas |
+
+La trama deja un margen vacío junto a las líneas y las claves, para que se sigan notando. La leyenda dice qué región lleva cada una, por ejemplo «Rayado horizontal: Francia».
+
+El programa avisa si dos regiones vecinas llevan la misma trama, si hay más de 5 distintas o si una región es demasiado pequeña. Si una zona no aparece en la lista, su contorno está abierto: actívelo en el panel de líneas o pruebe otro preajuste.
+
+Los rótulos y las tramas solo funcionan con imágenes sueltas, no con las de un documento ni con la orden `convertir`.
+
+## Cargar un documento
+Sirven `.docx`, `.odt`, `.pdf` (también escaneados), `.txt` y `.html`. Los `.doc` y `.rtf` se guardan antes como `.docx`.
+
+1. **Cargue el documento** con Ctrl+Mayús+O. Aparece la lista de bloques: títulos, párrafos, listas e imágenes, en orden.
+2. **Elija la tabla braille, el preajuste de las imágenes y el papel**. Cambiar el papel borra los puntos editados a mano en las imágenes, y el programa pide confirmación.
+3. **Revise las imágenes**. En la lista, Espacio incluye u omite la imagen elegida y Entrar la abre en el editor, con sus propias opciones y puntos. Escape vuelve al documento.
+4. **Convierta** con F5. El resumen dice cuántas páginas salen y los avisos.
+5. **Imprima** con Ctrl+P, **exporte** con Ctrl+Mayús+X o **guarde el proyecto** con Ctrl+S. El proyecto conserva el documento y la edición de cada imagen.
+
+### Texto e imágenes no comparten página
+Cada imagen ocupa una página entera. La página de texto anterior termina con «Figura 1» y su texto alternativo, y el texto sigue en una página nueva. La impresora no tiene documentado cómo mezclar los dos modos en una hoja.
+
+Al imprimir, también a doble cara, cada tramo de texto o de gráficos se envía como un trabajo aparte, en orden. Si se guarda en archivo, salen `nombre-1.prn`, `nombre-2.prn` y siguientes.
+
+### Qué no se carga
+- Las notas al pie y las imágenes EMF, WMF, SVG o dañadas: el programa avisa.
+- El número de las listas numeradas de DOCX, ODT y HTML. En TXT y PDF se conserva.
+- En HTML, las imágenes de Internet.
+- En PDF los títulos y párrafos se deducen de la letra y la posición: revise el orden. Los encabezados y números de página salen como texto.
+
+### PDF escaneados
+Si alguna página del PDF es una imagen, sin texto, el programa ofrece reconocerla. Solo desde la ventana principal: el lote y la orden `convertir` cargan el PDF sin reconocer.
+
+1. **Elija las páginas y el motor**. La lista trae marcadas todas las escaneadas. El motor es el OCR de Windows o Tesseract, si está instalado. El idioma es el de los textos (menú Accesibilidad, Idioma). Pulse «Reconocer» o, para cargar el PDF sin ellas, «No reconocer».
+2. **Espere**. El progreso dice qué página se reconoce; Cancelar detiene el trabajo.
+3. **Revise el texto de cada página**. Es un texto editable: un párrafo por línea, «# » delante de un título (una almohadilla por nivel), «- » delante de un elemento de lista y «[Imagen 1]» donde va una figura; si borra esa línea, la figura no se incluye. F7 lleva a la siguiente palabra dudosa y Mayús+F7 a la anterior; la lista «Palabras dudosas» también las muestra. «Aceptar página» pasa a la siguiente. Cancelar, tras confirmarlo, carga el PDF sin el texto reconocido.
+
+El programa reconstruye párrafos, títulos, listas, dos columnas y figuras, y une las palabras partidas con guion al final de la línea. Es una estimación: revise siempre el resultado. Las palabras dudosas son una ayuda, no una garantía: también puede haber errores sin marcar. El texto revisado se guarda en el proyecto.
+
+![Diálogo Reconocer páginas escaneadas. Dice que estas páginas no tienen texto y pide marcar las que se quieren reconocer; la Página 1 está marcada. En Motor de reconocimiento está elegido OCR de Windows y Tesseract está desactivado, con la nota de que no está instalado. Botones Reconocer y No reconocer.](manual/capturas/es/escaneado.png)
+
+### Instalar Tesseract (opcional)
+Tesseract es otro motor de reconocimiento, libre. Suele reconocer mejor que el de Windows, da una confianza real de cada palabra y tiene catalán, euskera y gallego.
+
+1. Descargue el instalador de Windows desde la página del proyecto Tesseract (enlace «Tesseract at UB Mannheim» de su documentación) e instálelo.
+2. En el instalador, en «Additional language data», marque «Spanish», «Catalan», «Basque» y «Galician». Sus códigos son `spa`, `cat`, `eus` y `glg`. Si ya lo tiene instalado, copie los archivos `.traineddata` que falten en la carpeta `tessdata` de Tesseract.
+3. Añada la carpeta de Tesseract (normalmente `C:\Program Files\Tesseract-OCR`) a la variable `Path` de Windows y reinicie el programa.
+
+Si se usa el código fuente, instale además el paquete con `pip install -e ".[ocr]"`. El ejecutable lo incluye solo si se creó con ese paquete instalado. Sin Tesseract, la opción aparece desactivada y lo explica.
+
+## Convertir varios archivos a la vez
+«Convertir por lotes» (Ctrl+B, en el menú Archivo) convierte todas las imágenes y los documentos de una carpeta con las mismas opciones.
+
+1. Pulse «Elegir carpeta» o «Elegir archivos». «Incluir subcarpetas» busca también dentro de ellas. La lista muestra lo que se convertirá.
+2. Compruebe la carpeta de salida. Se propone `braille`, dentro de la carpeta elegida.
+3. Elija el papel, el preajuste, la tabla braille de los documentos y el formato: `.ibe`, `.brf`, `.bra` o `.pdf`, que es la copia en tinta.
+4. Pulse Empezar. El programa dice cada archivo que termina. Cancelar o Escape paran el lote y conservan lo ya convertido.
+5. Al terminar, lea el resultado. Desde ahí se abre la carpeta de salida, se ve el informe y se imprime todo.
+
+- **Si un archivo falla**, el lote sigue con el siguiente. El informe, `informe_lote.txt`, dice la causa y los avisos de cada uno.
+- **Nunca se sustituye un archivo**: si el nombre ya existe, el nuevo lleva un número.
+- **Todo se guarda en una sola carpeta**, también lo que estaba en subcarpetas.
+- **No se buscan rótulos ni se ponen tramas.** Para eso, abra la imagen suelta.
+- **Para tener el braille y la copia en tinta**, haga dos lotes: uno en `.ibe` y otro en `.pdf`.
+
+![Diálogo Convertir por lotes. A la izquierda, los botones Elegir carpeta y Elegir archivos, la casilla Incluir subcarpetas, la lista de archivos que se convertirán, todavía vacía, y la carpeta de salida. A la derecha, papel, orientación, margen, distancia, preajuste, tabla braille de los documentos, formato de salida (.ibe), progreso y resultado. Abajo, Empezar y Cancelar.](manual/capturas/es/lotes.png)
+
+## Menú Texto: tratamiento de textos
+Se abre con Ctrl+T, en otra ventana con dos áreas: texto en tinta y braille. Usa el papel elegido en la ventana principal.
+
+1. Escriba el texto o ábralo con Ctrl+O (`.txt`, `.brf` o `.bra`).
+2. Elija la tabla, el sentido (texto a braille o braille a texto) y la representación del braille.
+3. Pulse F5. El foco pasa al resultado, que ya está repartido en líneas y páginas.
+4. Guarde el texto en tinta con Ctrl+S, exporte el braille con Ctrl+Mayús+X o imprímalo con Ctrl+P.
+
+Si la conversión sustituye algo escrito a mano, el programa pide confirmación. De braille a texto, lo que no se puede traducir aparece como `\456/` (los puntos del signo) y el programa dice en qué línea está.
+
+![Ventana Tratamiento de textos. Arriba, las listas Tabla (Español), Sentido (Texto a braille) y Representación del braille (Unicode) y el botón Convertir. Debajo, dos áreas: a la izquierda, el texto en tinta «ImaBraille. Braille 2026.»; a la derecha, el mismo texto en braille Unicode. La barra de estado da las líneas y los caracteres de cada área.](manual/capturas/es/textos.png)
+
+## Menú Matemáticas: gráficas de funciones
+«Nueva gráfica» (Ctrl+M) abre un asistente para dibujar hasta 3 funciones. El título dice el paso en que está. Alt+S pasa al siguiente y Alt+A vuelve al anterior. La gráfica usa el papel elegido en la ventana principal: elíjalo antes.
+
+1. **Tipo de función**: elija una función o una función a trozos, y su tipo.
+2. **Parámetros**: escriba los valores. El cuadro «Fórmula resultante» dice cómo queda. Si un valor no es válido, el error se lee al salir del campo.
+3. **Tramos**: solo en las funciones a trozos.
+4. **Funciones**: la lista de las que lleva la gráfica, 3 como máximo. «Añadir» y «Editar» abren los pasos anteriores. «Cambiar estilo» elige la línea: continua, discontinua o punteada; si otra función ya la lleva, se intercambian.
+5. **Estudio**: se calcula solo; puede tardar unos 15 segundos por función. Con varias, hay un nodo para cada una y otro con los puntos de corte. Se recorre con las flechas. Ctrl+C copia un apartado y Ctrl+Mayús+C, todo.
+6. **Regiones**: opcional; Alt+S lo salta. Una región puede estar bajo una curva, entre dos funciones o ser la solución de una inecuación, y se rellena con una trama. Entre dos funciones se proponen como límites sus dos primeros cortes. Si al terminar se avisa de que es demasiado pequeña para la trama, use un rango menor de x y de y.
+7. **Ventana y opciones**: la parte del plano que se dibuja, el paso de las marcas, los puntos notables, la cuadrícula, las asíntotas y la tabla braille, que también decide el idioma del texto.
+
+«Ver fórmulas» elige si las fórmulas se leen en pantalla con palabras («x al cuadrado», «x menor que 10») o con signos («x²», «x < 10»). Con signos, `x ∈ ℝ` significa todos los números reales, y `f(x) → 2`, que la función tiende a 2. En braille van siempre con palabras.
+
+Al terminar, la gráfica se abre en su propia ventana, con el mismo editor de puntos que las imágenes. Desde ahí se puede:
+- **Guardar el proyecto** con Ctrl+S. Conserva las funciones, las regiones, la ventana, las opciones y los puntos editados. Se abre con Ctrl+Mayús+P desde la ventana principal; el estudio se vuelve a calcular.
+- **Imprimir** con Ctrl+P o **exportar** con Ctrl+Mayús+X: salen las páginas con el estudio, la escala y la leyenda, y después la gráfica.
+- **Exportar en tinta** una imagen PNG para quien ve. No lleva los puntos editados a mano.
+
+![Primer paso del asistente Nueva gráfica: «Paso 1 de 6. Tipo de función». Tiene las listas Definición (una función), Tipo de función (Lineal) y Ver fórmulas (con palabras), y los botones Anterior, Siguiente y Cancelar.](manual/capturas/es/grafica.png)
+
+### Varias funciones
+Se llaman a, b y c. Cada una lleva su clave junto a la curva y un estilo de línea distinto: continua, discontinua o punteada. Las claves son letras solo a 2,5 mm; con otra distancia son rombos iguales, y la leyenda da su orden de arriba abajo. Cada corte entre dos curvas lleva un aspa, y la página de texto da sus coordenadas.
+
+Ejemplo, x² y x + 2 con la zona que encierran:
+1. Elija una función cuadrática con a = 1, b = 0 y c = 0.
+2. En el paso Funciones pulse Añadir y elija una lineal con m = 1 y n = 2.
+3. En el estudio, el nodo de los puntos de corte dice (−1, 1) y (2, 4).
+4. En Regiones pulse Añadir, elija entre dos funciones y una trama. Los límites propuestos ya son −1 y 2.
+5. En el último paso, reduzca el rango: x de −3 a 3 e y de −1 a 6. Con el rango automático la zona puede quedar pequeña para la trama.
+
+### Recorrer la gráfica con el teclado
+En la ventana de la gráfica, F8 entra en el modo exploración. Las flechas izquierda y derecha siguen la curva y el programa dice x, y y si crece o decrece. Avisa de los puntos notables, las uniones de tramos, las discontinuidades y las zonas fuera del dominio o de la ventana.
+
+- **Ctrl+Izquierda y Ctrl+Derecha** saltan de un punto notable a otro.
+- **Arriba y Abajo** cambian de función sin cambiar x.
+- **Ctrl+I** repite el anuncio y **Ctrl+R** lee el resumen del estudio.
+- **El paso** se elige en el menú Explorar: una décima de marca, una marca entera u otro valor.
+
+Los anuncios van en el idioma de la tabla braille elegida. F8 o Escape vuelven a la edición de puntos. Espacio y Supr cambian puntos también durante la exploración.
+
+### Oír la gráfica
+F9 reproduce un barrido de izquierda a derecha de la función activa, la de la exploración. Mayús+F9 reproduce todas a la vez, cada una con su timbre. Escape lo corta. El tono es más agudo cuanto mayor es y, y el sonido pasa del oído izquierdo al derecho: se aprecia mejor con auriculares.
+
+| Se oye | Significa |
+|---|---|
+| Un clic | La curva cruza el eje x |
+| Una campana | Máximo o mínimo |
+| Dos clics seguidos | Discontinuidad |
+| Silencio | Fuera del dominio |
+| Tono que tiembla | La curva sale de la ventana por arriba o por abajo |
+
+En la exploración, cada paso suena con un tono corto. En el menú Sonido se exporta el barrido a un archivo WAV y se abren las opciones: duración, frecuencias, volumen, señales y tono de cada paso. Valen para todas las gráficas y se recuerdan.
+
+Si no hay ningún dispositivo de audio, el programa avisa; la exportación a WAV sigue funcionando. Si conecta uno con el programa abierto, reinícielo.
+
+### Tipos de función
+| Tipo | Forma | Condiciones |
+|---|---|---|
+| Lineal | m·x + n | |
+| Cuadrática | a·x² + b·x + c | a distinto de 0 |
+| Polinómica | coeficientes desde el término independiente, separados por `;` | grado de 1 a 6 |
+| Racional | un polinomio partido por otro | grado 4 como máximo |
+| Exponencial | a·b^(c·x + d) + k | b positiva y distinta de 1 |
+| Logarítmica | a·log_b(c·x + d) + k | b positiva y distinta de 1 |
+| Trigonométrica | A·f(B·x + C) + D | f es seno, coseno o tangente; B distinto de 0 |
+| Valor absoluto | a·\|x − h\| + k | |
+| Raíz | a·ⁿ√(x − h) + k | n entero, 2 o más |
+| Expresión libre | la que escriba | vea la tabla siguiente |
+
+Ejemplo de polinómica: `-4; 0; 1` es x² − 4. Los valores admiten coma decimal, fracciones (`3/4`), `pi` y `e`.
+
+### Qué se puede escribir en una expresión
+| Se escribe | Significa |
+|---|---|
+| `+` `-` `*` `/` `^` y paréntesis | Operaciones; `x^2` es x al cuadrado |
+| `2x`, `3(x+1)` | La multiplicación se puede omitir. `1/2x` es un medio por x |
+| `sen(x)` o `sin(x)`, `cos(x)`, `tan(x)` | Trigonométricas, en radianes |
+| `ln(x)`, `log(x; 10)` | Logaritmo neperiano y logaritmo con su base, que es obligatoria |
+| `raiz(x)`, `raiz(x; 3)` | Raíz cuadrada y raíz de otro índice |
+| `abs(x)`, `exp(x)` | Valor absoluto y e elevado a x |
+
+Las funciones llevan siempre paréntesis y la variable es `x`. Para la raíz cúbica de números negativos use `raiz(x; 3)`: `x^(1/3)` solo vale desde 0.
+
+### Funciones a trozos
+Cada tramo tiene su función, un límite inferior y otro superior. Un límite puede ser un número, incluido o excluido, o infinito.
+
+Por ejemplo, x² si x es menor que 0, y x + 1 si es mayor o igual que 0:
+1. Elija «función a trozos», tipo cuadrática, y siga. Desmarque «El límite superior es más infinito», escriba 0 y déjelo excluido.
+2. En la lista de tramos pulse Añadir. Elija lineal; el límite inferior ya es 0, incluido. Escriba 1 en la ordenada en el origen.
+3. En la lista puede editar, subir, bajar o eliminar tramos. Pulse Siguiente para ver el estudio.
+
+Dos tramos no se pueden solapar ni incluir el mismo punto. Puede haber huecos: quedan fuera del dominio. Un tramo no puede ser un solo punto.
+
+### Símbolos táctiles
+Cada X es un punto en relieve.
+
+| Símbolo | Forma | Significado |
+|---|---|---|
+| Cuadrado relleno | 3 por 3 puntos | Extremo de tramo o de dominio incluido |
+| Cuadrado hueco | 5 por 5 puntos, vacío por dentro | Punto excluido: la curva llega, pero ese punto no es de la función |
+| Aspa | 3 por 3 puntos, en forma de X | Punto notable: raíz, máximo, mínimo o inflexión |
+| Línea continua | | La curva y los ejes |
+| Línea de puntos muy espaciados | Un punto y tres huecos | Asíntota |
+| Marca corta en un eje | Un punto a cada lado | Un paso de la escala |
+| Marca larga en un eje | Dos puntos a cada lado | Cinco pasos |
+| Punta de flecha | | Sentido positivo del eje |
+| Puntos sueltos | | Cuadrícula, en los cruces de las marcas largas |
+
+```
+Incluido   Excluido   Notable
+XXX        XXXXX      X.X
+XXX        X...X      .X.
+XXX        X...X      X.X
+           X...X
+           XXXXX
+```
+
+La página de texto lleva la escala, la leyenda y los puntos de izquierda a derecha con sus coordenadas, porque los rótulos no caben en la gráfica.
+
+### Limitaciones
+- **Resultados aproximados**: si un cálculo exacto tarda más de 3 segundos, se hace con números. El estudio dice qué apartados son aproximados; en ellos podría faltar algo.
+- **Infinitos puntos**: de una función periódica se detalla un periodo. Si no es periódica, como `x*sen(x)`, se estudian unos 100 puntos.
+- **Detalles aplastados**: si la función crece mucho, la propuesta automática deja pequeña la parte central. Reduzca el rango en el último paso.
+- **Símbolos muy juntos**: si dos no caben, se dibuja el más importante. El otro sigue en la lista de puntos, y el programa avisa.
+- **Ventana**: se rechaza si las marcas quedan demasiado juntas o un periodo ocupa menos de 8 puntos.
+- **Fórmulas en braille con palabras**: todavía no se usan los signos del código matemático.
+- **Símbolos sin comprobar en papel**: revise una prueba impresa antes de usarlos en clase.
+
+## Figuras geométricas
+«Nueva figura» (Ctrl+Mayús+M, en el menú Matemáticas) abre un asistente de tres pasos. Usa el papel elegido en la ventana principal.
+
+1. **Plano**: si se dibujan los ejes, la escala y la tabla braille, que decide también el idioma del texto. La escala puede ajustarse a la página o ser real, para medir con regla: entonces se escribe cuántos milímetros mide 1 unidad.
+2. **Elementos**: la lista de la figura. «Añadir» abre un diálogo donde se elige el elemento, cómo se define y sus datos. También se puede editar, eliminar, subir y bajar.
+3. **Propiedades**: las medidas de la figura y los avisos, en un árbol. Ctrl+C copia un apartado y Ctrl+Mayús+C, todo.
+
+### Elementos
+| Elemento | Cómo se define |
+|---|---|
+| Punto | Sus coordenadas |
+| Segmento | Dos puntos; un punto, dirección y longitud; o la altura desde un punto a una base |
+| Recta y semirrecta | Dos puntos, o un punto y una dirección |
+| Triángulo | Tres lados; dos lados y el ángulo que forman; un lado y sus dos ángulos; dos lados y el ángulo opuesto al primero; o tres vértices |
+| Rectángulo, cuadrado, rombo, paralelogramo y trapecio | Sus lados, ángulos, altura o diagonales |
+| Polígono | Sus vértices en orden |
+| Polígono regular | Número de lados, de 3 a 30, y lado o radio |
+| Circunferencia y círculo | Centro y radio, o tres puntos |
+| Arco y sector | Centro, radio y ángulos |
+| Elipse | Centro, semiejes y giro |
+| Ángulo marcado | El vértice y un punto de cada lado |
+
+El círculo y el sector se pueden rellenar; la circunferencia y el arco son solo la línea. Los ángulos van en grados.
+
+### Escribir puntos y marcas
+Un punto se escribe de tres formas:
+- **El nombre** de uno ya definido: `A`. Solo valen los de elementos anteriores de la lista.
+- **Sus coordenadas**, separadas por punto y coma: `2; 3`.
+- **Nombre y coordenadas**, para poder usarlo después: `A = 2; 3`.
+
+Los lados y los vértices que llevan marca se escriben separados por comas, `AB, CD`, o con la palabra `todos`.
+
+| Marca | Cómo se nota |
+|---|---|
+| Ángulo recto | Un cuadrado en el vértice |
+| Lados iguales | Uno, dos o tres trazos cortos que cruzan el lado |
+| Lados paralelos | Una flecha en el lado |
+| Relleno | Una trama, como en las regiones de una imagen |
+
+Los puntos con nombre llevan claves braille: letras a 2,5 mm y rombos a 2,0 y 1,6 mm. La página de texto dice a qué corresponde cada una.
+
+Si otro elemento usa los puntos del que quiere eliminar o mover, el programa no lo permite y dice por qué. Si hay dos triángulos con las medidas dadas, pregunta cuál.
+
+### Ejemplo: triángulo rectángulo con su altura
+1. En Elementos pulse Añadir y elija triángulo, «dos lados y el ángulo que forman». Escriba b = 4, A = 90 y c = 4. Los vértices se llaman A, B y C.
+2. En «Vértices con marca de ángulo recto» escriba `A`. En «Lados iguales, con 1 trazo» escriba `AB, CA`. Acepte.
+3. Añada un segmento definido por «altura, perpendicular desde un punto»: desde `A`, con la base de `B` a `C`.
+4. Pulse Siguiente, revise las propiedades y pulse Terminar.
+
+La figura se abre en su propia ventana, con el editor de puntos. Se guarda, se exporta y se imprime como una gráfica. De una figura guardada se pueden cambiar los puntos, pero no los elementos.
+
+## Gráficos estadísticos
+«Nuevo gráfico estadístico» (Ctrl+Alt+M, en el menú Matemáticas) abre un asistente de tres pasos.
+
+1. **Datos**: escríbalos o péguelos, uno por línea, o pulse «Importar CSV o XLSX». El programa dice cuántos datos y series ha leído. Si hay un error, dice su línea y su columna.
+2. **Gráfico**: el tipo, sus opciones, si la página de texto lleva la tabla de datos y la tabla braille.
+3. **Resumen**: las medidas y los avisos, en un árbol que se puede copiar. Si el gráfico no se puede dibujar, dice por qué y no deja terminar.
+
+### Cómo se escriben los datos
+Cada línea es una categoría y de uno a tres valores, separados por punto y coma o tabulador:
+```
+Curso;Chicos;Chicas
+Primero;12;14
+Segundo;10,5;9
+Tercero;8;13
+```
+- Vale también una lista de números, para un histograma, o una lista de palabras, que se cuentan.
+- Los decimales llevan coma. Un número como `1.234` es dudoso: el programa pide escribirlo de otra forma.
+- «Primera línea» dice si es de títulos o un dato. Normalmente se decide sola; en una lista de palabras con título, elija «es de títulos».
+- De un libro de Excel se elige la hoja. Los `.xls` antiguos se guardan antes como `.xlsx`.
+
+### Tipos de gráfico
+| Tipo | Para qué sirve | Límites |
+|---|---|---|
+| Barras verticales u horizontales | Comparar categorías, con hasta 3 series | En A4 vertical a 2,5 mm caben 12 verticales o 19 horizontales |
+| Histograma | Repartir números en intervalos | Solo la primera serie |
+| Sectores | Partes de un total | Hasta 6 sectores, sin negativos; solo la primera serie |
+| Líneas | Evolución | El eje vertical puede no empezar en 0 |
+| Dispersión | Relación entre dos variables; la primera columna es x | Solo la primera serie |
+
+- **Sectores pequeños**: «Reunir los sectores pequeños en Otros» junta los menores del 5 % y los que pasan de 6.
+- **Varias series de barras**: cada una lleva su trama, pero en las barras estrechas no cabe. Entonces se reconoce por su lugar en el grupo, y el programa avisa.
+- **Claves**: cada categoría lleva la suya y la página de texto dice cuál es. El histograma no lleva claves: el texto numera los intervalos.
+
+El gráfico se abre en su propia ventana, con el editor de puntos. De uno guardado se pueden cambiar los puntos, pero no los datos.
+
+## Ver el dibujo en una línea braille
+Ctrl+L abre una ventana con el dibujo en braille de 8 puntos, para leerlo en la línea braille sin imprimir. Funciona con imágenes, gráficas y la imagen de un documento abierta en el editor. Cada celda muestra 2 columnas y 4 filas de puntos.
+
+1. Escriba en «Celdas de la línea braille» (Alt+C) cuántas tiene la suya, de 8 a 100. Se recuerda.
+2. Recorra el dibujo de arriba abajo con las flechas o con las teclas de la línea braille.
+3. Si el dibujo es más ancho que la línea, se reparte en bloques: Ctrl+Derecha y Ctrl+Izquierda pasan de uno a otro. Ctrl+Arriba y Ctrl+Abajo avanzan 10 líneas de una vez.
+
+El cursor es el mismo que el de la vista: si lo mueve en una ventana, se mueve en la otra. La barra de estado dice su fila y su columna. En esta ventana no se cambian los puntos.
+
+Si la línea no muestra los puntos, elija en NVDA una tabla de salida que admita los patrones braille Unicode.
+
+## Tablas braille
+| Tabla | Para qué sirve |
+|---|---|
+| Español | Grado 1, letra a letra. Es la predeterminada y la más fiable en los dos sentidos |
+| Español contraído | Estenografía. De braille a texto es poco fiable: revise el resultado, sobre todo los números |
+| Catalán | Textos en catalán. Algunos signos que no son catalanes, como «á», «ñ», «º» o «#», salen como códigos. De braille a texto, revise el punto, la interrogación final y la «l·l» |
+| Euskera | Textos en euskera. Hoy usa el mismo braille que el español de grado 1 |
+| Gallego | Textos en gallego. Hoy usa el mismo braille que el español de grado 1 |
+
+Las traducciones las hace liblouis. Revise siempre un texto antes de entregarlo.
+
+**Nota sobre el euskera y el gallego**: liblouis no tiene todavía una tabla propia de estos idiomas; las suyas remiten a la española de grado 1. Si un transcriptor encuentra un signo distinto, se puede crear una tabla propia sin cambiar el programa: un archivo `imabraille-eu.ctb` o `imabraille-gl.ctb` en `vendor\liblouis\tables` (en el ejecutable, `_internal\vendor\liblouis\tables`). Debe empezar con `include es-g1.ctb` y añadir solo los signos verificados. El programa la usa en cuanto existe, sin reiniciar.
+
+## Formatos de exportación
+| Formato | Para qué sirve |
+|---|---|
+| `.ibe` | Trabajo para la impresora Index, con las imágenes en todo su detalle |
+| `.brf` | Braille ASCII, para otros programas, líneas braille e impresoras |
+| `.bra` | Braille español. La codificación no se ha comprobado con un archivo real: pruébelo antes de usarlo |
+| `.txt` | Braille Unicode (⠁⠃⠉). Solo en el tratamiento de textos |
+| `.pdf` | Copia en tinta, para quien ve. Se hace con Ctrl+Mayús+E o en un lote |
+
+En `.brf` y `.bra` las imágenes se dibujan con celdas de texto y pierden detalle. Para imprimir una imagen en la Index, use `.ibe` o Ctrl+P. Un `.txt` en braille Unicode no se puede volver a abrir como braille.
+
+## Copia en tinta
+Ctrl+Mayús+E guarda un PDF con los mismos puntos que el braille y, debajo de cada línea, su texto. Sirve para que una persona que ve siga o revise la hoja. Funciona con imágenes, documentos, textos, gráficas, figuras y gráficos estadísticos.
+
+| Opción | Qué hace |
+|---|---|
+| Ajustado a A4 | Reduce la hoja si no cabe en A4. Es la opción inicial |
+| Tamaño real | La copia mide lo mismo que la hoja braille, para superponerlas |
+| Imagen original atenuada | Pone la imagen de partida, en claro, debajo de los puntos |
+| Espejo | Refleja los puntos, para revisar la hoja por el reverso. Los textos se siguen leyendo |
+
+Las líneas de braille cambiadas a mano y los archivos `.brf` o `.bra` sin pasar a texto salen sin su texto en tinta, y el programa avisa.
+
+### Superponer la copia y la hoja braille
+1. Imprima la página de calibración: vea «Calibración».
+2. Mida en ella la distancia del borde izquierdo y del borde superior al primer punto, y escríbalas en el diálogo. Se recuerdan.
+3. Elija «Tamaño real» e imprima el PDF al 100 %, sin ajustar a la página.
+
+Sin esas medidas la copia puede quedar desplazada. La superposición todavía no se ha comprobado en papel.
+
+## Doble cara y numeración de páginas
+Las dos casillas están en el diálogo de imprimir, y también al exportar un `.ibe` que tenga texto. El resumen dice cuántas hojas saldrán.
+
+- **Doble cara (solo texto)**: las gráficas e imágenes van siempre en el anverso de una hoja, con el reverso en blanco.
+- **Numerar páginas**: el número va en la primera línea de cada página de texto. Las gráficas cuentan, pero no llevan número.
+
+La elección se recuerda. Los formatos `.brf` y `.bra`, la copia en tinta y la línea de órdenes no llevan ni doble cara ni números. Al imprimir un lote, cada archivo empieza en una hoja nueva y en la página 1.
+
+Antes de usar la doble cara en un trabajo largo, pruebe con pocas páginas: todavía no se ha comprobado en papel.
+
+## Menú Accesibilidad
+«Apariencia» cambia cómo se ve el programa. Los cambios se ven al momento; Aceptar los guarda, Cancelar los deshace y Restablecer vuelve a los iniciales.
+
+- **Tema**: el del sistema, claro, oscuro o dos de alto contraste.
+- **Letra**: tipo y tamaño, de 100 % a 300 %.
+- **Foco**: grosor, estilo y color del marco que rodea el control activo.
+- **Vista de puntos**: tamaño del punto; color de los puntos, de la imagen de fondo, del cursor y de la selección; y opacidad de la imagen.
+- **Anuncios del editor**: detallados o breves.
+
+El diálogo avisa si dos colores se distinguen mal. Si Windows tiene activado el contraste alto, se usan sus colores y no los del programa. Al cambiar entre claro y oscuro, los menús y las barras de desplazamiento cambian al reiniciar el programa. El tamaño de letra de los menús lo decide Windows.
+
+![Diálogo Apariencia. A la izquierda, las opciones: tema claro, tamaño de letra 100 %, tipo de letra del sistema, grosor del foco 3, estilo continuo; colores del foco, de los puntos, de la imagen de fondo, del cursor y de la selección; opacidad 100 y anuncios detallados. A la derecha, una vista previa con un botón con el foco, una lista y unos puntos con el cursor y la selección. Abajo, Restablecer, Aceptar y Cancelar.](manual/capturas/es/apariencia.png)
+
+## Idiomas
+En el menú Accesibilidad, «Idioma» tiene tres listas:
+- **Idioma de la interfaz**: menús, diálogos y avisos. «El de Windows» sigue el idioma de Windows si es uno de los cuatro; si no, castellano. Cambia al reiniciar: el programa pregunta si reinicia ahora.
+- **Idioma de los textos que se imprimen**: el estudio de una gráfica, la descripción de una figura o de un gráfico y los demás textos que acompañan a un dibujo. «El de la tabla braille» usa el idioma de la tabla elegida en cada trabajo. También es el idioma del reconocimiento de texto.
+- **Tabla braille para los trabajos nuevos**: la que se propone al empezar.
+
+Los tres se recuerdan. Las órdenes de la consola siguen en castellano y sus textos usan el idioma de `--tabla`. Algunas cosas siguen siempre en castellano: «Figura n.» de los documentos, las leyendas de los dibujos y las páginas de prueba.
+
+Las traducciones al catalán, euskera y gallego están pendientes de revisión por hablantes nativos. Si una cadena no está traducida, sale en castellano.
+
+![Diálogo Idioma con tres listas: Idioma de la interfaz (Castellano), Idioma de los textos que se imprimen (El de la tabla braille) y Tabla braille para los trabajos nuevos (Español), y los botones Aceptar y Cancelar.](manual/capturas/es/idioma.png)
+
+## Atajos
+### En toda la ventana
+| Teclas | Acción |
+|---|---|
+| Ctrl+O | Abrir imagen |
+| Ctrl+Mayús+O | Cargar documento |
+| Ctrl+Mayús+P | Abrir proyecto |
+| Ctrl+S | Guardar proyecto |
+| Ctrl+Mayús+S | Guardar proyecto como |
+| F5 | Convertir el documento |
+| Esc | En una imagen de un documento, volver al documento |
+| Ctrl+Mayús+X | Exportar la imagen o el documento (`.ibe`, `.brf` o `.bra`) |
+| Ctrl+Mayús+E | Exportar la copia en tinta |
+| Ctrl+B | Convertir por lotes |
+| Ctrl+P | Imprimir |
+| Ctrl+T | Tratamiento de textos |
+| Ctrl+M | Nueva gráfica |
+| Ctrl+Mayús+M | Nueva figura |
+| Ctrl+Alt+M | Nuevo gráfico estadístico |
+| Ctrl+L | Ver en línea braille |
+| Ctrl+Q | Salir |
+| F1 | Abrir el manual |
+| Ctrl+Z | Deshacer |
+| Ctrl+Y | Rehacer |
+| Ctrl+Supr | Borrar el trazo conectado al cursor |
+| Ctrl+E | Leer el entorno de 3 por 3 puntos |
+| F8 | Acercar la vista |
+| F7 | Alejar la vista |
+| F9 | Ajustar la vista a la ventana |
+| Ctrl+Más | Letra más grande |
+| Ctrl+Menos | Letra más pequeña |
+| Ctrl+0 | Tamaño de letra normal |
+| Ctrl+1 | Mostrar u ocultar la imagen |
+| Ctrl+2 | Mostrar u ocultar los puntos |
+| F6 | Panel siguiente |
+| Mayús+F6 | Panel anterior |
+
+La página de calibración está en el menú Archivo. Borrar puntos aislados y los modos del ratón están en el menú Edición. Los colores, la letra y el indicador de foco se cambian en Accesibilidad, Apariencia.
+
+### En los paneles de rótulos y regiones
+| Teclas | Acción |
+|---|---|
+| F2 en la lista de rótulos | Corregir el texto |
+| Supr en la lista de rótulos | Borrar el rótulo |
+| F2 en la lista de regiones | Cambiar el nombre |
+| Supr en la lista de regiones | Quitar la trama |
+
+### En la ventana de la línea braille
+| Teclas | Acción |
+|---|---|
+| Ctrl+Derecha, Ctrl+Izquierda | Bloque siguiente o anterior |
+| Ctrl+Abajo, Ctrl+Arriba | Bajar o subir 10 líneas |
+| Ctrl+W | Cerrar la ventana |
+
+### En el tratamiento de textos
+| Teclas | Acción |
+|---|---|
+| Ctrl+O | Abrir un texto o braille |
+| Ctrl+S | Guardar el texto en tinta |
+| Ctrl+Mayús+S | Guardar el texto como |
+| Ctrl+Mayús+X | Exportar el braille |
+| Ctrl+Mayús+E | Exportar la copia en tinta |
+| Ctrl+P | Imprimir el braille |
+| F5 | Convertir |
+| Ctrl+G | Ir a una página |
+| F6 | Cambiar de área |
+| Ctrl+W | Cerrar la ventana |
+
+### En la ventana de una gráfica
+| Teclas | Acción |
+|---|---|
+| Ctrl+S | Guardar proyecto |
+| Ctrl+Mayús+S | Guardar proyecto como |
+| Ctrl+Mayús+X | Exportar el estudio y la gráfica |
+| Ctrl+Mayús+E | Exportar la copia en tinta |
+| Ctrl+P | Imprimir el estudio y la gráfica |
+| F8 | Entrar en el modo exploración o salir de él |
+| Ctrl+I | Repetir el anuncio |
+| Ctrl+R | Leer el resumen del estudio |
+| F9 | Oír el barrido de la función activa |
+| Mayús+F9 | Oír el barrido de todas las funciones |
+| Esc | Parar el sonido |
+| Ctrl+L | Ver en línea braille |
+| Ctrl+F8, Ctrl+F7, Ctrl+F9 | Acercar, alejar y ajustar la vista |
+| Ctrl+W | Cerrar la ventana |
+
+Sirven también los atajos de edición y letra de la ventana principal.
+
+### En la ventana de una figura o de un gráfico estadístico
+| Teclas | Acción |
+|---|---|
+| Ctrl+S | Guardar proyecto |
+| Ctrl+Mayús+S | Guardar proyecto como |
+| Ctrl+Mayús+X | Exportar el texto y el dibujo |
+| Ctrl+Mayús+E | Exportar la copia en tinta |
+| Ctrl+P | Imprimir el texto y el dibujo |
+| Ctrl+L | Ver en línea braille |
+| F8, F7, F9 | Acercar, alejar y ajustar la vista |
+| Ctrl+W | Cerrar la ventana |
+
+Sirven también los atajos de edición y letra de la ventana principal.
+
+### En el modo exploración de una gráfica
+| Teclas | Acción |
+|---|---|
+| Izquierda, Derecha | Mover x un paso |
+| Ctrl+Izquierda, Ctrl+Derecha | Ir al punto notable anterior o siguiente |
+| Arriba, Abajo | Cambiar de función |
+| Inicio, Fin | Ir a los extremos de la ventana |
+| Esc | Salir del modo |
+
+### En la vista de puntos
+| Teclas | Acción |
+|---|---|
+| Flechas | Mover el cursor un punto |
+| Ctrl+flecha | Saltar al punto siguiente en esa dirección |
+| Inicio, Fin | Ir al principio o al final de la fila |
+| Mayús+flecha, Mayús+Inicio, Mayús+Fin | Ampliar la selección |
+| Esc | Quitar la selección |
+| Espacio | Poner o quitar el punto |
+| Supr | Borrar la selección o, si no la hay, el punto |
+| Mayús+F10 o tecla Menú | Menú contextual |
+
+Con el ratón hay tres modos: selección, lápiz (un clic pone o quita un punto) y borrador (se arrastra).
+
+## Qué distancia elegir
+- **2,0 mm**: la opción por defecto y la mejor para empezar.
+- **1,6 mm**: más detalle y líneas más continuas. Úsela en dibujos pequeños o con muchas curvas.
+- **2,5 mm**: puntos más separados y menos detalle. Úsela en figuras grandes y sencillas, y cuando haya rótulos o varias funciones: es la única con claves de letras.
+
+Si hay avisos de líneas demasiado juntas, los trazos pueden confundirse al tacto. Desactive una de las dos líneas, baje la distancia entre puntos o use A3.
+
+## Qué filtros elegir
+| Preajuste | Para qué sirve |
+|---|---|
+| Dibujo de líneas | Dibujos a trazo; es el predeterminado |
+| Diagrama | Esquemas limpios hechos con ordenador |
+| Mapa | Figuras con relleno o fondo desigual: sigue los contornos |
+| Fotografía | Fotos; casi siempre hay que quitar líneas después |
+
+Parta de un preajuste y cambie una sola cosa cada vez:
+- **Salen motas o rayitas**: suba la longitud mínima o el suavizado.
+- **Faltan líneas cortas**: baje la longitud mínima.
+- **Faltan líneas claras**: baje el contraste mínimo o pruebe el umbral adaptativo.
+- **Sale ruido del fondo**: suba el contraste mínimo.
+- **Cada trazo sale doble**: use el modo «trazos», no «bordes».
+- **Las figuras rellenas salen como una raya**: use el modo «bordes».
+- **No sale nada o sale al revés**: cambie «Invertir colores».
+- **Las curvas salen con esquinas**: baje la tolerancia de simplificación.
+- **Solo interesa la silueta**: en Situación, elija solo los contornos exteriores.
+
+## Modelos de impresora
+El diálogo de imprimir tiene «Modelo de impresora». Cada cola de Windows recuerda su modelo.
+
+| Modelo | Estado | Papel |
+|---|---|---|
+| Everest-D V5 | Probado | Hojas sueltas |
+| Basic-D V5 | Experimental | Papel continuo |
+| FanFold-D V5 | Experimental | Papel continuo |
+| BrailleBox V5 | Experimental | Solo A4 horizontal |
+
+«Experimental» quiere decir que los datos salen de la documentación de Index, pero nadie lo ha probado en papel con este programa: imprima antes la página de calibración. Al cambiar de modelo, el diálogo comprueba que el papel le sirve y lo avisa si no.
+
+«Encuadernación del texto» elige cómo salen las páginas de texto a doble cara:
+- **Hojas sueltas**: todos los modelos.
+- **Plegado en Z**: Basic-D y FanFold-D.
+- **Cuadernillo**: Everest-D y BrailleBox. Se supone que la impresora ordena las páginas para doblar las hojas por la mitad; cada hoja mide el ancho de la página por el doble de su largo.
+
+Las gráficas y los dibujos van siempre en hojas sueltas. El plegado en Z y el cuadernillo no se han probado en ningún modelo. El `.ibe` exportado y la orden `imprimir` usan hojas sueltas.
+
+![Diálogo de imprimir. Arriba, el resumen: impresora Everest-D V5, papel A4 vertical y 2 páginas en 2 hojas. Debajo, las casillas Doble cara y Numerar páginas, las listas Modelo de impresora (Everest-D V5), Encuadernación del texto (Hojas sueltas) y Enviar por (archivo .prn), el campo Archivo y los botones Enviar y Cancelar.](manual/capturas/es/imprimir.png)
+
+## Calibración
+Hágala la primera vez y cada vez que cambie de papel.
+
+1. Elija el papel y la distancia, y ponga ese mismo papel en la impresora.
+2. Abra el menú Archivo, «Imprimir página de calibración», y envíela.
+3. Compruebe la hoja: un marco en el borde, dos reglas con una marca cada 10 puntos y una letra F.
+
+| Qué comprobar | Resultado correcto |
+|---|---|
+| Marco | Se tocan los cuatro lados completos |
+| Letra F | Se lee derecha, ni girada ni en espejo |
+| Entre dos marcas seguidas | 16 mm a 1,6; 20 mm a 2,0; 25 mm a 2,5 |
+
+Mida también la distancia del borde izquierdo y del superior al primer punto: sirven para superponer la copia en tinta. Se guardan por modelo de impresora.
+
+- **Falta un lado del marco**: compruebe el tamaño y la orientación del papel en la impresora. Si están bien, suba el margen.
+- **Las medidas no coinciden**: anote la distancia elegida y lo medido. El programa no las corrige solo; hay que revisar el protocolo.
+- **El dibujo está descentrado**: ajuste la posición del papel o los márgenes en la impresora.
+
+## Problemas al imprimir
+- **La impresora no aparece en la lista**: instale su controlador de Index en Windows y vuelva a abrir el diálogo.
+- **Windows acepta el trabajo, pero no sale nada**: compruebe que la impresora está encendida, en línea y con papel, y que la cola no está en pausa.
+- **Salen letras o símbolos en vez del dibujo**: el trabajo ha llegado a otra impresora o se ha procesado como texto. Elija la cola de la Index.
+- **Por red no responde o rechaza la conexión**: compruebe la dirección y el puerto en la impresora. El programa propone el 9100.
+- **El dibujo sale cortado**: el papel de la impresora no es el elegido en el programa. El programa no puede cambiarlo desde el trabajo.
+- **Los puntos son débiles**: suba los impactos por punto a 2 o 3. Tarda más y puede perforar el papel fino.
+
+## Si algo falla
+El programa explica qué ha pasado y qué puede hacer. Los detalles técnicos quedan en `%APPDATA%\ImaBraille\registro.txt`; puede contener nombres de archivos y carpetas. Las opciones están en `configuracion.json`, en la misma carpeta: si lo borra con el programa cerrado, vuelven las iniciales.
+
+## Desde la línea de órdenes
+En la carpeta del programa:
+```powershell
+.\imabraille-consola.exe convertir dibujo.png --preajuste dibujo --papel A4 --distancia 2.0 --salida dibujo.prn
+.\imabraille-consola.exe convertir apuntes.docx --tabla espanol --papel A4 --salida apuntes.ibe
+.\imabraille-consola.exe lote "C:\Apuntes" --formato ibe --salida "C:\Apuntes\braille"
+.\imabraille-consola.exe lote "C:\Apuntes" --formato pdf --salida "C:\Apuntes\tinta"
+.\imabraille-consola.exe grafica "x^3-3x" --rango -3 3 -5 5 --salida cubica.ibe --tinta cubica.png
+.\imabraille-consola.exe grafica "x^2 si x<0" "x+1 si x>=0" --salida trozos.ibe
+.\imabraille-consola.exe calibrar --papel A4 --distancia 2.0 --salida calibracion.prn
+.\imabraille-consola.exe prueba-mixta --salida mixta.ibe
+.\imabraille-consola.exe prueba-claves --salida claves.ibe
+.\imabraille-consola.exe prueba-doble-cara --salida doble.ibe
+.\imabraille-consola.exe impresoras
+.\imabraille-consola.exe imprimir dibujo.prn --cola "Nombre de la impresora"
+```
+En `grafica`, cada tramo va entre comillas con su condición: `x<0`, `x>=2` o `0<=x<2`. Sin `--rango`, la ventana se elige sola.
+
+En `lote`, `--subcarpetas` incluye las subcarpetas. Ctrl+C lo cancela. El código de salida es 0 si todo fue bien, 1 si falló algún archivo y 2 si se canceló o no pudo empezar.
+
+La extensión de `--salida` elige el formato de un documento o de una gráfica: `.ibe`, `.brf` o `.bra`. Las tablas son `espanol`, `contraido`, `catalan`, `euskera` y `gallego`. `imprimir` pide confirmación antes de enviar. La ayuda de cada orden se pide con `--help`.
+
+## Licencias
+ImaBraille traduce con liblouis 3.40.0, biblioteca libre con licencia LGPL 2.1 o posterior. El sonido usa sounddevice y PortAudio, y el reconocimiento de texto usa pywinrt, los tres con licencia MIT. Las hojas de cálculo se leen con openpyxl, con licencia MIT, y la copia en tinta usa reportlab, con licencia BSD. Los avisos y las licencias están en la carpeta `licencias`.

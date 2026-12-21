@@ -1,0 +1,705 @@
+# Manual d'ImaBraille
+
+> **Traducció pendent de revisió.** Aquest manual és una traducció del castellà (`MANUAL.md`) que encara no ha revisat cap parlant nadiu. Si alguna cosa no és clara o no coincideix amb el programa, mana la versió castellana. Els termes segueixen el glossari del final.
+
+ImaBraille converteix les línies d'una imatge en punts braille i els imprimeix en una Index Everest-D V5 (i, de manera experimental, en altres models Index V5). També passa textos i documents sencers a braille, estudia funcions matemàtiques i dibuixa gràfiques, figures geomètriques i gràfics estadístics tàctils. Tot es pot fer amb el teclat. La interfície és en castellà, català, basc i gallec; F1 obre aquest manual en l'idioma de la interfície.
+
+## Obrir el programa
+Obre `ImaBraille.exe`. Ha de ser a la seva carpeta, al costat de `_internal`: no moguis el fitxer sol.
+
+Amb una imatge, la finestra té cinc taulers: opcions, línies, rètols, regions i vista. Passa de l'un a l'altre amb F6 i Maj+F6. La barra d'estat mostra cada avís.
+
+![Finestra principal amb una imatge oberta. A l'esquerra, el tauler d'opcions: paper A4 vertical, marge de 10 mm, distància de 2 mm, preajust Dibuix de línies i opcions de detecció. Al centre, el tauler de línies amb 4 línies activades i, a sota, el de rètols amb el rètol a: CASA. A la dreta, el tauler de regions amb 3 regions i la vista de punts amb el dibuix d'una casa. La barra d'estat diu que la detecció ha acabat.](manual/capturas/ca/principal.png)
+
+## Ús pas a pas
+1. **Obre una imatge** amb Ctrl+O (PNG, JPG, BMP, TIFF o WebP). Funcionen millor els dibuixos de línies fosques sobre fons clar.
+2. **Tria el paper** al tauler d'opcions: mida, orientació, marge i distància entre punts. Fes-ho abans d'editar: canviar-lo després esborra els punts editats a mà, i el programa demana confirmació.
+3. **Tria un preajust**. El càlcul comença sol després de cada canvi. La barra d'estat avisa quan acaba.
+4. **Revisa les línies** al tauler de línies. Cada fila diu número, orientació, longitud, color i si està activada; si no ho està, diu per què. Amb Espai actives o desactives la línia triada. El que decideixis a mà mana sobre els filtres; «Treure els ajustos manuals» ho anul·la.
+5. **Revisa els rètols i les regions**, si n'hi ha: mira les dues seccions següents.
+6. **Edita els punts** a la vista: mou el cursor amb les fletxes i posa o treu punts amb Espai.
+7. **Desa el projecte** amb Ctrl+S. Conserva la imatge, les opcions, els rètols, les trames i l'edició, però no l'historial de desfer.
+8. **Imprimeix** amb Ctrl+P. Llegeix el resum, tria per on enviar, les còpies i els impactes, i prem Envia. Amb Ctrl+Maj+X s'exporta sense imprimir: mira «Formats d'exportació».
+
+## Rètols de la imatge
+En obrir una imatge, el programa cerca el text que conté amb el reconeixement de text (OCR) de Windows. Cada rètol trobat es treu del dibuix, perquè les seves lletres no surtin com a punts, i rep una clau: a, b, c… En imprimir o exportar surt abans una pàgina de text amb la llegenda, per exemple «a: Riu Ebre».
+
+El reconeixement s'equivoca: **revisa sempre la llista** del tauler de rètols. Cada fila diu la clau, el text, on és, la confiança i si s'omet del dibuix. La confiança és una estimació del programa.
+
+- **Corregir el text**: F2.
+- **Esborrar un rètol**: Supr. El que hi hagi a la seva zona torna a detectar-se com a línies. Serveix per treure els falsos.
+- **Afegir-ne un que falta**: a la vista, porta el cursor al seu lloc o selecciona la zona amb Maj i les fletxes. Després prem «Afegir a la posició marcada».
+- **Dibuixar com a línies**: el rètol es dibuixa amb punts, sense clau ni llegenda.
+- **Cercar ara** (Alt+H): repeteix la cerca, per exemple amb un altre idioma. Conserva els rètols corregits o escrits a mà.
+
+Perquè no cerqui res, desmarca «Cercar rètols en obrir una imatge» (Alt+B). L'elecció i l'idioma es recorden.
+
+### Instal·lar l'idioma del reconeixement
+Si l'idioma no és al Windows, la llista ho diu i el tauler explica què cal fer. Hi ha dues maneres:
+- Al Windows: Configuració, Hora i idioma, Idioma i regió. Afegeix l'idioma amb el seu reconeixement de text.
+- Al PowerShell obert com a administrador:
+
+```powershell
+Add-WindowsCapability -Online -Name "Language.OCR~~~es-ES~0.0.1.0"
+```
+Per al català, el basc o el gallec, canvia `es-ES` per `ca-ES`, `eu-ES` o `gl-ES`, si el Windows ho ofereix. Després reinicia el programa. Si el Windows no té l'idioma dels continguts, el programa fa servir el castellà i ho avisa. Tesseract, que és opcional, sí que té els quatre idiomes (mira «Instal·lar Tesseract»).
+
+### Claus braille al dibuix
+- **A 2,5 mm**, la clau s'escriu amb lletres braille. Després de la z segueixen aa, ab… És la distància recomanada si hi ha rètols.
+- **A 2,0 i 1,6 mm** no hi caben lletres: a cada lloc hi ha un rombe, i la llegenda segueix l'ordre de lectura, de dalt a baix i d'esquerra a dreta.
+
+Si la clau no cap al lloc del rètol, es posa al buit lliure més proper, unida amb una línia guia de punts. Si tampoc no hi cap, el programa avisa i la clau només surt a la llegenda. Per fer lloc, fes servir 2,5 mm amb paper A3 o treu línies.
+
+## Regions i trames
+Una regió és una zona tancada per les línies del dibuix, com un país en un mapa. El tauler de regions les numera en ordre de lectura i diu el seu nom, la trama, la superfície i les veïnes.
+
+1. Tria una regió a la llista: la vista la ressalta.
+2. Tria la seva trama. Supr la treu.
+3. Canvia el nom amb F2. Si hi ha un rètol a dins, la regió ja porta el seu text; amb el nom buit s'hi torna.
+
+«Assignar trames automàticament» dona una trama a les regions que no en tenen, diferent de la de les veïnes, i en deixa sense les petites.
+
+| Trama | Com es nota |
+|---|---|
+| Puntejat dispers | Punts solts, separats |
+| Puntejat dens | Punts solts, més junts |
+| Ratllat horitzontal, vertical o diagonal | Línies en aquesta direcció |
+| Quadrícula | Línies horitzontals i verticals creuades |
+
+La trama deixa un marge buit al costat de les línies i les claus, perquè se segueixin notant. La llegenda diu quina regió porta cadascuna, per exemple «Ratllat horitzontal: França».
+
+El programa avisa si dues regions veïnes porten la mateixa trama, si n'hi ha més de 5 de diferents o si una regió és massa petita. Si una zona no apareix a la llista, el seu contorn és obert: activa'l al tauler de línies o prova un altre preajust.
+
+Els rètols i les trames només funcionen amb imatges soltes, no amb les d'un document ni amb l'ordre `convertir`.
+
+## Carregar un document
+Serveixen `.docx`, `.odt`, `.pdf` (també escanejats), `.txt` i `.html`. Els `.doc` i `.rtf` s'han de desar abans com a `.docx`.
+
+1. **Carrega el document** amb Ctrl+Maj+O. Apareix la llista de blocs: títols, paràgrafs, llistes i imatges, en ordre.
+2. **Tria la taula braille, el preajust de les imatges i el paper**. Canviar el paper esborra els punts editats a mà a les imatges, i el programa demana confirmació.
+3. **Revisa les imatges**. A la llista, Espai inclou o omet la imatge triada i Retorn l'obre a l'editor, amb les seves pròpies opcions i punts. Esc torna al document.
+4. **Converteix** amb F5. El resum diu quantes pàgines surten i els avisos.
+5. **Imprimeix** amb Ctrl+P, **exporta** amb Ctrl+Maj+X o **desa el projecte** amb Ctrl+S. El projecte conserva el document i l'edició de cada imatge.
+
+### Text i imatges no comparteixen pàgina
+Cada imatge ocupa una pàgina sencera. La pàgina de text anterior acaba amb «Figura 1» i el seu text alternatiu, i el text continua en una pàgina nova. La impressora no té documentat com barrejar els dos modes en un full.
+
+En imprimir, també a doble cara, cada tram de text o de gràfics s'envia com un treball a part, en ordre. Si es desa en un fitxer, surten `nom-1.prn`, `nom-2.prn` i següents.
+
+### Què no es carrega
+- Les notes al peu i les imatges EMF, WMF, SVG o malmeses: el programa avisa.
+- El número de les llistes numerades de DOCX, ODT i HTML. En TXT i PDF es conserva.
+- En HTML, les imatges d'Internet.
+- En PDF els títols i paràgrafs es dedueixen de la lletra i la posició: revisa l'ordre. Les capçaleres i els números de pàgina surten com a text.
+
+### PDF escanejats
+Si alguna pàgina del PDF és una imatge, sense text, el programa ofereix reconèixer-la. Només des de la finestra principal: el lot i l'ordre `convertir` carreguen el PDF sense reconèixer.
+
+1. **Tria les pàgines i el motor**. La llista porta marcades totes les escanejades. El motor és l'OCR de Windows o Tesseract, si està instal·lat. L'idioma és el dels textos (menú Accessibilitat, Idioma). Prem «Reconèixer» o, per carregar el PDF sense elles, «No reconèixer».
+2. **Espera**. El progrés diu quina pàgina es reconeix; Cancel·la atura la feina.
+3. **Revisa el text de cada pàgina**. És un text editable: un paràgraf per línia, «# » davant d'un títol (un coixinet per nivell), «- » davant d'un element de llista i «[Imatge 1]» on va una figura; si esborres aquesta línia, la figura no s'inclou. F7 porta a la paraula dubtosa següent i Maj+F7 a l'anterior; la llista «Paraules dubtoses» també les mostra. «Acceptar pàgina» passa a la següent. Cancel·la, després de confirmar-ho, carrega el PDF sense el text reconegut.
+
+El programa reconstrueix paràgrafs, títols, llistes, dues columnes i figures, i uneix les paraules partides amb guionet al final de la línia. És una estimació: revisa sempre el resultat. Les paraules dubtoses són una ajuda, no una garantia: també hi pot haver errors sense marcar. El text revisat es desa al projecte.
+
+![Diàleg per reconèixer pàgines escanejades. Diu que aquestes pàgines no tenen text i demana marcar les que es volen reconèixer; la Pàgina 1 està marcada. A Motor de reconeixement hi ha triat l'OCR de Windows i Tesseract està desactivat, amb la nota que no està instal·lat. Botons Reconèixer i No reconèixer.](manual/capturas/ca/escaneado.png)
+
+### Instal·lar Tesseract (opcional)
+Tesseract és un altre motor de reconeixement, lliure. Sol reconèixer millor que el de Windows, dona una confiança real de cada paraula i té català, basc i gallec.
+
+1. Baixa l'instal·lador de Windows des de la pàgina del projecte Tesseract (enllaç «Tesseract at UB Mannheim» de la seva documentació) i instal·la'l.
+2. A l'instal·lador, a «Additional language data», marca «Spanish», «Catalan», «Basque» i «Galician». Els seus codis són `spa`, `cat`, `eus` i `glg`. Si ja el tens instal·lat, copia els fitxers `.traineddata` que faltin a la carpeta `tessdata` de Tesseract.
+3. Afegeix la carpeta de Tesseract (normalment `C:\Program Files\Tesseract-OCR`) a la variable `Path` del Windows i reinicia el programa.
+
+Si fas servir el codi font, instal·la també el paquet amb `pip install -e ".[ocr]"`. L'executable l'inclou només si es va crear amb aquest paquet instal·lat. Sense Tesseract, l'opció apareix desactivada i ho explica.
+
+## Convertir diversos fitxers alhora
+«Convertir per lots» (Ctrl+B, al menú Fitxer) converteix totes les imatges i els documents d'una carpeta amb les mateixes opcions.
+
+1. Prem «Tria la carpeta» o «Tria els fitxers». «Inclou les subcarpetes» cerca també dins d'elles. La llista mostra el que es convertirà.
+2. Comprova la carpeta de sortida. Es proposa `braille`, dins de la carpeta triada.
+3. Tria el paper, el preajust, la taula braille dels documents i el format: `.ibe`, `.brf`, `.bra` o `.pdf`, que és la còpia en tinta.
+4. Prem Comença. El programa diu cada fitxer que acaba. Cancel·la o Esc aturen el lot i conserven el que ja s'ha convertit.
+5. En acabar, llegeix el resultat. Des d'allà s'obre la carpeta de sortida, es veu l'informe i s'imprimeix tot.
+
+- **Si un fitxer falla**, el lot continua amb el següent. L'informe, `informe_lote.txt`, diu la causa i els avisos de cadascun.
+- **Mai no se substitueix un fitxer**: si el nom ja existeix, el nou porta un número.
+- **Tot es desa en una sola carpeta**, també el que era en subcarpetes.
+- **No es cerquen rètols ni es posen trames.** Per a això, obre la imatge solta.
+- **Per tenir el braille i la còpia en tinta**, fes dos lots: un en `.ibe` i un altre en `.pdf`.
+
+![Diàleg Convertir per lots. A l'esquerra, els botons per triar la carpeta i els fitxers, la casella Inclou les subcarpetes, la llista de fitxers que es convertiran, encara buida, i la carpeta de sortida. A la dreta, paper, orientació, marge, distància, preajust, taula braille dels documents, format de sortida (.ibe), progrés i resultat. A baix, Comença i Cancel·la.](manual/capturas/ca/lotes.png)
+
+## Menú Text: tractament de textos
+S'obre amb Ctrl+T, en una altra finestra amb dues àrees: text en tinta i braille. Fa servir el paper triat a la finestra principal.
+
+1. Escriu el text o obre'l amb Ctrl+O (`.txt`, `.brf` o `.bra`).
+2. Tria la taula, el sentit (text a braille o braille a text) i la representació del braille.
+3. Prem F5. El focus passa al resultat, que ja està repartit en línies i pàgines.
+4. Desa el text en tinta amb Ctrl+S, exporta el braille amb Ctrl+Maj+X o imprimeix-lo amb Ctrl+P.
+
+Si la conversió substitueix alguna cosa escrita a mà, el programa demana confirmació. De braille a text, el que no es pot traduir apareix com `\456/` (els punts del signe) i el programa diu en quina línia és.
+
+![Finestra Tractament de textos. A dalt, les llistes Taula (Espanyol), Sentit (Text a braille) i Representació del braille (Unicode) i el botó Convertir. A sota, dues àrees: a l'esquerra, el text en tinta «ImaBraille. Braille 2026.»; a la dreta, el mateix text en braille Unicode. La barra d'estat dona les línies i els caràcters de cada àrea.](manual/capturas/ca/textos.png)
+
+## Menú Matemàtiques: gràfiques de funcions
+«Gràfica nova» (Ctrl+M) obre un assistent per dibuixar fins a 3 funcions. El títol diu el pas en què és. Alt+S passa al següent i Alt+A torna a l'anterior. La gràfica fa servir el paper triat a la finestra principal: tria'l abans.
+
+1. **Tipus de funció**: tria una funció o una funció a trossos, i el seu tipus.
+2. **Paràmetres**: escriu els valors. El quadre «Fórmula resultant» diu com queda. Si un valor no és vàlid, l'error es llegeix en sortir del camp.
+3. **Trams**: només a les funcions a trossos.
+4. **Funcions**: la llista de les que porta la gràfica, 3 com a màxim. «Afegir» i «Editar» obren els passos anteriors. «Canviar l'estil» tria la línia: contínua, discontínua o puntejada; si una altra funció ja la porta, s'intercanvien.
+5. **Estudi**: es calcula sol; pot trigar uns 15 segons per funció. Amb diverses, hi ha un node per a cadascuna i un altre amb els punts de tall. Es recorre amb les fletxes. Ctrl+C copia un apartat i Ctrl+Maj+C, tot.
+6. **Regions**: opcional; Alt+S el salta. Una regió pot ser sota una corba, entre dues funcions o ser la solució d'una inequació, i s'omple amb una trama. Entre dues funcions es proposen com a límits els seus dos primers talls. Si en acabar s'avisa que és massa petita per a la trama, fes servir un rang menor de x i de y.
+7. **Finestra i opcions**: la part del pla que es dibuixa, el pas de les marques, els punts notables, la quadrícula, les asímptotes i la taula braille, que també decideix l'idioma del text.
+
+«Mostra les fórmules» tria si les fórmules es llegeixen a la pantalla amb paraules («x al quadrat», «x menor que 10») o amb signes («x²», «x < 10»). Amb signes, `x ∈ ℝ` vol dir tots els nombres reals, i `f(x) → 2`, que la funció tendeix a 2. En braille van sempre amb paraules.
+
+En acabar, la gràfica s'obre a la seva pròpia finestra, amb el mateix editor de punts que les imatges. Des d'allà es pot:
+- **Desar el projecte** amb Ctrl+S. Conserva les funcions, les regions, la finestra, les opcions i els punts editats. S'obre amb Ctrl+Maj+P des de la finestra principal; l'estudi es torna a calcular.
+- **Imprimir** amb Ctrl+P o **exportar** amb Ctrl+Maj+X: surten les pàgines amb l'estudi, l'escala i la llegenda, i després la gràfica.
+- **Exportar en tinta** una imatge PNG per a qui hi veu. No porta els punts editats a mà.
+
+![Primer pas de l'assistent Gràfica nova: «Pas 1 de 6. Tipus de funció». Té les llistes Definició (una funció), Tipus de funció (Lineal) i Mostra les fórmules (amb paraules), i els botons Anterior, Següent i Cancel·la.](manual/capturas/ca/grafica.png)
+
+### Diverses funcions
+Es diuen a, b i c. Cadascuna porta la seva clau al costat de la corba i un estil de línia diferent: contínua, discontínua o puntejada. Les claus són lletres només a 2,5 mm; amb una altra distància són rombes iguals, i la llegenda en dona l'ordre de dalt a baix. Cada tall entre dues corbes porta una creu, i la pàgina de text en dona les coordenades.
+
+Exemple, x² i x + 2 amb la zona que tanquen:
+1. Tria una funció quadràtica amb a = 1, b = 0 i c = 0.
+2. Al pas Funcions prem Afegir i tria una lineal amb m = 1 i n = 2.
+3. A l'estudi, el node dels punts de tall diu (−1, 1) i (2, 4).
+4. A Regions prem Afegir, tria entre dues funcions i una trama. Els límits proposats ja són −1 i 2.
+5. A l'últim pas, redueix el rang: x de −3 a 3 i y de −1 a 6. Amb el rang automàtic la zona pot quedar petita per a la trama.
+
+### Recórrer la gràfica amb el teclat
+A la finestra de la gràfica, F8 entra al mode exploració. Les fletxes esquerra i dreta segueixen la corba i el programa diu x, y i si creix o decreix. Avisa dels punts notables, les unions de trams, les discontinuïtats i les zones fora del domini o de la finestra.
+
+- **Ctrl+Esquerra i Ctrl+Dreta** salten d'un punt notable a un altre.
+- **Amunt i Avall** canvien de funció sense canviar x.
+- **Ctrl+I** repeteix l'avís i **Ctrl+R** llegeix el resum de l'estudi.
+- **El pas** es tria al menú Explorar: una dècima de marca, una marca sencera o un altre valor.
+
+Els avisos van en l'idioma de la taula braille triada. F8 o Esc tornen a l'edició de punts. Espai i Supr canvien punts també durant l'exploració.
+
+### Sentir la gràfica
+F9 reprodueix un escombratge d'esquerra a dreta de la funció activa, la de l'exploració. Maj+F9 les reprodueix totes alhora, cadascuna amb el seu timbre. Esc el talla. El to és més agut com més gran és y, i el so passa de l'orella esquerra a la dreta: s'aprecia millor amb auriculars.
+
+| Se sent | Vol dir |
+|---|---|
+| Un clic | La corba creua l'eix x |
+| Una campana | Màxim o mínim |
+| Dos clics seguits | Discontinuïtat |
+| Silenci | Fora del domini |
+| To que tremola | La corba surt de la finestra per dalt o per baix |
+
+A l'exploració, cada pas sona amb un to curt. Al menú So s'exporta l'escombratge a un fitxer WAV i s'obren les opcions: durada, freqüències, volum, senyals i to de cada pas. Valen per a totes les gràfiques i es recorden.
+
+Si no hi ha cap dispositiu d'àudio, el programa avisa; l'exportació a WAV continua funcionant. Si en connectes un amb el programa obert, reinicia'l.
+
+### Tipus de funció
+| Tipus | Forma | Condicions |
+|---|---|---|
+| Lineal | m·x + n | |
+| Quadràtica | a·x² + b·x + c | a diferent de 0 |
+| Polinòmica | coeficients des del terme independent, separats per `;` | grau d'1 a 6 |
+| Racional | un polinomi dividit per un altre | grau 4 com a màxim |
+| Exponencial | a·b^(c·x + d) + k | b positiva i diferent d'1 |
+| Logarítmica | a·log_b(c·x + d) + k | b positiva i diferent d'1 |
+| Trigonomètrica | A·f(B·x + C) + D | f és sinus, cosinus o tangent; B diferent de 0 |
+| Valor absolut | a·\|x − h\| + k | |
+| Arrel | a·ⁿ√(x − h) + k | n enter, 2 o més |
+| Expressió lliure | la que escriguis | mira la taula següent |
+
+Exemple de polinòmica: `-4; 0; 1` és x² − 4. Els valors admeten coma decimal, fraccions (`3/4`), `pi` i `e`.
+
+### Què es pot escriure en una expressió
+| S'escriu | Vol dir |
+|---|---|
+| `+` `-` `*` `/` `^` i parèntesis | Operacions; `x^2` és x al quadrat |
+| `2x`, `3(x+1)` | La multiplicació es pot ometre. `1/2x` és un mig per x |
+| `sen(x)` o `sin(x)`, `cos(x)`, `tan(x)` | Trigonomètriques, en radiants |
+| `ln(x)`, `log(x; 10)` | Logaritme neperià i logaritme amb la seva base, que és obligatòria |
+| `raiz(x)`, `raiz(x; 3)` | Arrel quadrada i arrel d'un altre índex |
+| `abs(x)`, `exp(x)` | Valor absolut i e elevat a x |
+
+Les funcions porten sempre parèntesis i la variable és `x`. Per a l'arrel cúbica de nombres negatius fes servir `raiz(x; 3)`: `x^(1/3)` només val des de 0.
+
+### Funcions a trossos
+Cada tram té la seva funció, un límit inferior i un altre de superior. Un límit pot ser un nombre, inclòs o exclòs, o infinit.
+
+Per exemple, x² si x és menor que 0, i x + 1 si és més gran o igual que 0:
+1. Tria «funció a trossos», tipus quadràtica, i continua. Desmarca «El límit superior és més infinit», escriu 0 i deixa'l exclòs.
+2. A la llista de trams prem Afegir. Tria lineal; el límit inferior ja és 0, inclòs. Escriu 1 a l'ordenada a l'origen.
+3. A la llista pots editar, pujar, baixar o eliminar trams. Prem Següent per veure l'estudi.
+
+Dos trams no es poden solapar ni incloure el mateix punt. Hi pot haver buits: queden fora del domini. Un tram no pot ser un sol punt.
+
+### Símbols tàctils
+Cada X és un punt en relleu.
+
+| Símbol | Forma | Significat |
+|---|---|---|
+| Quadrat ple | 3 per 3 punts | Extrem de tram o de domini inclòs |
+| Quadrat buit | 5 per 5 punts, buit per dins | Punt exclòs: la corba hi arriba, però aquest punt no és de la funció |
+| Creu | 3 per 3 punts, en forma de X | Punt notable: arrel, màxim, mínim o inflexió |
+| Línia contínua | | La corba i els eixos |
+| Línia de punts molt espaiats | Un punt i tres buits | Asímptota |
+| Marca curta en un eix | Un punt a cada costat | Un pas de l'escala |
+| Marca llarga en un eix | Dos punts a cada costat | Cinc passos |
+| Punta de fletxa | | Sentit positiu de l'eix |
+| Punts solts | | Quadrícula, als encreuaments de les marques llargues |
+
+```
+Inclòs     Exclòs     Notable
+XXX        XXXXX      X.X
+XXX        X...X      .X.
+XXX        X...X      X.X
+           X...X
+           XXXXX
+```
+
+La pàgina de text porta l'escala, la llegenda i els punts d'esquerra a dreta amb les seves coordenades, perquè els rètols no caben a la gràfica.
+
+### Limitacions
+- **Resultats aproximats**: si un càlcul exacte triga més de 3 segons, es fa amb nombres. L'estudi diu quins apartats són aproximats; en aquests podria faltar alguna cosa.
+- **Infinits punts**: d'una funció periòdica se'n detalla un període. Si no és periòdica, com `x*sen(x)`, s'estudien uns 100 punts.
+- **Detalls aixafats**: si la funció creix molt, la proposta automàtica deixa petita la part central. Redueix el rang a l'últim pas.
+- **Símbols molt junts**: si dos no hi caben, es dibuixa el més important. L'altre continua a la llista de punts, i el programa avisa.
+- **Finestra**: es rebutja si les marques queden massa juntes o un període ocupa menys de 8 punts.
+- **Fórmules en braille amb paraules**: encara no es fan servir els signes del codi matemàtic.
+- **Símbols sense comprovar en paper**: revisa una prova impresa abans de fer-los servir a classe.
+
+## Figures geomètriques
+«Figura nova» (Ctrl+Maj+M, al menú Matemàtiques) obre un assistent de tres passos. Fa servir el paper triat a la finestra principal.
+
+1. **Pla**: si es dibuixen els eixos, l'escala i la taula braille, que decideix també l'idioma del text. L'escala es pot ajustar a la pàgina o ser real, per mesurar amb regle: aleshores s'escriu quants mil·límetres mesura 1 unitat.
+2. **Elements**: la llista de la figura. «Afegir» obre un diàleg on es tria l'element, com es defineix i les seves dades. També es pot editar, eliminar, pujar i baixar.
+3. **Propietats**: les mesures de la figura i els avisos, en un arbre. Ctrl+C copia un apartat i Ctrl+Maj+C, tot.
+
+### Elements
+| Element | Com es defineix |
+|---|---|
+| Punt | Les seves coordenades |
+| Segment | Dos punts; un punt, direcció i longitud; o l'altura des d'un punt a una base |
+| Recta i semirecta | Dos punts, o un punt i una direcció |
+| Triangle | Tres costats; dos costats i l'angle que formen; un costat i els seus dos angles; dos costats i l'angle oposat al primer; o tres vèrtexs |
+| Rectangle, quadrat, rombe, paral·lelogram i trapezi | Els seus costats, angles, altura o diagonals |
+| Polígon | Els seus vèrtexs en ordre |
+| Polígon regular | Nombre de costats, de 3 a 30, i costat o radi |
+| Circumferència i cercle | Centre i radi, o tres punts |
+| Arc i sector | Centre, radi i angles |
+| El·lipse | Centre, semieixos i gir |
+| Angle marcat | El vèrtex i un punt de cada costat |
+
+El cercle i el sector es poden omplir; la circumferència i l'arc són només la línia. Els angles van en graus.
+
+### Escriure punts i marques
+Un punt s'escriu de tres maneres:
+- **El nom** d'un de ja definit: `A`. Només valen els d'elements anteriors de la llista.
+- **Les seves coordenades**, separades per punt i coma: `2; 3`.
+- **Nom i coordenades**, per poder fer-lo servir després: `A = 2; 3`.
+
+Els costats i els vèrtexs que porten marca s'escriuen separats per comes, `AB, CD`, o amb la paraula `todos` (tots).
+
+| Marca | Com es nota |
+|---|---|
+| Angle recte | Un quadrat al vèrtex |
+| Costats iguals | Un, dos o tres traços curts que creuen el costat |
+| Costats paral·lels | Una fletxa al costat |
+| Farciment | Una trama, com a les regions d'una imatge |
+
+Els punts amb nom porten claus braille: lletres a 2,5 mm i rombes a 2,0 i 1,6 mm. La pàgina de text diu a què correspon cadascuna.
+
+Si un altre element fa servir els punts del que vols eliminar o moure, el programa no ho permet i diu per què. Si hi ha dos triangles amb les mesures donades, pregunta quin.
+
+### Exemple: triangle rectangle amb la seva altura
+1. A Elements prem Afegir i tria triangle, «dos costats i l'angle que formen». Escriu b = 4, A = 90 i c = 4. Els vèrtexs es diuen A, B i C.
+2. A «Vèrtexs amb marca d'angle recte» escriu `A`. A la marca de costats iguals d'1 traç escriu `AB, CA`. Accepta.
+3. Afegeix un segment definit per «altura, perpendicular des d'un punt»: des d'`A`, amb la base de `B` a `C`.
+4. Prem Següent, revisa les propietats i prem Acaba.
+
+La figura s'obre a la seva pròpia finestra, amb l'editor de punts. Es desa, s'exporta i s'imprimeix com una gràfica. D'una figura desada se'n poden canviar els punts, però no els elements.
+
+## Gràfics estadístics
+«Gràfic estadístic nou» (Ctrl+Alt+M, al menú Matemàtiques) obre un assistent de tres passos.
+
+1. **Dades**: escriu-les o enganxa-les, una per línia, o prem «Importar CSV o XLSX». El programa diu quantes dades i sèries ha llegit. Si hi ha un error, en diu la línia i la columna.
+2. **Gràfic**: el tipus, les seves opcions, si la pàgina de text porta la taula de dades i la taula braille.
+3. **Resum**: les mesures i els avisos, en un arbre que es pot copiar. Si el gràfic no es pot dibuixar, diu per què i no deixa acabar.
+
+### Com s'escriuen les dades
+Cada línia és una categoria i d'un a tres valors, separats per punt i coma o tabulador:
+```
+Curs;Nois;Noies
+Primer;12;14
+Segon;10,5;9
+Tercer;8;13
+```
+- També val una llista de nombres, per a un histograma, o una llista de paraules, que es compten.
+- Els decimals porten coma. Un nombre com `1.234` és dubtós: el programa demana escriure'l d'una altra manera.
+- «Primera línia» diu si és de títols o una dada. Normalment es decideix sola; en una llista de paraules amb títol, tria «és de títols».
+- D'un llibre d'Excel es tria el full. Els `.xls` antics s'han de desar abans com a `.xlsx`.
+
+### Tipus de gràfic
+| Tipus | Per a què serveix | Límits |
+|---|---|---|
+| Barres verticals o horitzontals | Comparar categories, amb fins a 3 sèries | En A4 vertical a 2,5 mm hi caben 12 verticals o 19 horitzontals |
+| Histograma | Repartir nombres en intervals | Només la primera sèrie |
+| Sectors | Parts d'un total | Fins a 6 sectors, sense negatius; només la primera sèrie |
+| Línies | Evolució | L'eix vertical pot no començar a 0 |
+| Dispersió | Relació entre dues variables; la primera columna és x | Només la primera sèrie |
+
+- **Sectors petits**: «Reunir els sectors petits a Altres» ajunta els menors del 5 % i els que passen de 6.
+- **Diverses sèries de barres**: cadascuna porta la seva trama, però a les barres estretes no hi cap. Aleshores es reconeix pel seu lloc al grup, i el programa avisa.
+- **Claus**: cada categoria porta la seva i la pàgina de text diu quina és. L'histograma no porta claus: el text numera els intervals.
+
+El gràfic s'obre a la seva pròpia finestra, amb l'editor de punts. D'un de desat se'n poden canviar els punts, però no les dades.
+
+## Veure el dibuix en una línia braille
+Ctrl+L obre una finestra amb el dibuix en braille de 8 punts, per llegir-lo a la línia braille sense imprimir. Funciona amb imatges, gràfiques i la imatge d'un document oberta a l'editor. Cada cel·la mostra 2 columnes i 4 files de punts.
+
+1. Escriu a «Cel·les de la línia braille» (Alt+C) quantes en té la teva, de 8 a 100. Es recorda.
+2. Recorre el dibuix de dalt a baix amb les fletxes o amb les tecles de la línia braille.
+3. Si el dibuix és més ample que la línia, es reparteix en blocs: Ctrl+Dreta i Ctrl+Esquerra passen de l'un a l'altre. Ctrl+Amunt i Ctrl+Avall avancen 10 línies de cop.
+
+El cursor és el mateix que el de la vista: si el mous en una finestra, es mou a l'altra. La barra d'estat en diu la fila i la columna. En aquesta finestra no es canvien els punts.
+
+Si la línia no mostra els punts, tria a NVDA una taula de sortida que admeti els patrons braille Unicode.
+
+## Taules braille
+| Taula | Per a què serveix |
+|---|---|
+| Espanyol | Grau 1, lletra a lletra. És la predeterminada i la més fiable en els dos sentits |
+| Espanyol contret | Estenografia. De braille a text és poc fiable: revisa el resultat, sobretot els nombres |
+| Català | Textos en català. Alguns signes que no són catalans, com «á», «ñ», «º» o «#», surten com a codis. De braille a text, revisa el punt, l'interrogant final i la «l·l» |
+| Basc | Textos en basc. Avui fa servir el mateix braille que l'espanyol de grau 1 |
+| Gallec | Textos en gallec. Avui fa servir el mateix braille que l'espanyol de grau 1 |
+
+Les traduccions les fa liblouis. Revisa sempre un text abans de lliurar-lo.
+
+**Nota sobre el basc i el gallec**: liblouis encara no té una taula pròpia d'aquests idiomes; les seves remeten a l'espanyola de grau 1. Si un transcriptor troba un signe diferent, es pot crear una taula pròpia sense canviar el programa: un fitxer `imabraille-eu.ctb` o `imabraille-gl.ctb` a `vendor\liblouis\tables` (a l'executable, `_internal\vendor\liblouis\tables`). Ha de començar amb `include es-g1.ctb` i afegir només els signes verificats. El programa la fa servir tan bon punt existeix, sense reiniciar.
+
+## Formats d'exportació
+| Format | Per a què serveix |
+|---|---|
+| `.ibe` | Treball per a la impressora Index, amb les imatges amb tot el detall |
+| `.brf` | Braille ASCII, per a altres programes, línies braille i impressores |
+| `.bra` | Braille espanyol. La codificació no s'ha comprovat amb un fitxer real: prova-ho abans de fer-lo servir |
+| `.txt` | Braille Unicode (⠁⠃⠉). Només al tractament de textos |
+| `.pdf` | Còpia en tinta, per a qui hi veu. Es fa amb Ctrl+Maj+E o en un lot |
+
+En `.brf` i `.bra` les imatges es dibuixen amb cel·les de text i perden detall. Per imprimir una imatge a la Index, fes servir `.ibe` o Ctrl+P. Un `.txt` en braille Unicode no es pot tornar a obrir com a braille.
+
+## Còpia en tinta
+Ctrl+Maj+E desa un PDF amb els mateixos punts que el braille i, sota cada línia, el seu text. Serveix perquè una persona que hi veu segueixi o revisi el full. Funciona amb imatges, documents, textos, gràfiques, figures i gràfics estadístics.
+
+| Opció | Què fa |
+|---|---|
+| Ajustat a A4 | Redueix el full si no cap en A4. És l'opció inicial |
+| Mida real | La còpia mesura el mateix que el full braille, per superposar-los |
+| Imatge original atenuada | Posa la imatge de partida, en clar, sota els punts |
+| Mirall | Reflecteix els punts, per revisar el full pel revers. Els textos es continuen llegint |
+
+Les línies de braille canviades a mà i els fitxers `.brf` o `.bra` sense passar a text surten sense el seu text en tinta, i el programa avisa.
+
+### Superposar la còpia i el full braille
+1. Imprimeix la pàgina de calibratge: mira «Calibratge».
+2. Mesura-hi la distància de la vora esquerra i de la vora superior al primer punt, i escriu-les al diàleg. Es recorden.
+3. Tria «Mida real» i imprimeix el PDF al 100 %, sense ajustar a la pàgina.
+
+Sense aquestes mesures la còpia pot quedar desplaçada. La superposició encara no s'ha comprovat en paper.
+
+## Doble cara i numeració de pàgines
+Les dues caselles són al diàleg d'imprimir, i també en exportar un `.ibe` que tingui text. El resum diu quants fulls sortiran.
+
+- **Doble cara (només text)**: les gràfiques i imatges van sempre a l'anvers d'un full, amb el revers en blanc.
+- **Numerar pàgines**: el número va a la primera línia de cada pàgina de text. Les gràfiques compten, però no porten número.
+
+L'elecció es recorda. Els formats `.brf` i `.bra`, la còpia en tinta i la línia d'ordres no porten ni doble cara ni números. En imprimir un lot, cada fitxer comença en un full nou i a la pàgina 1.
+
+Abans de fer servir la doble cara en un treball llarg, prova amb poques pàgines: encara no s'ha comprovat en paper.
+
+## Menú Accessibilitat
+«Aparença» canvia com es veu el programa. Els canvis es veuen al moment; Accepta els desa, Cancel·la els desfà i Restableix torna als inicials.
+
+- **Tema**: el del sistema, clar, fosc o dos d'alt contrast.
+- **Lletra**: tipus i mida, de 100 % a 300 %.
+- **Focus**: gruix, estil i color del marc que envolta el control actiu.
+- **Vista de punts**: mida del punt; color dels punts, de la imatge de fons, del cursor i de la selecció; i opacitat de la imatge.
+- **Avisos de l'editor**: detallats o breus.
+
+El diàleg avisa si dos colors es distingeixen malament. Si el Windows té activat el contrast alt, es fan servir els seus colors i no els del programa. En canviar entre clar i fosc, els menús i les barres de desplaçament canvien en reiniciar el programa. La mida de lletra dels menús la decideix el Windows.
+
+![Diàleg Aparença. A l'esquerra, les opcions: tema clar, mida de lletra 100 %, tipus de lletra del sistema, gruix del focus 3, estil continu; colors del focus, dels punts, de la imatge de fons, del cursor i de la selecció; opacitat 100 i avisos detallats. A la dreta, una vista prèvia amb un botó amb el focus, una llista i uns punts amb el cursor i la selecció. A baix, Restableix, Accepta i Cancel·la.](manual/capturas/ca/apariencia.png)
+
+## Idiomes
+Al menú Accessibilitat, «Idioma» té tres llistes:
+- **Idioma de la interfície**: menús, diàlegs i avisos. «El del Windows» segueix l'idioma del Windows si és un dels quatre; si no, castellà. Canvia en reiniciar: el programa pregunta si vols reiniciar ara.
+- **Idioma dels textos que s'imprimeixen**: l'estudi d'una gràfica, la descripció d'una figura o d'un gràfic i els altres textos que acompanyen un dibuix. «El de la taula braille» fa servir l'idioma de la taula triada a cada treball. També és l'idioma del reconeixement de text.
+- **Taula braille per als treballs nous**: la que es proposa en començar.
+
+Els tres es recorden. Les ordres de la consola continuen en castellà i els seus textos fan servir l'idioma de `--tabla`. Algunes coses continuen sempre en castellà: «Figura n.» dels documents, les llegendes dels dibuixos i les pàgines de prova.
+
+Les traduccions al català, basc i gallec estan pendents de revisió per parlants nadius. Si una cadena no està traduïda, surt en castellà.
+
+![Diàleg Idioma amb tres llistes: Idioma de la interfície (Català), Idioma dels textos que s'imprimeixen (El de la taula braille) i Taula braille per als treballs nous (Espanyol), i els botons Accepta i Cancel·la.](manual/capturas/ca/idioma.png)
+
+## Dreceres
+### A tota la finestra
+| Tecles | Acció |
+|---|---|
+| Ctrl+O | Obrir imatge |
+| Ctrl+Maj+O | Carregar document |
+| Ctrl+Maj+P | Obrir projecte |
+| Ctrl+S | Desar projecte |
+| Ctrl+Maj+S | Desar projecte com a |
+| F5 | Convertir el document |
+| Esc | En una imatge d'un document, tornar al document |
+| Ctrl+Maj+X | Exportar la imatge o el document (`.ibe`, `.brf` o `.bra`) |
+| Ctrl+Maj+E | Exportar la còpia en tinta |
+| Ctrl+B | Convertir per lots |
+| Ctrl+P | Imprimir |
+| Ctrl+T | Tractament de textos |
+| Ctrl+M | Gràfica nova |
+| Ctrl+Maj+M | Figura nova |
+| Ctrl+Alt+M | Gràfic estadístic nou |
+| Ctrl+L | Veure en línia braille |
+| Ctrl+Q | Sortir |
+| F1 | Obrir el manual |
+| Ctrl+Z | Desfer |
+| Ctrl+Y | Refer |
+| Ctrl+Supr | Esborrar el traç connectat al cursor |
+| Ctrl+E | Llegir l'entorn de 3 per 3 punts |
+| F8 | Apropar la vista |
+| F7 | Allunyar la vista |
+| F9 | Ajustar la vista a la finestra |
+| Ctrl+Més | Lletra més gran |
+| Ctrl+Menys | Lletra més petita |
+| Ctrl+0 | Mida de lletra normal |
+| Ctrl+1 | Mostrar o amagar la imatge |
+| Ctrl+2 | Mostrar o amagar els punts |
+| F6 | Tauler següent |
+| Maj+F6 | Tauler anterior |
+
+La pàgina de calibratge és al menú Fitxer. Esborrar punts aïllats i els modes del ratolí són al menú Edició. Els colors, la lletra i l'indicador de focus es canvien a Accessibilitat, Aparença.
+
+### Als taulers de rètols i regions
+| Tecles | Acció |
+|---|---|
+| F2 a la llista de rètols | Corregir el text |
+| Supr a la llista de rètols | Esborrar el rètol |
+| F2 a la llista de regions | Canviar el nom |
+| Supr a la llista de regions | Treure la trama |
+
+### A la finestra de la línia braille
+| Tecles | Acció |
+|---|---|
+| Ctrl+Dreta, Ctrl+Esquerra | Bloc següent o anterior |
+| Ctrl+Avall, Ctrl+Amunt | Baixar o pujar 10 línies |
+| Ctrl+W | Tancar la finestra |
+
+### Al tractament de textos
+| Tecles | Acció |
+|---|---|
+| Ctrl+O | Obrir un text o braille |
+| Ctrl+S | Desar el text en tinta |
+| Ctrl+Maj+S | Desar el text com a |
+| Ctrl+Maj+X | Exportar el braille |
+| Ctrl+Maj+E | Exportar la còpia en tinta |
+| Ctrl+P | Imprimir el braille |
+| F5 | Convertir |
+| Ctrl+G | Anar a una pàgina |
+| F6 | Canviar d'àrea |
+| Ctrl+W | Tancar la finestra |
+
+### A la finestra d'una gràfica
+| Tecles | Acció |
+|---|---|
+| Ctrl+S | Desar projecte |
+| Ctrl+Maj+S | Desar projecte com a |
+| Ctrl+Maj+X | Exportar l'estudi i la gràfica |
+| Ctrl+Maj+E | Exportar la còpia en tinta |
+| Ctrl+P | Imprimir l'estudi i la gràfica |
+| F8 | Entrar al mode exploració o sortir-ne |
+| Ctrl+I | Repetir l'avís |
+| Ctrl+R | Llegir el resum de l'estudi |
+| F9 | Sentir l'escombratge de la funció activa |
+| Maj+F9 | Sentir l'escombratge de totes les funcions |
+| Esc | Aturar el so |
+| Ctrl+L | Veure en línia braille |
+| Ctrl+F8, Ctrl+F7, Ctrl+F9 | Apropar, allunyar i ajustar la vista |
+| Ctrl+W | Tancar la finestra |
+
+També serveixen les dreceres d'edició i de lletra de la finestra principal.
+
+### A la finestra d'una figura o d'un gràfic estadístic
+| Tecles | Acció |
+|---|---|
+| Ctrl+S | Desar projecte |
+| Ctrl+Maj+S | Desar projecte com a |
+| Ctrl+Maj+X | Exportar el text i el dibuix |
+| Ctrl+Maj+E | Exportar la còpia en tinta |
+| Ctrl+P | Imprimir el text i el dibuix |
+| Ctrl+L | Veure en línia braille |
+| F8, F7, F9 | Apropar, allunyar i ajustar la vista |
+| Ctrl+W | Tancar la finestra |
+
+També serveixen les dreceres d'edició i de lletra de la finestra principal.
+
+### Al mode exploració d'una gràfica
+| Tecles | Acció |
+|---|---|
+| Esquerra, Dreta | Moure x un pas |
+| Ctrl+Esquerra, Ctrl+Dreta | Anar al punt notable anterior o següent |
+| Amunt, Avall | Canviar de funció |
+| Inici, Fi | Anar als extrems de la finestra |
+| Esc | Sortir del mode |
+
+### A la vista de punts
+| Tecles | Acció |
+|---|---|
+| Fletxes | Moure el cursor un punt |
+| Ctrl+fletxa | Saltar al punt següent en aquesta direcció |
+| Inici, Fi | Anar al principi o al final de la fila |
+| Maj+fletxa, Maj+Inici, Maj+Fi | Ampliar la selecció |
+| Esc | Treure la selecció |
+| Espai | Posar o treure el punt |
+| Supr | Esborrar la selecció o, si no n'hi ha, el punt |
+| Maj+F10 o tecla Menú | Menú contextual |
+
+Amb el ratolí hi ha tres modes: selecció, llapis (un clic posa o treu un punt) i esborrador (s'arrossega).
+
+## Quina distància triar
+- **2,0 mm**: l'opció per defecte i la millor per començar.
+- **1,6 mm**: més detall i línies més contínues. Fes-la servir en dibuixos petits o amb moltes corbes.
+- **2,5 mm**: punts més separats i menys detall. Fes-la servir en figures grans i senzilles, i quan hi hagi rètols o diverses funcions: és l'única amb claus de lletres.
+
+Si hi ha avisos de línies massa juntes, els traços es poden confondre al tacte. Desactiva una de les dues línies, baixa la distància entre punts o fes servir A3.
+
+## Quins filtres triar
+| Preajust | Per a què serveix |
+|---|---|
+| Dibuix de línies | Dibuixos a traç; és el predeterminat |
+| Diagrama | Esquemes nets fets amb ordinador |
+| Mapa | Figures amb farciment o fons desigual: segueix els contorns |
+| Fotografia | Fotos; gairebé sempre cal treure línies després |
+
+Parteix d'un preajust i canvia una sola cosa cada vegada:
+- **Surten taques o ratlletes**: puja la longitud mínima o el suavitzat.
+- **Falten línies curtes**: baixa la longitud mínima.
+- **Falten línies clares**: baixa el contrast mínim o prova el llindar adaptatiu.
+- **Surt soroll del fons**: puja el contrast mínim.
+- **Cada traç surt doble**: fes servir el mode «traços», no «vores».
+- **Les figures plenes surten com una ratlla**: fes servir el mode «vores».
+- **No surt res o surt al revés**: canvia «Invertir els colors».
+- **Les corbes surten amb cantonades**: baixa la tolerància de simplificació.
+- **Només interessa la silueta**: a Situació, tria només els contorns exteriors.
+
+## Models d'impressora
+El diàleg d'imprimir té «Model d'impressora». Cada cua del Windows recorda el seu model.
+
+| Model | Estat | Paper |
+|---|---|---|
+| Everest-D V5 | Provat | Fulls solts |
+| Basic-D V5 | Experimental | Paper continu |
+| FanFold-D V5 | Experimental | Paper continu |
+| BrailleBox V5 | Experimental | Només A4 horitzontal |
+
+«Experimental» vol dir que les dades surten de la documentació d'Index, però ningú no ho ha provat en paper amb aquest programa: imprimeix abans la pàgina de calibratge. En canviar de model, el diàleg comprova que el paper li serveix i avisa si no.
+
+«Enquadernació del text» tria com surten les pàgines de text a doble cara:
+- **Fulls solts**: tots els models.
+- **Plegat en Z**: Basic-D i FanFold-D.
+- **Quadernet**: Everest-D i BrailleBox. Se suposa que la impressora ordena les pàgines per doblegar els fulls per la meitat; cada full mesura l'amplada de la pàgina pel doble de la seva llargada.
+
+Les gràfiques i els dibuixos van sempre en fulls solts. El plegat en Z i el quadernet no s'han provat en cap model. El `.ibe` exportat i l'ordre `imprimir` fan servir fulls solts.
+
+![Diàleg d'imprimir. A dalt, el resum: impressora Everest-D V5, paper A4 vertical i 2 pàgines en 2 fulls. A sota, les caselles Doble cara i Numerar pàgines, les llistes Model d'impressora (Everest-D V5), Enquadernació del text (Fulls solts) i Envia per (fitxer .prn), el camp Fitxer i els botons per enviar i cancel·lar.](manual/capturas/ca/imprimir.png)
+
+## Calibratge
+Fes-lo la primera vegada i cada vegada que canviïs de paper.
+
+1. Tria el paper i la distància, i posa aquest mateix paper a la impressora.
+2. Obre el menú Fitxer, «Imprimir pàgina de calibratge», i envia-la.
+3. Comprova el full: un marc a la vora, dos regles amb una marca cada 10 punts i una lletra F.
+
+| Què cal comprovar | Resultat correcte |
+|---|---|
+| Marc | Es toquen els quatre costats sencers |
+| Lletra F | Es llegeix dreta, ni girada ni en mirall |
+| Entre dues marques seguides | 16 mm a 1,6; 20 mm a 2,0; 25 mm a 2,5 |
+
+Mesura també la distància de la vora esquerra i de la superior al primer punt: serveixen per superposar la còpia en tinta. Es desen per model d'impressora.
+
+- **Falta un costat del marc**: comprova la mida i l'orientació del paper a la impressora. Si són correctes, puja el marge.
+- **Les mesures no coincideixen**: anota la distància triada i el que has mesurat. El programa no les corregeix sol; cal revisar el protocol.
+- **El dibuix està descentrat**: ajusta la posició del paper o els marges a la impressora.
+
+## Problemes en imprimir
+- **La impressora no apareix a la llista**: instal·la el seu controlador d'Index al Windows i torna a obrir el diàleg.
+- **El Windows accepta el treball, però no surt res**: comprova que la impressora està encesa, en línia i amb paper, i que la cua no està en pausa.
+- **Surten lletres o símbols en lloc del dibuix**: el treball ha arribat a una altra impressora o s'ha processat com a text. Tria la cua de la Index.
+- **Per xarxa no respon o rebutja la connexió**: comprova l'adreça i el port a la impressora. El programa proposa el 9100.
+- **El dibuix surt tallat**: el paper de la impressora no és el triat al programa. El programa no el pot canviar des del treball.
+- **Els punts són febles**: puja els impactes per punt a 2 o 3. Triga més i pot perforar el paper prim.
+
+## Si alguna cosa falla
+El programa explica què ha passat i què pots fer. Els detalls tècnics queden a `%APPDATA%\ImaBraille\registro.txt`; pot contenir noms de fitxers i carpetes. Les opcions són a `configuracion.json`, a la mateixa carpeta: si l'esborres amb el programa tancat, tornen les inicials.
+
+## Des de la línia d'ordres
+A la carpeta del programa (les ordres i les seves opcions són en castellà):
+```powershell
+.\imabraille-consola.exe convertir dibujo.png --preajuste dibujo --papel A4 --distancia 2.0 --salida dibujo.prn
+.\imabraille-consola.exe convertir apunts.docx --tabla catalan --papel A4 --salida apunts.ibe
+.\imabraille-consola.exe lote "C:\Apunts" --formato ibe --salida "C:\Apunts\braille"
+.\imabraille-consola.exe lote "C:\Apunts" --formato pdf --salida "C:\Apunts\tinta"
+.\imabraille-consola.exe grafica "x^3-3x" --rango -3 3 -5 5 --salida cubica.ibe --tinta cubica.png
+.\imabraille-consola.exe grafica "x^2 si x<0" "x+1 si x>=0" --salida trossos.ibe
+.\imabraille-consola.exe calibrar --papel A4 --distancia 2.0 --salida calibratge.prn
+.\imabraille-consola.exe prueba-mixta --salida mixta.ibe
+.\imabraille-consola.exe prueba-claves --salida claus.ibe
+.\imabraille-consola.exe prueba-doble-cara --salida doble.ibe
+.\imabraille-consola.exe impresoras
+.\imabraille-consola.exe imprimir dibujo.prn --cola "Nom de la impressora"
+```
+A `grafica`, cada tram va entre cometes amb la seva condició: `x<0`, `x>=2` o `0<=x<2`. Sense `--rango`, la finestra es tria sola.
+
+A `lote`, `--subcarpetas` inclou les subcarpetes. Ctrl+C el cancel·la. El codi de sortida és 0 si tot ha anat bé, 1 si ha fallat algun fitxer i 2 si s'ha cancel·lat o no ha pogut començar.
+
+L'extensió de `--salida` tria el format d'un document o d'una gràfica: `.ibe`, `.brf` o `.bra`. Les taules són `espanol`, `contraido`, `catalan`, `euskera` i `gallego`. `imprimir` demana confirmació abans d'enviar. L'ajuda de cada ordre es demana amb `--help`.
+
+## Llicències
+ImaBraille tradueix amb liblouis 3.40.0, biblioteca lliure amb llicència LGPL 2.1 o posterior. El so fa servir sounddevice i PortAudio, i el reconeixement de text fa servir pywinrt, tots tres amb llicència MIT. Els fulls de càlcul es llegeixen amb openpyxl, amb llicència MIT, i la còpia en tinta fa servir reportlab, amb llicència BSD. Els avisos i les llicències són a la carpeta `licencias`.
+
+## Glossari
+Els termes que fa servir el programa en els quatre idiomes. Les columnes de basc i gallec són propostes pendents de revisió.
+
+| Castellà | Català | Basc | Gallec |
+|---|---|---|---|
+| punto (braille) | punt | puntu | punto |
+| celda | cel·la | gelaxka | cela |
+| tabla braille | taula braille | braille taula | táboa braille |
+| impresora braille | impressora braille | braille inprimagailua | impresora braille |
+| línea (de la imagen) | línia | lerroa | liña |
+| imagen | imatge | irudia | imaxe |
+| filtro | filtre | iragazkia | filtro |
+| rótulo | rètol | etiketa | rótulo |
+| clave | clau | gakoa | clave |
+| trama | trama | testura | trama |
+| región | regió | eskualdea | rexión |
+| función | funció | funtzioa | función |
+| tramo | tram | tartea | tramo |
+| estudio | estudi | azterketa | estudo |
+| dominio | domini | definizio-eremua | dominio |
+| recorrido (imagen) | recorregut | irudia | percorrido |
+| raíz | arrel | erroa | raíz |
+| máximo / mínimo | màxim / mínim | maximoa / minimoa | máximo / mínimo |
+| asíntota | asímptota | asintota | asíntota |
+| discontinuidad | discontinuïtat | etenunea | descontinuidade |
+| página | pàgina | orrialdea | páxina |
+| doble cara | doble cara | bi aldeetan | dobre cara |
+| copia en tinta | còpia en tinta | tintazko kopia | copia en tinta |
+| lote | lot | sorta | lote |
+| abrir / guardar | obrir / desar | ireki / gorde | abrir / gardar |
+| deshacer / rehacer | desfer / refer | desegin / berregin | desfacer / refacer |
+| exportar / imprimir | exportar / imprimir | esportatu / inprimatu | exportar / imprimir |

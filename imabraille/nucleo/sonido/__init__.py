@@ -1,0 +1,1 @@
+"""Sonificación de gráficas."""

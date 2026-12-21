@@ -1,0 +1,186 @@
+"""Creación de las barras de menús: la de la ventana principal y el menú Accesibilidad."""
+
+import os
+import subprocess
+from collections.abc import Callable, Mapping, Sequence
+from enum import Enum
+from typing import TYPE_CHECKING, Any
+
+import wx
+
+from imabraille import __version__
+from imabraille.gui.dialogo_idioma import elegir_idioma
+from imabraille.gui.editor import Modo
+from imabraille.i18n import _, carpeta_programa, idioma_interfaz, ruta_manual
+
+if TYPE_CHECKING:
+    from imabraille.gui.ventana import Ventana
+    from imabraille.gui.ventana_dibujo import VentanaDibujo
+
+# Identificador, texto y acción. Con un texto como identificador, el elemento es una casilla;
+# con un valor de una enumeración, una opción exclusiva. None es un separador.
+Elemento = tuple[int | str | Enum, str, Callable[[wx.CommandEvent], Any]] | None
+
+
+def poner_menus(
+    ventana: wx.Frame, menus: Mapping[str, Sequence[Elemento]]
+) -> dict[str | Enum, wx.MenuItem]:
+    """Pone la barra de menús en la ventana y devuelve las casillas y las opciones por su identificador."""
+    barra = wx.MenuBar()
+    casillas: dict[str | Enum, wx.MenuItem] = {}
+    for titulo, elementos in menus.items():
+        menu = wx.Menu()
+        for elemento in elementos:
+            if elemento is None:
+                menu.AppendSeparator()
+                continue
+            clave, texto, accion = elemento
+            if isinstance(clave, str):
+                item = casillas[clave] = menu.AppendCheckItem(wx.ID_ANY, texto)
+            elif isinstance(clave, Enum):
+                item = casillas[clave] = menu.AppendRadioItem(wx.ID_ANY, texto)
+            else:
+                item = menu.Append(clave, texto)
+            ventana.Bind(wx.EVT_MENU, accion, item)
+        barra.Append(menu, titulo)
+    ventana.SetMenuBar(barra)
+    return casillas
+
+
+def menu_accesibilidad(
+    elegir: Callable[[], None], idioma: Callable[[], None], cambiar_letra: Callable[[int], None]
+) -> list[Elemento]:
+    """Elementos del menú Accesibilidad."""
+    return [
+        (wx.ID_ANY, _("&Apariencia…"), lambda _e: elegir()),
+        (wx.ID_ANY, _("&Idioma…"), lambda _e: idioma()),
+        None,
+        (wx.ID_ANY, _("Letra más &grande\tCtrl++"), lambda _e: cambiar_letra(1)),
+        (wx.ID_ANY, _("Letra más &pequeña\tCtrl+-"), lambda _e: cambiar_letra(-1)),
+        (wx.ID_ANY, _("&Tamaño de letra normal\tCtrl+0"), lambda _e: cambiar_letra(0)),
+    ]
+
+
+def menu_edicion(ventana: "Ventana | VentanaDibujo") -> list[Elemento]:
+    """Elementos del menú Edición, que usan `ventana.editor`."""
+    return [
+        (wx.ID_UNDO, _("&Deshacer\tCtrl+Z"), lambda _e: ventana.editor.deshacer(True)),
+        (wx.ID_REDO, _("&Rehacer\tCtrl+Y"), lambda _e: ventana.editor.deshacer(False)),
+        None,
+        (wx.ID_ANY, _("Borrar &trazo conectado\tCtrl+Del"), lambda _e: ventana.editor.borrar_trazo()),
+        (wx.ID_ANY, _("Borrar puntos &aislados"), lambda _e: ventana.editor.borrar_aislados()),
+        (wx.ID_ANY, _("&Leer entorno de 3 por 3\tCtrl+E"), lambda _e: ventana.editor.leer_entorno()),
+        None,
+    ] + [
+        (modo, _("Ratón en modo {modo}").format(modo=_(modo.value)),
+         lambda _e, m=modo: ventana.editor.poner_modo(m))
+        for modo in Modo
+    ]
+
+
+def menu_zoom(ventana: "Ventana | VentanaDibujo", tecla: str = "") -> list[Elemento]:
+    """Elementos de zoom del menú Ver, que usan `ventana.vista`.
+
+    `tecla` va delante de las de función, si la ventana las usa para otra cosa.
+    """
+    return [
+        (wx.ID_ZOOM_IN, _("&Acercar\t{tecla}F8").format(tecla=tecla), lambda _e: ventana.vista.acercar()),
+        (wx.ID_ZOOM_OUT, _("A&lejar\t{tecla}F7").format(tecla=tecla), lambda _e: ventana.vista.alejar()),
+        (wx.ID_ZOOM_FIT, _("A&justar a la ventana\t{tecla}F9").format(tecla=tecla),
+         lambda _e: ventana.vista.ajustar()),
+    ]
+
+
+def menu_linea_braille(ventana: "Ventana | VentanaDibujo", principal: "Ventana") -> Elemento:
+    """Elemento que abre la ventana de línea braille de la vista de `ventana`."""
+    # Esa ventana también usa este módulo para sus menús.
+    from imabraille.gui.ventana_linea_braille import abrir_linea_braille
+
+    return (wx.ID_ANY, _("Ver en línea &braille\tCtrl+L"),
+            lambda _e: abrir_linea_braille(ventana, ventana.editor, principal))
+
+
+def _acerca_de(ventana: "Ventana") -> None:
+    wx.MessageBox(
+        _("ImaBraille {version}\nGráficos táctiles para la Index Everest-D V5.\n\n"
+          "Usa liblouis 3.40.0 para traducir a braille, con licencia LGPL 2.1 o posterior. "
+          "El sonido usa sounddevice y PortAudio y el reconocimiento de texto, pywinrt, con "
+          "licencia MIT. Las hojas de cálculo se leen con openpyxl, con licencia MIT, y la copia "
+          "en tinta usa reportlab, con licencia BSD. Los avisos y las licencias están en la carpeta "
+          "«licencias» del programa.").format(version=__version__),
+        _("Acerca de ImaBraille"), wx.OK, ventana)
+
+
+def abrir_manual(ventana: wx.Window) -> None:
+    """Abre el manual del idioma de la interfaz con su programa o, si no tiene, con el Bloc de notas."""
+    ruta = ruta_manual(idioma_interfaz(), carpeta_programa())
+    try:
+        os.startfile(ruta)
+    except OSError:
+        try:
+            subprocess.Popen(["notepad.exe", str(ruta)])
+        except OSError as error:
+            wx.MessageBox(
+                _("No se ha podido abrir el manual ({ruta}): {error}. "
+                  "Ábralo desde la carpeta del programa.").format(ruta=ruta, error=error),
+                _("Manual"), wx.OK | wx.ICON_ERROR, ventana)
+
+
+def menus_principales(ventana: "Ventana") -> dict[str, list[Elemento]]:
+    """Menús de la ventana principal."""
+    # Las ventanas que abren los asistentes también usan este módulo para sus menús.
+    from imabraille.gui.dialogo_lote import convertir_lote
+    from imabraille.gui.estadistica.asistente_estadistica import nuevo_grafico
+    from imabraille.gui.geometria.asistente_figura import nueva_figura
+    from imabraille.gui.graficas.asistente import nueva_grafica
+
+    return {
+        _("&Archivo"): [
+            (wx.ID_OPEN, _("&Abrir imagen…\tCtrl+O"), lambda _e: ventana.archivo.abrir_imagen()),
+            (wx.ID_ANY, _("Cargar &documento…\tCtrl+Shift+O"), lambda _e: ventana.archivo.cargar_documento()),
+            (wx.ID_ANY, _("Abrir &proyecto…\tCtrl+Shift+P"), lambda _e: ventana.archivo.abrir_proyecto()),
+            None,
+            (wx.ID_SAVE, _("&Guardar proyecto\tCtrl+S"), lambda _e: ventana.archivo.guardar()),
+            (wx.ID_SAVEAS, _("Guardar proyecto &como…\tCtrl+Shift+S"), lambda _e: ventana.archivo.guardar(True)),
+            (wx.ID_ANY, _("Conver&tir documento\tF5"), lambda _e: ventana.documento.convertir()),
+            # Sin atajo en el menú: Escape también quita la selección de la vista.
+            (wx.ID_ANY, _("Vol&ver al documento (Escape)"), lambda _e: ventana.documento.volver()),
+            (wx.ID_ANY, _("Convertir por &lotes…\tCtrl+B"), lambda _e: convertir_lote(ventana)),
+            (wx.ID_ANY, _("&Exportar…\tCtrl+Shift+X"), lambda _e: ventana.salida.exportar()),
+            (wx.ID_ANY, _("Exportar copia en ti&nta…\tCtrl+Shift+E"),
+             lambda _e: ventana.salida.exportar_copia()),
+            None,
+            (wx.ID_PRINT, _("&Imprimir…\tCtrl+P"), lambda _e: ventana.salida.imprimir()),
+            (wx.ID_ANY, _("Imprimir página de cali&bración…"), lambda _e: ventana.salida.calibrar()),
+            None,
+            (wx.ID_EXIT, _("&Salir\tCtrl+Q"), lambda _e: ventana.Close()),
+        ],
+        _("&Edición"): menu_edicion(ventana),
+        _("&Ver"): [
+            *menu_zoom(ventana),
+            None,
+            ("imagen", _("Mostrar &imagen\tCtrl+1"), ventana.cambiar_capas),
+            ("puntos", _("Mostrar &puntos\tCtrl+2"), ventana.cambiar_capas),
+            None,
+            menu_linea_braille(ventana, ventana),
+            None,
+            (wx.ID_FORWARD, _("&Siguiente panel\tF6"), lambda _e: ventana.cambiar_panel(1)),
+            (wx.ID_BACKWARD, _("Panel ant&erior\tShift+F6"), lambda _e: ventana.cambiar_panel(-1)),
+        ],
+        _("&Texto"): [
+            (wx.ID_ANY, _("&Tratamiento de textos…\tCtrl+T"), lambda _e: ventana.abrir_texto()),
+        ],
+        _("&Matemáticas"): [
+            (wx.ID_ANY, _("&Nueva gráfica…\tCtrl+M"), lambda _e: nueva_grafica(ventana)),
+            (wx.ID_ANY, _("Nueva &figura…\tCtrl+Shift+M"), lambda _e: nueva_figura(ventana)),
+            (wx.ID_ANY, _("Nuevo gráfico &estadístico…\tCtrl+Alt+M"),
+             lambda _e: nuevo_grafico(ventana)),
+        ],
+        _("A&ccesibilidad"): menu_accesibilidad(
+            lambda: ventana.elegir_apariencia(ventana), lambda: elegir_idioma(ventana, ventana),
+            lambda pasos: ventana.avisar(ventana.apariencia.cambiar_letra(pasos))),
+        _("Ay&uda"): [
+            (wx.ID_HELP, _("&Manual\tF1"), lambda _e: abrir_manual(ventana)),
+            (wx.ID_ABOUT, _("&Acerca de ImaBraille"), lambda _e: _acerca_de(ventana)),
+        ],
+    }

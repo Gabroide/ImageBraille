@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imabraille"
+version = "0.1.0"
+description = "Convierte las líneas de una imagen en un gráfico táctil braille para la Index Everest-D V5."
+requires-python = ">=3.12"
+dependencies = [
+    "wxPython",
+    "numpy",
+    "opencv-python-headless",
+    "scikit-image",
+    "python-docx",
+    "odfpy",
+    "pypdfium2>=5",
+    "sympy",
+    "openpyxl",
+    "reportlab",
+    "sounddevice",
+    "pywin32; sys_platform == 'win32'",
+    "winrt-runtime; sys_platform == 'win32'",
+    "winrt-Windows.Foundation; sys_platform == 'win32'",
+    "winrt-Windows.Foundation.Collections; sys_platform == 'win32'",
+    "winrt-Windows.Globalization; sys_platform == 'win32'",
+    "winrt-Windows.Graphics.Imaging; sys_platform == 'win32'",
+    "winrt-Windows.Media.Ocr; sys_platform == 'win32'",
+    "winrt-Windows.Storage.Streams; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pyinstaller", "babel"]
+ocr = ["pytesseract"]
+
+[project.scripts]
+imabraille = "imabraille.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["imabraille*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,129 @@
+"""Órdenes que generan las páginas de prueba física: texto, símbolos, claves, tramas y estilos."""
+
+import argparse
+from collections.abc import Callable
+from pathlib import Path
+
+from imabraille.impresion.canales import CanalArchivo
+from imabraille.impresion.decodificador import decodificar
+from imabraille.impresion.index_v5 import generar_documento, generar_trabajo
+from imabraille.impresion.prueba_claves import prueba_claves
+from imabraille.impresion.prueba_doble_cara import prueba_doble_cara
+from imabraille.impresion.prueba_estilos import TRAMA as TRAMA_ESTILOS
+from imabraille.impresion.prueba_estilos import prueba_estilos
+from imabraille.impresion.prueba_mixta import prueba_texto_mixto
+from imabraille.impresion.prueba_simbolos import prueba_simbolos
+from imabraille.impresion.prueba_tramas import prueba_tramas
+from imabraille.nucleo.claves_graficas import DISTANCIA_LETRAS_MM
+from imabraille.nucleo.pagina import FORMATOS, Pagina
+from imabraille.nucleo.regiones.tramas import ORDEN_AUTOMATICO
+
+
+def anadir_pruebas(ordenes: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
+    """Añade las órdenes al analizador de argumentos."""
+    for nombre, ayuda in (
+        ("prueba-mixta", "genera una prueba con texto, gráfico y texto"),
+        ("prueba-simbolos", "genera una prueba con los símbolos de las gráficas"),
+        ("prueba-claves", "genera una prueba con claves braille dentro de un gráfico"),
+        ("prueba-tramas", "genera una prueba con las texturas de las regiones"),
+        ("prueba-estilos", "genera una prueba con tres funciones, una asíntota y una región"),
+        ("prueba-doble-cara", "genera una prueba con texto numerado a doble cara y un gráfico"),
+    ):
+        orden = ordenes.add_parser(nombre, help=ayuda)
+        orden.add_argument("--papel", choices=sorted(FORMATOS), default="A4")
+        orden.add_argument("--salida", type=Path, required=True, help="archivo .ibe")
+
+
+def _orden_mixta(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
+    pagina = Pagina.desde_formato(argumentos.papel)
+    paginas = prueba_texto_mixto(pagina)
+    datos = generar_documento(paginas, pagina)
+    decodificar(datos).a_paginas(pagina)
+    CanalArchivo(argumentos.salida).enviar(datos, "Prueba mixta")
+    print(
+        f"Prueba mixta guardada en {argumentos.salida}: {argumentos.papel}, "
+        f"{len(paginas)} páginas (texto, gráfico y texto)."
+    )
+    return 0
+
+
+def _orden_simbolos(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
+    pagina = Pagina.desde_formato(argumentos.papel)
+    datos = generar_trabajo(prueba_simbolos(pagina), pagina)
+    decodificar(datos).a_malla(pagina)
+    CanalArchivo(argumentos.salida).enviar(datos, "Prueba de símbolos")
+    print(
+        f"Prueba de símbolos guardada en {argumentos.salida}: {argumentos.papel}. De arriba "
+        "abajo: una fila de puntos incluidos, otra de excluidos y otra de notables; una "
+        "asíntota; un eje con marcas, larga cada 5; y una curva que va de un punto incluido, a "
+        "la izquierda, a uno excluido."
+    )
+    return 0
+
+
+def _orden_claves(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
+    pagina = Pagina.desde_formato(argumentos.papel, distancia_mm=DISTANCIA_LETRAS_MM)
+    datos = generar_trabajo(prueba_claves(pagina), pagina)
+    decodificar(datos).a_malla(pagina)
+    CanalArchivo(argumentos.salida).enviar(datos, "Prueba de claves")
+    print(
+        f"Prueba de claves guardada en {argumentos.salida}: {argumentos.papel}. De arriba abajo: "
+        "el abecedario en tres filas, de la a a la i, de la j a la r y de la s a la z; las claves "
+        "aa, ab, ak, ba y bz; dos líneas cortas con una guía entre ellas que lleva a la clave r; "
+        "y una línea larga con la clave m debajo."
+    )
+    return 0
+
+
+def _orden_tramas(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
+    pagina = Pagina.desde_formato(argumentos.papel)
+    datos = generar_trabajo(prueba_tramas(pagina), pagina)
+    decodificar(datos).a_malla(pagina)
+    CanalArchivo(argumentos.salida).enviar(datos, "Prueba de tramas")
+    izquierda, derecha = (trama.value for trama in ORDEN_AUTOMATICO[:2])
+    print(
+        f"Prueba de tramas guardada en {argumentos.salida}: {argumentos.papel}. Seis cuadrados. "
+        "Arriba, de izquierda a derecha: punteado disperso, punteado denso y rayado horizontal. "
+        "Debajo: rayado vertical, rayado diagonal y cuadrícula. Al final, dos rectángulos que "
+        f"comparten un lado: {izquierda} y {derecha}."
+    )
+    return 0
+
+
+def _orden_estilos(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
+    pagina = Pagina.desde_formato(argumentos.papel, distancia_mm=DISTANCIA_LETRAS_MM)
+    datos = generar_trabajo(prueba_estilos(pagina), pagina)
+    decodificar(datos).a_malla(pagina)
+    CanalArchivo(argumentos.salida).enviar(datos, "Prueba de estilos")
+    print(
+        f"Prueba de estilos guardada en {argumentos.salida}: {argumentos.papel}. Tres funciones "
+        "con su clave a la derecha: a, una recta continua; b, una parábola discontinua; y c, una "
+        "senoide punteada. Los cruces llevan un aspa. A la izquierda, una asíntota vertical de "
+        f"puntos muy espaciados. Entre la recta y la parábola, {TRAMA_ESTILOS.value}."
+    )
+    return 0
+
+
+def _orden_doble_cara(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
+    pagina = Pagina.desde_formato(argumentos.papel)
+    reparto = prueba_doble_cara(pagina)
+    datos = generar_documento(reparto.caras, pagina, doble_cara=reparto.doble_cara)
+    decodificar(datos).a_paginas(pagina)
+    CanalArchivo(argumentos.salida).enviar(datos, "Prueba de doble cara")
+    print(
+        f"Prueba de doble cara guardada en {argumentos.salida}: {argumentos.papel}. "
+        f"{reparto.resumen()} Primera hoja: páginas 1 y 2. Segunda: página 3 y reverso en blanco. "
+        "Tercera: un gráfico, que es la página 4 pero no lleva número, y reverso en blanco. "
+        "Cuarta: páginas 5 y 6. El número va arriba a la derecha."
+    )
+    return 0
+
+
+ORDENES_PRUEBA = {
+    "prueba-mixta": _orden_mixta,
+    "prueba-simbolos": _orden_simbolos,
+    "prueba-claves": _orden_claves,
+    "prueba-tramas": _orden_tramas,
+    "prueba-estilos": _orden_estilos,
+    "prueba-doble-cara": _orden_doble_cara,
+}

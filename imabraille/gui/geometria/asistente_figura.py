@@ -1,0 +1,48 @@
+"""Asistente de figuras del menú Matemáticas: plano, elementos y propiedades."""
+
+from typing import TYPE_CHECKING
+
+import wx
+
+from imabraille.gui.dialogo_pasos import DialogoPasos
+from imabraille.gui.geometria.dialogo_elemento import DialogoElemento
+from imabraille.gui.geometria.pasos_figura import PanelElementos, PanelPlano, PanelPropiedades
+from imabraille.gui.geometria.recorrido_figura import Paso, RecorridoFigura
+from imabraille.gui.geometria.ventana_figura import VentanaFigura
+from imabraille.gui.graficas.controles import PanelPaso
+from imabraille.i18n import _
+
+if TYPE_CHECKING:
+    from imabraille.gui.ventana import Ventana
+
+
+def nueva_figura(principal: "Ventana") -> None:
+    """Abre el asistente y, si se termina, la figura en su ventana."""
+    with AsistenteFigura(principal) as asistente:
+        if asistente.ShowModal() != wx.ID_OK:
+            return
+        terminada = asistente.recorrido.terminada
+    VentanaFigura(principal, terminada).mostrar()
+
+
+class AsistenteFigura(DialogoPasos):
+    """Termina con `wx.ID_OK` y la figura en `recorrido.terminada`."""
+
+    def __init__(self, principal: "Ventana") -> None:
+        super().__init__(
+            principal, _("Nueva figura"), RecorridoFigura(
+                principal.pagina, principal.formulas, principal.archivo.idiomas.tabla))
+
+    def crear_paneles(self, cuerpo: wx.Window) -> dict[Paso, PanelPaso]:
+        recorrido = self.recorrido
+        return {
+            Paso.PLANO: PanelPlano(cuerpo, recorrido),
+            Paso.ELEMENTOS: PanelElementos(cuerpo, recorrido, self._abrir, self.avisar),
+            Paso.PROPIEDADES: PanelPropiedades(cuerpo, recorrido, self.avisar),
+        }
+
+    def _abrir(self, indice: int | None) -> DialogoElemento:
+        return DialogoElemento(self, self.principal.apariencia, self.recorrido, indice)
+
+    def terminar(self) -> None:
+        """La figura ya está dibujada desde el paso anterior."""
