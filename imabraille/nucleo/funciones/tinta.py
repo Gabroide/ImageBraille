@@ -6,6 +6,11 @@ import cv2
 import numpy as np
 
 from imabraille.i18n import M_
+from imabraille.nucleo.geometria.definicion import puntos_de
+from imabraille.nucleo.geometria.elementos import Punto, Rotulo
+from imabraille.nucleo.geometria.figura import FiguraTactil
+from imabraille.nucleo.geometria.nombres import en_mm
+from imabraille.nucleo.geometria.recorte import Recorte
 from .grafica import GraficaTactil
 from .puntos import nombre_simbolo
 from .ventana import marcas
@@ -20,13 +25,17 @@ _GRIS, _AZUL, _ROJO = (90, 90, 90), (160, 60, 0), (0, 0, 180)  # BGR
 
 
 def dibujar_tinta(
-    grafica: GraficaTactil, ancho: int = ANCHO_PX, alto: int = ALTO_PX
+    grafica: GraficaTactil, ancho: int = ANCHO_PX, alto: int = ALTO_PX,
+    encima: FiguraTactil | None = None,
 ) -> bytes:
-    """PNG de ese tamaño con la misma ventana y proporciones que la gráfica táctil."""
+    """PNG de ese tamaño con la misma ventana y proporciones que la gráfica táctil.
+
+    `encima` es la geometría que comparte sus ejes.
+    """
     if min(ancho, alto) < MIN_PX:
         raise ValueError(
             M_("La imagen debe medir al menos {min_px} píxeles de lado", min_px=MIN_PX))
-    return _Tinta(grafica, ancho, alto).png()
+    return _Tinta(grafica, ancho, alto).png(encima)
 
 
 class _Tinta:
@@ -47,19 +56,39 @@ class _Tinta:
         self._centro_mm = esquinas.mean(axis=0)
         self._centro_px = np.array([ancho, alto]) / 2
 
-    def png(self) -> bytes:
+    def png(self, encima: FiguraTactil | None) -> bytes:
         self._ejes()
         self._numeros()
         for asintota in self._g.asintotas:
             self._discontinua(self._a_px(asintota.mm))
         for trozo in self._g.curva:
             self._linea(self._a_px(trozo), _AZUL, 2 * self._fino)
+        if encima is not None:
+            self._geometria(encima)
         for punto in self._g.puntos:
             self._punto(nombre_simbolo(punto), self._px(punto.x.aproximado, punto.y.aproximado))
         correcto, datos = cv2.imencode(".png", self._imagen)
         if not correcto:
             raise ValueError(M_("No se puede crear la imagen PNG"))
         return datos.tobytes()
+
+    def _geometria(self, figura: FiguraTactil) -> None:
+        """Líneas, puntos con nombre y rótulos, si la letra de OpenCV los tiene."""
+        recorte = Recorte(self._g.escala)
+        for trazo in (t for suyos in figura.trazos for t in suyos):
+            for mm, cerrado in recorte.partes(trazo.mm, trazo.cerrado):
+                self._linea(self._a_px(np.vstack([mm, mm[:1]]) if cerrado else mm), _NEGRO, self._fino)
+        lado = np.array([1, -1]) * 8 * self._fino
+        for elemento in figura.figura.elementos:
+            for punto in (elemento,) if isinstance(elemento, Rotulo) else puntos_de(elemento):
+                mm = en_mm(punto, self._g.escala)
+                if not recorte.dentro(mm):
+                    continue
+                texto = punto.texto if isinstance(punto, Rotulo) else punto.nombre
+                if isinstance(punto, Punto):
+                    self._punto("incluido", self._a_px(mm))
+                if texto.isascii():
+                    self._rotulo(texto, self._a_px(mm) + lado)
 
     def _a_px(self, mm: np.ndarray) -> np.ndarray:
         return (mm - self._centro_mm) * self._px_por_mm + self._centro_px

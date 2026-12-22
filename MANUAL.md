@@ -5,17 +5,17 @@ ImaBraille convierte las líneas de una imagen en puntos braille y los imprime e
 ## Abrir el programa
 Abra `ImaBraille.exe`. Debe estar en su carpeta, junto a `_internal`: no mueva el archivo suelto.
 
-Con una imagen, la ventana tiene cinco paneles: opciones, líneas, rótulos, regiones y vista. Pase de uno a otro con F6 y Mayús+F6. La barra de estado muestra cada aviso.
+Con una imagen, la ventana tiene seis paneles: opciones, líneas, rótulos, regiones, vista y revisión de legibilidad. Pase de uno a otro con F6 y Mayús+F6. La barra de estado muestra cada aviso.
 
-![Ventana principal con una imagen abierta. A la izquierda, el panel de opciones: papel A4 vertical, margen de 10 mm, distancia de 2 mm, preajuste Dibujo de líneas y opciones de detección. En el centro, el panel de líneas con 4 líneas activadas y, debajo, el de rótulos con el rótulo a: CASA. A la derecha, el panel de regiones con 3 regiones y la vista de puntos con el dibujo de una casa. La barra de estado dice: Detección terminada.](manual/capturas/es/principal.png)
+![Ventana principal con una imagen abierta. A la izquierda, el panel de opciones: papel A4 vertical, margen de 10 mm, distancia de 2 mm, preajuste Dibujo de líneas y opciones de detección. En el centro, el panel de líneas con 4 líneas activadas y, debajo, el de rótulos con el rótulo a: CASA. A la derecha, el panel de regiones con 3 regiones y la vista de puntos con el dibujo de una casa; debajo de la vista, el panel de revisión dice: Legibilidad 70, 2 errores. La barra de estado dice: Detección terminada.](manual/capturas/es/principal.png)
 
 ## Uso paso a paso
-1. **Abra una imagen** con Ctrl+O (PNG, JPG, BMP, TIFF o WebP). Funcionan mejor los dibujos de líneas oscuras sobre fondo claro.
+1. **Abra una imagen** con Ctrl+O (PNG, JPG, BMP, TIFF o WebP). También abre dibujos `.svg` y archivos `.ggb` de GeoGebra: vea sus secciones. Funcionan mejor los dibujos de líneas oscuras sobre fondo claro.
 2. **Elija el papel** en el panel de opciones: tamaño, orientación, margen y distancia entre puntos. Hágalo antes de editar: cambiarlo después borra los puntos editados a mano, y el programa pide confirmación.
 3. **Elija un preajuste**. El cálculo empieza solo tras cada cambio. La barra de estado avisa al terminar.
 4. **Revise las líneas** en el panel de líneas. Cada fila dice número, orientación, longitud, color y si está activada; si no lo está, dice por qué. Con Espacio activa o desactiva la línea elegida. Lo que decida a mano manda sobre los filtros; «Quitar ajustes manuales» lo anula.
 5. **Revise los rótulos y las regiones**, si los hay: vea las dos secciones siguientes.
-6. **Edite los puntos** en la vista: mueva el cursor con las flechas y ponga o quite puntos con Espacio.
+6. **Edite los puntos** en la vista: mueva el cursor con las flechas y ponga o quite puntos con Espacio. Con F2 se recorre lo que puede leerse mal: vea «Revisar la legibilidad».
 7. **Guarde el proyecto** con Ctrl+S. Conserva la imagen, las opciones, los rótulos, las tramas y la edición, pero no el historial de deshacer.
 8. **Imprima** con Ctrl+P. Lea el resumen, elija por dónde enviar, las copias y los impactos, y pulse Enviar. Con Ctrl+Mayús+X se exporta sin imprimir: vea «Formatos de exportación».
 
@@ -24,7 +24,7 @@ Al abrir una imagen, el programa busca el texto que contiene con el reconocimien
 
 El reconocimiento se equivoca: **revise siempre la lista** del panel de rótulos. Cada fila dice la clave, el texto, dónde está, la confianza y si se omite del dibujo. La confianza es una estimación del programa.
 
-- **Corregir el texto**: F2.
+- **Corregir el texto**: Entrar.
 - **Borrar un rótulo**: Supr. Lo que haya en su zona vuelve a detectarse como líneas. Sirve para quitar los falsos.
 - **Añadir uno que falta**: en la vista, lleve el cursor a su sitio o seleccione la zona con Mayús y las flechas. Después pulse «Añadir en la posición marcada».
 - **Dibujar como líneas**: el rótulo se dibuja con puntos, sin clave ni leyenda.
@@ -53,7 +53,7 @@ Una región es una zona encerrada por las líneas del dibujo, como un país en u
 
 1. Elija una región en la lista: la vista la resalta.
 2. Elija su trama. Supr la quita.
-3. Cambie el nombre con F2. Si hay un rótulo dentro, la región ya lleva su texto; con el nombre vacío se vuelve a él.
+3. Cambie el nombre con Entrar. Si hay un rótulo dentro, la región ya lleva su texto; con el nombre vacío se vuelve a él.
 
 «Asignar tramas automáticamente» da una trama a las regiones que no la tienen, distinta de la de sus vecinas, y deja sin ella las pequeñas.
 
@@ -69,6 +69,16 @@ La trama deja un margen vacío junto a las líneas y las claves, para que se sig
 El programa avisa si dos regiones vecinas llevan la misma trama, si hay más de 5 distintas o si una región es demasiado pequeña. Si una zona no aparece en la lista, su contorno está abierto: actívelo en el panel de líneas o pruebe otro preajuste.
 
 Los rótulos y las tramas solo funcionan con imágenes sueltas, no con las de un documento ni con la orden `convertir`.
+
+## Abrir dibujos SVG
+Un SVG guarda líneas, no píxeles. El programa usa las del archivo, sin detectarlas. Se abre con Ctrl+O, como una imagen: sus textos pasan a ser rótulos.
+
+Aparece un panel más, el de elementos importados, con los avisos, las capas y las líneas de cada una:
+- **Ocultar o mostrar** una capa o una línea: Espacio. Ocultar una capa no quita sus textos: bórrelos en el panel de rótulos.
+- **«Poner las tramas de los rellenos»** da una trama a cada color de relleno; el blanco queda sin trama. Sustituye los nombres y las tramas que ya tengan las regiones, y el programa pide confirmación.
+- **«Tamaño real»** dibuja el SVG con sus medidas. Solo sirve si el archivo las da en milímetros, centímetros, pulgadas o puntos y si cabe en el papel. Cambiarlo borra los puntos editados a mano.
+
+Los avisos dicen lo que cambia. Las líneas discontinuas se dibujan continuas. Los recortes, máscaras, filtros y puntas de flecha se ignoran, y también lo que queda fuera de la hoja. En las imágenes incluidas dentro del archivo se detectan las líneas como en cualquier otra; las enlazadas no se cargan.
 
 ## Cargar un documento
 Sirven `.docx`, `.odt`, `.pdf` (también escaneados), `.txt` y `.html`. Los `.doc` y `.rtf` se guardan antes como `.docx`.
@@ -115,14 +125,14 @@ Si se usa el código fuente, instale además el paquete con `pip install -e ".[o
 
 1. Pulse «Elegir carpeta» o «Elegir archivos». «Incluir subcarpetas» busca también dentro de ellas. La lista muestra lo que se convertirá.
 2. Compruebe la carpeta de salida. Se propone `braille`, dentro de la carpeta elegida.
-3. Elija el papel, el preajuste, la tabla braille de los documentos y el formato: `.ibe`, `.brf`, `.bra` o `.pdf`, que es la copia en tinta.
+3. Elija el papel, el preajuste, la tabla braille de los documentos y el formato: `.ibe`, `.brf`, `.bra` o uno de los dos `.pdf`: la copia en tinta o el PDF para papel microcapsulado, que usa las últimas opciones de su diálogo.
 4. Pulse Empezar. El programa dice cada archivo que termina. Cancelar o Escape paran el lote y conservan lo ya convertido.
 5. Al terminar, lea el resultado. Desde ahí se abre la carpeta de salida, se ve el informe y se imprime todo.
 
 - **Si un archivo falla**, el lote sigue con el siguiente. El informe, `informe_lote.txt`, dice la causa y los avisos de cada uno.
 - **Nunca se sustituye un archivo**: si el nombre ya existe, el nuevo lleva un número.
 - **Todo se guarda en una sola carpeta**, también lo que estaba en subcarpetas.
-- **No se buscan rótulos ni se ponen tramas.** Para eso, abra la imagen suelta.
+- **No se buscan rótulos ni se ponen tramas.** Para eso, abra la imagen suelta. Los textos de un SVG sí llevan clave y leyenda.
 - **Para tener el braille y la copia en tinta**, haga dos lotes: uno en `.ibe` y otro en `.pdf`.
 
 ![Diálogo Convertir por lotes. A la izquierda, los botones Elegir carpeta y Elegir archivos, la casilla Incluir subcarpetas, la lista de archivos que se convertirán, todavía vacía, y la carpeta de salida. A la derecha, papel, orientación, margen, distancia, preajuste, tabla braille de los documentos, formato de salida (.ibe), progreso y resultado. Abajo, Empezar y Cancelar.](manual/capturas/es/lotes.png)
@@ -353,6 +363,61 @@ Tercero;8;13
 
 El gráfico se abre en su propia ventana, con el editor de puntos. De uno guardado se pueden cambiar los puntos, pero no los datos.
 
+## Abrir archivos de GeoGebra
+Los archivos `.ggb` se abren también con Ctrl+O. Primero un cuadro dice qué no se ha podido importar, si hay algo. Después se abre un asistente con lo demás:
+- **Sin funciones**, el de figuras. Los elementos se pueden editar.
+- **Con funciones**, el de gráficas, con 3 funciones como máximo. Los puntos, las rectas y las figuras van en los mismos ejes. En el paso Geometría se pueden eliminar, pero no cambiar.
+
+La escala propuesta es «la ventana de GeoGebra», la parte del plano que se veía al guardar; se puede cambiar. De un deslizador se usa su valor actual.
+
+Solo se importa lo visible de una vista gráfica, la que tiene más objetos. No se importan los objetos 3D, los lugares geométricos, los botones, las casillas ni los ángulos de más de 180 grados. Tampoco las funciones que son el resultado de un comando, las trigonométricas inversas ni `log(x)` sin base: escriba `ln(x)` o `log(10, x)` en GeoGebra. Compare siempre el resultado con el original.
+
+## Revisar la legibilidad
+El panel «Revisión de legibilidad», debajo de la vista, busca lo que puede confundirse al tacto. Se calcula de nuevo tras cada cambio. Da una puntuación de 0 a 100 y una lista de hallazgos: errores, avisos y sugerencias, con su sitio y una propuesta.
+
+1. **Recorra los hallazgos** con F2 y Mayús+F2. La vista señala cada uno.
+2. **Aplique la propuesta** con Entrar o con «Aplicar la propuesta». Según el caso, borra algo, amplía, simplifica, cambia las tramas o abre el panel o el diálogo donde se resuelve.
+3. **Deshágala** con Ctrl+Z si no le convence.
+
+Al imprimir y al exportar se lee la puntuación. «Revisar la legibilidad» cierra el diálogo sin imprimir ni exportar y vuelve a los hallazgos.
+
+En las ventanas de gráficas, figuras y gráficos estadísticos solo se aplican los borrados y el reparto en varias hojas. Lo demás se decide en su asistente, al crear el dibujo.
+
+### Perfil de lector
+El perfil dice cuánto se exige. Es el mismo en todas las ventanas y se recuerda.
+
+| Qué se mira | Principiante | Intermedio | Experto |
+|---|---|---|---|
+| Puntos vacíos entre dos líneas, como mínimo | 3 | 2 | 2 |
+| Ángulo entre dos líneas, como mínimo | 30 grados | 20 grados | 15 grados |
+| Tamaño de un elemento, como mínimo | 8 mm | 6 mm | 5 mm |
+| Tramas distintas, como máximo | 3 | 4 | 5 |
+| Claves, como máximo | 8 | 15 | 26 |
+| Elementos, como máximo | 15 | 30 | 50 |
+
+También se señalan los fragmentos de 1 o 2 puntos, las zonas saturadas de puntos y los puntos en el borde de la página. Los valores todavía no se han ajustado con lectores: una puntuación alta no sustituye la prueba al tacto.
+
+## Repartir un dibujo en varias hojas
+Si un dibujo tiene demasiado detalle para una hoja, Ctrl+H (en el menú Ver) lo amplía y lo reparte en varias. Sirve con imágenes sueltas, SVG, gráficas, figuras y gráficos estadísticos, pero no con las imágenes de un documento ni en los lotes.
+
+1. **Elija cómo repartir**: por número de hojas, hasta 3 filas y 3 columnas, o por escala, del 100 al 300 % del tamaño en una hoja.
+2. **Elija el solapamiento**, de 0 a 15 mm: la franja que se repite en dos hojas vecinas para pegarlas.
+3. **Elija los añadidos**: las marcas de unión, el número de cada hoja y la hoja guía, que lleva el dibujo completo reducido.
+4. **Lea el resumen y acepte.** Repartir borra los puntos editados a mano, y el programa pide confirmación: hágalo antes de editar.
+
+En la vista, Ctrl+AvPág y Ctrl+RePág pasan de una hoja a otra. Los cortes esquivan las claves, los símbolos y los rótulos; si no es posible, el programa avisa. Para volver a una sola hoja, elija 1 fila y 1 columna.
+
+Al imprimir o exportar salen, en este orden, la leyenda o el texto, las instrucciones de montaje, la guía y las hojas, de izquierda a derecha y de arriba abajo.
+
+![Diálogo Repartir en varias hojas. La lista Repartir según (el número de hojas), los campos Filas de hojas (2), Columnas de hojas (2), Escala, desactivado, y Solapamiento para pegar (10 mm), y las casillas Marcas de unión, Número en cada hoja y Hoja guía con el dibujo completo, las tres marcadas. Debajo, el resumen: 4 hojas en 2 filas y 2 columnas, más guía e instrucciones, y el tamaño que puede tener el dibujo. Abajo, Aceptar y Cancelar.](manual/capturas/es/hojas.png)
+
+### Montar las hojas
+1. Ordénelas. La esquina en forma de L marca la parte superior izquierda de cada hoja y lleva dentro su número.
+2. Recorte el margen izquierdo de las hojas que tienen otra a su izquierda, y el superior de las que tienen otra arriba.
+3. Pegue cada borde recortado encima de la hoja vecina, de modo que coincidan las marcas de unión: trazos cortos, perpendiculares al borde que comparten.
+
+El montaje todavía no se ha comprobado en papel: pruebe antes con 2 hojas.
+
 ## Ver el dibujo en una línea braille
 Ctrl+L abre una ventana con el dibujo en braille de 8 puntos, para leerlo en la línea braille sin imprimir. Funciona con imágenes, gráficas y la imagen de un documento abierta en el editor. Cada celda muestra 2 columnas y 4 filas de puntos.
 
@@ -385,6 +450,7 @@ Las traducciones las hace liblouis. Revise siempre un texto antes de entregarlo.
 | `.bra` | Braille español. La codificación no se ha comprobado con un archivo real: pruébelo antes de usarlo |
 | `.txt` | Braille Unicode (⠁⠃⠉). Solo en el tratamiento de textos |
 | `.pdf` | Copia en tinta, para quien ve. Se hace con Ctrl+Mayús+E o en un lote |
+| `.pdf` para papel microcapsulado | Dibujo en líneas negras para el papel que se hincha con calor: vea «Papel microcapsulado» |
 
 En `.brf` y `.bra` las imágenes se dibujan con celdas de texto y pierden detalle. Para imprimir una imagen en la Index, use `.ibe` o Ctrl+P. Un `.txt` en braille Unicode no se puede volver a abrir como braille.
 
@@ -406,6 +472,24 @@ Las líneas de braille cambiadas a mano y los archivos `.brf` o `.bra` sin pasar
 3. Elija «Tamaño real» e imprima el PDF al 100 %, sin ajustar a la página.
 
 Sin esas medidas la copia puede quedar desplazada. La superposición todavía no se ha comprobado en papel.
+
+## Papel microcapsulado
+El papel microcapsulado se hincha con el calor donde hay tinta negra. «Exportar para papel microcapsulado», en el menú Archivo, guarda un PDF con el dibujo en líneas negras continuas, no en puntos, y los textos en braille. Sirve con imágenes, documentos, gráficas, figuras, gráficos estadísticos y dibujos en varias hojas. También es un formato de los lotes.
+
+| Opción | Qué hace |
+|---|---|
+| Papel del PDF | A4 o A3. El dibujo va a tamaño real: si no cabe, el programa pide un papel mayor |
+| Grosor de las líneas | De 0,5 a 2 mm. Se propone 1 mm |
+| Texto de los rótulos de la imagen | En braille dentro del gráfico, o en una leyenda aparte con claves. El rótulo que no cabe dentro lleva su clave y va en la leyenda |
+| Texto en tinta en gris muy claro | Añade los textos para quien ve. Pueden hincharse algo |
+
+![Diálogo Exportar para papel microcapsulado. La lista Papel del PDF (A4), el campo Grosor de las líneas (1), la lista Texto de los rótulos de la imagen (En braille, dentro del gráfico) y la casilla Texto en tinta en gris muy claro, sin marcar. Debajo, el recordatorio de imprimir al 100 % con tóner o tinta con carbono. Abajo, Aceptar y Cancelar.](manual/capturas/es/microcapsulado.png)
+
+1. Imprima el PDF al 100 %, sin ajustarlo a la página.
+2. Use tóner o tinta con carbono: las impresoras láser suelen servir y muchas de inyección, no.
+3. Pase la hoja por el horno, según las instrucciones de su fabricante.
+
+Los grosores y las tramas todavía no se han comprobado en papel. La orden `prueba-microcapsulado` crea una hoja para compararlos.
 
 ## Doble cara y numeración de páginas
 Las dos casillas están en el diálogo de imprimir, y también al exportar un `.ibe` que tenga texto. El resumen dice cuántas hojas saldrán.
@@ -462,6 +546,9 @@ Las traducciones al catalán, euskera y gallego están pendientes de revisión p
 | Ctrl+Mayús+M | Nueva figura |
 | Ctrl+Alt+M | Nuevo gráfico estadístico |
 | Ctrl+L | Ver en línea braille |
+| F2, Mayús+F2 | Hallazgo siguiente o anterior de la revisión |
+| Ctrl+H | Repartir en varias hojas |
+| Ctrl+AvPág, Ctrl+RePág | Hoja siguiente o anterior |
 | Ctrl+Q | Salir |
 | F1 | Abrir el manual |
 | Ctrl+Z | Deshacer |
@@ -479,15 +566,17 @@ Las traducciones al catalán, euskera y gallego están pendientes de revisión p
 | F6 | Panel siguiente |
 | Mayús+F6 | Panel anterior |
 
-La página de calibración está en el menú Archivo. Borrar puntos aislados y los modos del ratón están en el menú Edición. Los colores, la letra y el indicador de foco se cambian en Accesibilidad, Apariencia.
+La página de calibración y la exportación para papel microcapsulado están en el menú Archivo. Borrar puntos aislados y los modos del ratón están en el menú Edición. Los colores, la letra y el indicador de foco se cambian en Accesibilidad, Apariencia.
 
-### En los paneles de rótulos y regiones
+### En los paneles de rótulos, regiones, elementos importados y revisión
 | Teclas | Acción |
 |---|---|
-| F2 en la lista de rótulos | Corregir el texto |
+| Entrar en la lista de rótulos | Corregir el texto |
 | Supr en la lista de rótulos | Borrar el rótulo |
-| F2 en la lista de regiones | Cambiar el nombre |
+| Entrar en la lista de regiones | Cambiar el nombre |
 | Supr en la lista de regiones | Quitar la trama |
+| Espacio en la lista de elementos importados | Mostrar u ocultar |
+| Entrar en la lista de hallazgos | Aplicar la propuesta |
 
 ### En la ventana de la línea braille
 | Teclas | Acción |
@@ -525,6 +614,10 @@ La página de calibración está en el menú Archivo. Borrar puntos aislados y l
 | Mayús+F9 | Oír el barrido de todas las funciones |
 | Esc | Parar el sonido |
 | Ctrl+L | Ver en línea braille |
+| F2, Mayús+F2 | Hallazgo siguiente o anterior de la revisión |
+| Ctrl+H | Repartir en varias hojas |
+| Ctrl+AvPág, Ctrl+RePág | Hoja siguiente o anterior |
+| F6 | Cambiar entre el dibujo y la revisión |
 | Ctrl+F8, Ctrl+F7, Ctrl+F9 | Acercar, alejar y ajustar la vista |
 | Ctrl+W | Cerrar la ventana |
 
@@ -539,6 +632,10 @@ Sirven también los atajos de edición y letra de la ventana principal.
 | Ctrl+Mayús+E | Exportar la copia en tinta |
 | Ctrl+P | Imprimir el texto y el dibujo |
 | Ctrl+L | Ver en línea braille |
+| F2, Mayús+F2 | Hallazgo siguiente o anterior de la revisión |
+| Ctrl+H | Repartir en varias hojas |
+| Ctrl+AvPág, Ctrl+RePág | Hoja siguiente o anterior |
+| F6 | Cambiar entre el dibujo y la revisión |
 | F8, F7, F9 | Acercar, alejar y ajustar la vista |
 | Ctrl+W | Cerrar la ventana |
 
@@ -612,7 +709,7 @@ El diálogo de imprimir tiene «Modelo de impresora». Cada cola de Windows recu
 
 Las gráficas y los dibujos van siempre en hojas sueltas. El plegado en Z y el cuadernillo no se han probado en ningún modelo. El `.ibe` exportado y la orden `imprimir` usan hojas sueltas.
 
-![Diálogo de imprimir. Arriba, el resumen: impresora Everest-D V5, papel A4 vertical y 2 páginas en 2 hojas. Debajo, las casillas Doble cara y Numerar páginas, las listas Modelo de impresora (Everest-D V5), Encuadernación del texto (Hojas sueltas) y Enviar por (archivo .prn), el campo Archivo y los botones Enviar y Cancelar.](manual/capturas/es/imprimir.png)
+![Diálogo de imprimir. Arriba, el resumen: legibilidad 70, con 2 errores, impresora Everest-D V5, papel A4 vertical y 2 páginas en 2 hojas. Debajo, el botón Revisar la legibilidad, las casillas Doble cara y Numerar páginas, las listas Modelo de impresora (Everest-D V5), Encuadernación del texto (Hojas sueltas) y Enviar por (archivo .prn), el campo Archivo y los botones Enviar y Cancelar.](manual/capturas/es/imprimir.png)
 
 ## Calibración
 Hágala la primera vez y cada vez que cambie de papel.
@@ -648,23 +745,27 @@ El programa explica qué ha pasado y qué puede hacer. Los detalles técnicos qu
 En la carpeta del programa:
 ```powershell
 .\imabraille-consola.exe convertir dibujo.png --preajuste dibujo --papel A4 --distancia 2.0 --salida dibujo.prn
+.\imabraille-consola.exe convertir mapa.svg --papel A3 --distancia 2.5 --salida mapa.prn
 .\imabraille-consola.exe convertir apuntes.docx --tabla espanol --papel A4 --salida apuntes.ibe
 .\imabraille-consola.exe lote "C:\Apuntes" --formato ibe --salida "C:\Apuntes\braille"
 .\imabraille-consola.exe lote "C:\Apuntes" --formato pdf --salida "C:\Apuntes\tinta"
+.\imabraille-consola.exe lote "C:\Apuntes" --formato micro --salida "C:\Apuntes\micro"
 .\imabraille-consola.exe grafica "x^3-3x" --rango -3 3 -5 5 --salida cubica.ibe --tinta cubica.png
 .\imabraille-consola.exe grafica "x^2 si x<0" "x+1 si x>=0" --salida trozos.ibe
 .\imabraille-consola.exe calibrar --papel A4 --distancia 2.0 --salida calibracion.prn
 .\imabraille-consola.exe prueba-mixta --salida mixta.ibe
 .\imabraille-consola.exe prueba-claves --salida claves.ibe
 .\imabraille-consola.exe prueba-doble-cara --salida doble.ibe
+.\imabraille-consola.exe prueba-hojas --salida hojas.ibe
+.\imabraille-consola.exe prueba-microcapsulado --salida micro.pdf
 .\imabraille-consola.exe impresoras
 .\imabraille-consola.exe imprimir dibujo.prn --cola "Nombre de la impresora"
 ```
 En `grafica`, cada tramo va entre comillas con su condición: `x<0`, `x>=2` o `0<=x<2`. Sin `--rango`, la ventana se elige sola.
 
-En `lote`, `--subcarpetas` incluye las subcarpetas. Ctrl+C lo cancela. El código de salida es 0 si todo fue bien, 1 si falló algún archivo y 2 si se canceló o no pudo empezar.
+En `lote`, `--subcarpetas` incluye las subcarpetas. Los `.ggb` solo se convierten con `lote`, no con `convertir`. Ctrl+C lo cancela. El código de salida es 0 si todo fue bien, 1 si falló algún archivo y 2 si se canceló o no pudo empezar.
 
 La extensión de `--salida` elige el formato de un documento o de una gráfica: `.ibe`, `.brf` o `.bra`. Las tablas son `espanol`, `contraido`, `catalan`, `euskera` y `gallego`. `imprimir` pide confirmación antes de enviar. La ayuda de cada orden se pide con `--help`.
 
 ## Licencias
-ImaBraille traduce con liblouis 3.40.0, biblioteca libre con licencia LGPL 2.1 o posterior. El sonido usa sounddevice y PortAudio, y el reconocimiento de texto usa pywinrt, los tres con licencia MIT. Las hojas de cálculo se leen con openpyxl, con licencia MIT, y la copia en tinta usa reportlab, con licencia BSD. Los avisos y las licencias están en la carpeta `licencias`.
+ImaBraille traduce con liblouis 3.40.0, biblioteca libre con licencia LGPL 2.1 o posterior. El sonido usa sounddevice y PortAudio, y el reconocimiento de texto usa pywinrt, los tres con licencia MIT. Las hojas de cálculo se leen con openpyxl y los dibujos SVG, con svgelements, los dos con licencia MIT. La copia en tinta y el PDF para papel microcapsulado usan reportlab, con licencia BSD. Los avisos y las licencias están en la carpeta `licencias`.

@@ -42,6 +42,7 @@ class Formato(Enum):
     BRA = (N_("Braille español"), ".bra")
     TXT = (N_("Texto en braille Unicode"), ".txt")
     PDF = (N_("PDF en tinta"), ".pdf")
+    MICROCAPSULADO = (N_("PDF para papel microcapsulado"), ".pdf")
 
     def __init__(self, nombre: str, extension: str) -> None:
         self.nombre = nombre
@@ -50,7 +51,7 @@ class Formato(Enum):
 
 FORMATOS_IMAGEN = (Formato.IBE, Formato.BRF, Formato.BRA)
 FORMATOS_TEXTO = (*FORMATOS_IMAGEN, Formato.TXT)
-FORMATOS_LOTE = (*FORMATOS_IMAGEN, Formato.PDF)
+FORMATOS_LOTE = (*FORMATOS_IMAGEN, Formato.PDF, Formato.MICROCAPSULADO)
 
 
 def completar_ruta(
@@ -67,7 +68,10 @@ def exportar(
     paginas: Sequence[PaginaBraille], pagina: Pagina, formato: Formato, impactos: int = 1,
     tinta: AjustesTinta = AjustesTinta(), doble_cara: bool = False,
 ) -> bytes:
-    """Contenido del archivo. `impactos` y `doble_cara` solo cuentan en el trabajo para Index; `tinta`, en el PDF."""
+    """Contenido del archivo. `impactos` y `doble_cara` solo cuentan en el trabajo para Index; `tinta`, en el PDF.
+
+    El PDF para papel microcapsulado tiene otras opciones y lo hace `generar_microcapsulado`.
+    """
     if formato is Formato.IBE:
         return generar_documento(paginas, pagina, impactos=impactos, doble_cara=doble_cara)
     if formato is Formato.PDF:

@@ -12,13 +12,15 @@ from imabraille.gui.graficas.sonido_grafica import SonidoGrafica
 from imabraille.gui.sonido import reproductor
 from imabraille.gui.ventana_dibujo import VentanaDibujo
 from imabraille.i18n import _, interfaz
+from imabraille.nucleo.braille.tablas import contenido_de
 from imabraille.nucleo.documento_braille import PaginaBraille
 from imabraille.nucleo.funciones.definicion import texto_escala
 from imabraille.nucleo.funciones.descripcion import enumerar
-from imabraille.nucleo.funciones.estado import GraficaTerminada
+from imabraille.nucleo.funciones.estado import EstadoGrafica, GraficaTerminada, terminar
 from imabraille.nucleo.funciones.formula import expresion_escrita
 from imabraille.nucleo.funciones.paginas import componer
 from imabraille.nucleo.funciones.tinta import dibujar_tinta
+from imabraille.nucleo.geometria.informe import redactar_encima
 from imabraille.nucleo.malla import MallaPuntos
 from imabraille.nucleo.serializacion import escribir_seguro
 
@@ -45,7 +47,8 @@ class VentanaGrafica(VentanaDibujo):
         elif len(tramos) == 1:
             nombre = expresion_escrita(tramos[0].expresion, principal.formulas, interfaz())
         super().__init__(
-            principal, _("gráfica"), nombre, terminada.estado, grafica.malla, grafica.avisos, ruta)
+            principal, _("gráfica"), nombre, terminada.estado, grafica.malla, grafica.origen,
+            grafica.avisos, ruta)
         self._terminada = terminada
         self.SetStatusText(texto_escala(grafica.escala, principal.formulas, interfaz()), 1)
         self.exploracion = Exploracion(self, self.editor, terminada, principal.formulas)
@@ -61,10 +64,17 @@ class VentanaGrafica(VentanaDibujo):
         cruce = escala.a_punto(escala.x_del_eje_y, escala.y_del_eje_x, malla)
         return *cruce, _("Cruce de los ejes")
 
+    def rehacer(self, estado: EstadoGrafica) -> "VentanaGrafica":
+        return VentanaGrafica(
+            self._principal, terminar(estado, self._terminada.estudios), self._ruta)
+
     def componer(self, malla: MallaPuntos) -> list[PaginaBraille]:
         t = self._terminada
         grafica = replace(t.grafica, malla=malla)
-        return componer(t.estudios, grafica, t.estado.opciones, t.estado.tabla)
+        geometria = () if t.encima is None else redactar_encima(
+            t.encima, contenido_de(t.estado.tabla))
+        return componer(
+            t.estudios, grafica, t.estado.opciones, t.estado.tabla, geometria=geometria)
 
     def exportar_tinta(self) -> None:
         """Guarda la gráfica en tinta, que no lleva los puntos editados a mano."""
@@ -72,7 +82,8 @@ class VentanaGrafica(VentanaDibujo):
         if ruta is None:
             return
         try:
-            escribir_seguro(ruta, dibujar_tinta(self._terminada.grafica))
+            escribir_seguro(ruta, dibujar_tinta(
+                self._terminada.grafica, encima=self._terminada.encima))
         except (OSError, ValueError) as error:
             mostrar_error(self, _("No se pudo exportar"), error)
             return

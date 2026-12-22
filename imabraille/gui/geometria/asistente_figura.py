@@ -11,14 +11,17 @@ from imabraille.gui.geometria.recorrido_figura import Paso, RecorridoFigura
 from imabraille.gui.geometria.ventana_figura import VentanaFigura
 from imabraille.gui.graficas.controles import PanelPaso
 from imabraille.i18n import _
+from imabraille.nucleo.importacion.geogebra import ImportacionGeogebra
 
 if TYPE_CHECKING:
     from imabraille.gui.ventana import Ventana
 
 
-def nueva_figura(principal: "Ventana") -> None:
-    """Abre el asistente y, si se termina, la figura en su ventana."""
-    with AsistenteFigura(principal) as asistente:
+def nueva_figura(
+    principal: "Ventana", importacion: ImportacionGeogebra | None = None
+) -> None:
+    """Abre el asistente, vacío o con lo importado, y, si se termina, la figura en su ventana."""
+    with AsistenteFigura(principal, importacion) as asistente:
         if asistente.ShowModal() != wx.ID_OK:
             return
         terminada = asistente.recorrido.terminada
@@ -28,10 +31,13 @@ def nueva_figura(principal: "Ventana") -> None:
 class AsistenteFigura(DialogoPasos):
     """Termina con `wx.ID_OK` y la figura en `recorrido.terminada`."""
 
-    def __init__(self, principal: "Ventana") -> None:
+    def __init__(
+        self, principal: "Ventana", importacion: ImportacionGeogebra | None = None
+    ) -> None:
         super().__init__(
             principal, _("Nueva figura"), RecorridoFigura(
-                principal.pagina, principal.formulas, principal.archivo.idiomas.tabla))
+                principal.pagina, principal.formulas, principal.archivo.idiomas.tabla,
+                importacion))
 
     def crear_paneles(self, cuerpo: wx.Window) -> dict[Paso, PanelPaso]:
         recorrido = self.recorrido

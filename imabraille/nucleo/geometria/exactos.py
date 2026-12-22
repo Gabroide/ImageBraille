@@ -1,7 +1,7 @@
 """Cálculo con números exactos de sympy y, cuando no tienen una forma corta, con 30 cifras."""
 
 from sympy import (
-    Expr, Float, Rational, acos, asin, cos, expand, pi, radsimp, sin, sqrt, sqrtdenest, sympify,
+    Expr, Float, Rational, acos, asin, atan2, cos, expand, pi, radsimp, sin, sqrt, sqrtdenest, sympify,
 )
 from sympy.functions.elementary.trigonometric import (
     InverseTrigonometricFunction, TrigonometricFunction,
@@ -90,6 +90,11 @@ def arco_coseno(valor: Expr) -> Expr:
 def arco_seno(valor: Expr) -> Expr:
     """Ángulo agudo, en grados."""
     return _en_grados(asin(_entre_uno(valor)))
+
+
+def orientacion(v: Vector) -> Expr:
+    """Ángulo del vector con la horizontal, en grados."""
+    return _en_grados(atan2(v[1], v[0]))
 
 
 def _entre_uno(valor: Expr) -> Expr:

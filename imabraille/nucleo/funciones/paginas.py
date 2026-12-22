@@ -13,7 +13,7 @@ from imabraille.nucleo.regiones.modelo import Trama
 from .descripcion import describir_decimal, describir_funcion, describir_valor, enumerar
 from .ejes import CADA_LARGA
 from .grafica import GraficaTactil, OpcionesGrafica
-from .informe import redactar, redactar_cortes
+from .informe import Seccion, redactar, redactar_cortes
 from .notacion import NOTACIONES, Notacion
 from .puntos import ClasePunto, PuntoNotable, nombre_simbolo
 from .regiones import RegionFuncion, describir_region
@@ -36,10 +36,12 @@ NOMBRES_TRAMA = {
 def componer(
     estudios: Sequence[Estudio], grafica: GraficaTactil, opciones: OpcionesGrafica,
     tabla: Tabla, titulo: str = "", notacion: Notacion = NOTACIONES[0],
+    geometria: Sequence[Seccion] = (),
 ) -> list[PaginaBraille]:
     """Páginas de texto, en el idioma de la tabla, y la gráfica en la última.
 
-    Primero el estudio de cada función, después sus cortes y, al final, la leyenda.
+    Primero el estudio de cada función, después sus cortes, la geometría que comparte los ejes,
+    si la hay, y, al final, la leyenda.
     """
     traductor = Traductor()
     idioma = contenido_de(tabla)
@@ -71,13 +73,17 @@ def componer(
         escribir(cortes.titulo, Estilo.TITULO)
         for frase in cortes.frases:
             escribir(frase, Estilo.LISTA)
+    for seccion in geometria:
+        escribir(seccion.titulo, Estilo.TITULO)
+        for frase in seccion.frases:
+            escribir(frase, Estilo.LISTA)
     for titulo_bloque, frases in textos_grafica(grafica, opciones, idioma):
         escribir(titulo_bloque, Estilo.TITULO)
         for frase in frases:
             escribir(frase, Estilo.LISTA)
     pagina = grafica.escala.pagina
     hojas = maquetar(bloques, pagina.caracteres_por_linea, pagina.lineas_por_pagina)
-    return [*hojas, PaginaGrafica(grafica.malla)]
+    return [*hojas, PaginaGrafica(grafica.malla, origen=grafica.origen)]
 
 
 def _titulo(grafica: GraficaTactil, idioma: Contenido) -> str:

@@ -11,7 +11,9 @@ from imabraille.i18n import M_, unir
 from imabraille.nucleo.funciones.definicion import GENERAL, ErrorDatos, Errores
 
 from .construccion import construir
-from .elementos import Angulo, Circular, Elemento, Elipse, Lineal, Poligono, Punto
+from .elementos import (
+    Angulo, Circular, Conica, Elemento, Elipse, Lineal, Poligono, Punto, Rotulo,
+)
 from .exactos import ErrorGeometria
 from .formas import FORMAS, Clase
 from .lectura import leer_campo, mismo_punto, nombre_citado
@@ -64,13 +66,15 @@ class DatosElemento:
 
 def puntos_de(elemento: Elemento) -> tuple[Punto, ...]:
     """Puntos con nombre del elemento, que pueden usar los siguientes."""
-    if isinstance(elemento, Punto):
+    if isinstance(elemento, Rotulo):
+        puntos = ()
+    elif isinstance(elemento, Punto):
         puntos = (elemento,)
     elif isinstance(elemento, Lineal):
         puntos = (elemento.inicio, elemento.fin)
     elif isinstance(elemento, Poligono):
         puntos = elemento.vertices
-    elif isinstance(elemento, Circular | Elipse):
+    elif isinstance(elemento, Circular | Elipse | Conica):
         puntos = (elemento.centro,)
     elif isinstance(elemento, Angulo):
         puntos = (elemento.vertice, elemento.uno, elemento.otro)

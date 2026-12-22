@@ -34,9 +34,9 @@ def avisos_curvas(
         zonas.setdefault(par, []).append((aviso.fila, aviso.columna))
     mascaras = {i: _mascara(r, filas, columnas) for i, r in (recorridos | otros).items()}
     for uno, otro in combinations(mascaras, 2):
-        pegados = _pegados(mascaras[uno], mascaras[otro])
-        if pegados:
-            zonas.setdefault((nombres[uno], nombres[otro]), []).extend(pegados)
+        sitios = pegados(mascaras[uno], mascaras[otro])
+        if sitios:
+            zonas.setdefault((nombres[uno], nombres[otro]), []).extend(sitios)
     avisos = [_texto(*par, donde) for par, donde in zonas.items()]
     for nombre in curvas:
         curva = np.zeros((filas, columnas), np.uint8)
@@ -79,7 +79,7 @@ def _mascara(recorrido: list[Posicion], filas: int, columnas: int) -> np.ndarray
     return mascara
 
 
-def _pegados(a: np.ndarray, b: np.ndarray) -> list[Posicion]:
+def pegados(a: np.ndarray, b: np.ndarray) -> list[Posicion]:
     """Primer punto de cada zona donde los dos elementos se tocan sin cruzarse."""
     juntos = a & cv2.dilate(b, np.ones((3, 3), np.uint8))
     cantidad, etiquetas, datos, _ = cv2.connectedComponentsWithStats(juntos, connectivity=8)
@@ -88,3 +88,16 @@ def _pegados(a: np.ndarray, b: np.ndarray) -> list[Posicion]:
         tuple(map(int, np.argwhere(etiquetas == i)[0]))
         for i in range(1, cantidad) if largos[i] > LARGO_CRUCE
     ]
+
+
+def vecinos(p: Posicion) -> list[Posicion]:
+    """El punto y los 8 que lo rodean."""
+    return [(p[0] + i, p[1] + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+
+
+def cerca(mascara: np.ndarray, p: Posicion, radio: int) -> bool:
+    """Si hay algo a `radio` puntos o menos."""
+    fila, columna = p
+    return bool(mascara[
+        max(fila - radio, 0):fila + radio + 1, max(columna - radio, 0):columna + radio + 1
+    ].any())

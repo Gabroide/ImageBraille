@@ -4,8 +4,8 @@ Solo a 2,5 mm los puntos de la malla tienen la separación del braille de texto.
 otras distancias, cada clave se sustituye por un símbolo de referencia.
 """
 
-from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from collections.abc import Iterable, Iterator, Sequence
+from dataclasses import dataclass, field
 
 import cv2
 import numpy as np
@@ -45,12 +45,27 @@ class ClaveGrafica:
 class ClavesDibujadas:
     """Malla nueva con las claves y una frase por cada clave que no cabe.
 
-    `zonas` marca las celdas enteras de las claves, también donde no tienen punto.
+    `zonas` marca las celdas enteras de las claves, también donde no tienen punto. `lugares` son
+    las claves pedidas con sus puntos y los de su guía, o sin ninguno si no caben.
     """
 
     malla: MallaPuntos
     avisos: tuple[str, ...]
     zonas: np.ndarray
+    lugares: tuple[tuple[ClaveGrafica, frozenset[Punto]], ...] = field(default=(), repr=False)
+
+    @property
+    def puntos(self) -> tuple[frozenset[Punto], ...]:
+        """Los de cada clave dibujada."""
+        return tuple(puntos for _, puntos in self.lugares if puntos)
+
+
+@dataclass(frozen=True)
+class Colocado:
+    """Sitio de un dibujo: su esquina superior izquierda y los puntos de su guía, si la lleva."""
+
+    esquina: Punto
+    guia: tuple[Punto, ...] = ()
 
 
 def dibujar_claves(
@@ -58,36 +73,57 @@ def dibujar_claves(
 ) -> ClavesDibujadas:
     """Pone cada clave centrada en su punto o en el hueco libre más cercano, con una guía.
 
-    Las que caben en su sitio se colocan antes, para que otra desplazada no se lo quite.
     Lanza `ErrorTraduccion` si no se pueden pasar las letras a braille.
     """
     puntos = malla.matriz.copy()
     zonas = np.zeros_like(puntos)
     con_letras = malla.pagina.distancia_mm == DISTANCIA_LETRAS_MM
-    desplazadas = []
-    for clave in claves:
-        dibujo = _letras(clave.texto, tabla) if con_letras else ROMBO
-        esquina = _esquina(dibujo, clave.fila, clave.columna)
-        if _libre(puntos, dibujo, esquina):
-            _estampar(puntos, zonas, dibujo, esquina)
-        else:
-            desplazadas.append((clave, dibujo))
-    avisos = []
-    for clave, dibujo in desplazadas:
-        if not _colocar_cerca(puntos, zonas, dibujo, (clave.fila, clave.columna)):
-            lugar = {"clave": clave.texto, "fila": clave.fila + 1, "columna": clave.columna + 1}
-            avisos.append(
-                M_("La clave «{clave}» no cabe cerca de la fila {fila}, columna {columna}, "
-                   "y no está en el dibujo.", **lugar) if con_letras else
-                M_("El símbolo de la clave «{clave}» no cabe cerca de la fila {fila}, "
-                   "columna {columna}, y no está en el dibujo.", **lugar))
+    claves = list(claves)
+    dibujos = [letras(clave.texto, tabla) if con_letras else ROMBO for clave in claves]
+    sitios = colocar_dibujos(
+        puntos, [(dibujo, (c.fila, c.columna)) for dibujo, c in zip(dibujos, claves)])
+    avisos, lugares = [], []
+    for clave, dibujo, sitio in zip(claves, dibujos, sitios):
+        if sitio is not None:
+            fila, columna = sitio.esquina
+            zonas[fila:fila + dibujo.shape[0], columna:columna + dibujo.shape[1]] = True
+            suyos = {(fila + f, columna + c) for f, c in np.argwhere(dibujo).tolist()}
+            lugares.append((clave, frozenset(suyos.union(sitio.guia))))
+            continue
+        lugares.append((clave, frozenset()))
+        lugar = {"clave": clave.texto, "fila": clave.fila + 1, "columna": clave.columna + 1}
+        avisos.append(
+            M_("La clave «{clave}» no cabe cerca de la fila {fila}, columna {columna}, "
+               "y no está en el dibujo.", **lugar) if con_letras else
+            M_("El símbolo de la clave «{clave}» no cabe cerca de la fila {fila}, "
+               "columna {columna}, y no está en el dibujo.", **lugar))
     nueva = MallaPuntos(malla.pagina)
     for fila, columna in np.argwhere(puntos):
         nueva.poner(int(fila), int(columna))
-    return ClavesDibujadas(nueva, tuple(avisos), zonas)
+    return ClavesDibujadas(nueva, tuple(avisos), zonas, tuple(lugares))
 
 
-def _letras(texto: str, tabla: Tabla) -> np.ndarray:
+def colocar_dibujos(
+    puntos: np.ndarray, pedidos: Sequence[tuple[np.ndarray, Punto]]
+) -> list[Colocado | None]:
+    """Añade a `puntos` cada dibujo, centrado en su punto o en el hueco más cercano con una guía.
+
+    Los que caben en su sitio se colocan antes, para que otro desplazado no se lo quite. None si
+    no hay hueco.
+    """
+    sitios: list[Colocado | None] = []
+    for dibujo, lugar in pedidos:
+        esquina = _esquina(dibujo, *lugar)
+        libre = _libre(puntos, dibujo, esquina)
+        if libre:
+            _estampar(puntos, dibujo, esquina)
+        sitios.append(Colocado(esquina) if libre else None)
+    return [
+        sitio or _colocar_cerca(puntos, dibujo, lugar)
+        for sitio, (dibujo, lugar) in zip(sitios, pedidos)]
+
+
+def letras(texto: str, tabla: Tabla) -> np.ndarray:
     """Celdas de 3 × 2 puntos: 1-2-3 en la columna izquierda y 4-5-6 en la derecha."""
     mascaras = Traductor().a_braille(texto, tabla)
     dibujo = np.zeros((3, ENTRE_CELDAS * len(mascaras) - 1), dtype=bool)
@@ -114,19 +150,15 @@ def _libre(puntos: np.ndarray, dibujo: np.ndarray, esquina: Punto) -> bool:
         max(columna - MARGEN, 0):columna + ancho + MARGEN].any()
 
 
-def _estampar(
-    puntos: np.ndarray, zonas: np.ndarray, dibujo: np.ndarray, esquina: Punto
-) -> None:
+def _estampar(puntos: np.ndarray, dibujo: np.ndarray, esquina: Punto) -> None:
     fila, columna = esquina
-    celda = slice(fila, fila + dibujo.shape[0]), slice(columna, columna + dibujo.shape[1])
-    puntos[celda] |= dibujo
-    zonas[celda] = True
+    puntos[fila:fila + dibujo.shape[0], columna:columna + dibujo.shape[1]] |= dibujo
 
 
 def _colocar_cerca(
-    puntos: np.ndarray, zonas: np.ndarray, dibujo: np.ndarray, referencia: Punto
-) -> bool:
-    """Dibuja la clave en el hueco más cercano al que llega una guía. False si no hay."""
+    puntos: np.ndarray, dibujo: np.ndarray, referencia: Punto
+) -> Colocado | None:
+    """Pone el dibujo en el hueco más cercano al que llega una guía. None si no hay."""
     ocupados = cv2.dilate(puntos.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
     for centro in _espiral(referencia):
         esquina = _esquina(dibujo, *centro)
@@ -134,11 +166,11 @@ def _colocar_cerca(
             continue
         guia = _guia(puntos, ocupados, dibujo, esquina, centro, referencia)
         if guia is not None:
-            _estampar(puntos, zonas, dibujo, esquina)
+            _estampar(puntos, dibujo, esquina)
             for punto in guia:
                 puntos[punto] = True
-            return True
-    return False
+            return Colocado(esquina, tuple(guia))
+    return None
 
 
 def _espiral(centro: Punto) -> Iterator[Punto]:

@@ -3,7 +3,11 @@
 La versión 1 guarda una imagen; la 2, un documento con sus imágenes; la 3, una gráfica, sin
 archivo original; la 4, una gráfica con varias funciones, regiones u otro estilo de línea. La 5,
 una imagen con rótulos; la 6, con tramas o nombres de regiones. La 7, una figura geométrica, y la
-8, un gráfico estadístico, sin archivo original. Cada una se guarda solo si hace falta; si no, la anterior.
+8, un gráfico estadístico, sin archivo original. La 9, un dibujo SVG, con sus capas ocultas y su
+tamaño. La 10, una figura con ventana, estilos de línea o los elementos más nuevos, y la 11, una
+gráfica con geometría en los mismos ejes. La 12, una imagen o un dibujo ampliado o reducido. Cada una se guarda solo si hace falta; si no, la anterior.
+
+La 13 es cualquiera de las anteriores, salvo la 2, repartida en varias hojas: `version_base` dice cuál.
 """
 
 import io
@@ -14,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from imabraille.i18n import M_
+from imabraille.nucleo.ampliacion import Ampliacion
 from imabraille.nucleo.conversion_documento import EstadoDocumento, imagenes_de
 from imabraille.nucleo.edicion import comprobar_puntos
 from imabraille.nucleo.errores import explicar_archivo
@@ -22,18 +27,13 @@ from imabraille.nucleo.filtros import OpcionesFiltro
 from imabraille.nucleo.funciones.estado import EstadoGrafica
 from imabraille.nucleo.funciones.modelo import Estilo
 from imabraille.nucleo.geometria.estado import EstadoFigura
-from imabraille.nucleo.imagen import decodificar_imagen
-from imabraille.nucleo.lectura.modelo import (
-    BloqueDocumento,
-    Documento,
-    Elemento_lista,
-    Imagen,
-    Parrafo,
-    Titulo,
-)
+from imabraille.nucleo.hojas.ajustes import AjustesHojas, pagina_del_dibujo
+from imabraille.nucleo.importacion.modelo import EXTENSIONES_VECTORIALES
+from imabraille.nucleo.lectura.modelo import Documento
 from imabraille.nucleo.pagina import Pagina
 from imabraille.nucleo.preproceso import OpcionesPreproceso
 from imabraille.nucleo.proceso import Proceso
+from imabraille.nucleo.proyecto_contenido import ContenidoGuardado
 from imabraille.nucleo.regiones.modelo import EleccionRegion
 from imabraille.nucleo.rotulos.modelo import Rotulo
 from imabraille.nucleo.serializacion import DatosNoValidos, a_json, desde_json, escribir_seguro
@@ -47,9 +47,20 @@ VERSION_ROTULOS = 5
 VERSION_REGIONES = 6
 VERSION_FIGURA = 7
 VERSION_ESTADISTICA = 8
-_VERSIONES = (
-    VERSION_IMAGEN, VERSION_DOCUMENTO, VERSION_GRAFICA, VERSION_VARIAS, VERSION_ROTULOS,
-    VERSION_REGIONES, VERSION_FIGURA, VERSION_ESTADISTICA)
+VERSION_DIBUJO = 9
+VERSION_FIGURA_VENTANA = 10
+VERSION_GEOMETRIA = 11
+VERSION_AMPLIACION = 12
+VERSION_HOJAS = 13
+_VERSIONES = range(VERSION_IMAGEN, VERSION_HOJAS + 1)
+
+# Versión desde la que se guarda cada campo de una imagen y su valor en las anteriores.
+_DESDE_VERSION = {
+    "rotulos": (VERSION_ROTULOS, []), "regiones": (VERSION_REGIONES, []),
+    "capas_ocultas": (VERSION_DIBUJO, []), "tamano_real": (VERSION_DIBUJO, False),
+    "ampliacion": (VERSION_AMPLIACION, None)}
+
+_FORMAS_NUEVAS = {"vector", "parabola", "hiperbola", "rotulo"}  # desde la versión 10
 
 # Los que se dibujan de nuevo al abrirlos, sin archivo original.
 EstadoDibujo = EstadoGrafica | EstadoFigura | EstadoEstadistica
@@ -77,9 +88,14 @@ class EstadoProyecto:
     anadidos: frozenset[tuple[int, int]]
     rotulos: tuple[Rotulo, ...] = ()
     regiones: tuple[EleccionRegion, ...] = ()
+    capas_ocultas: frozenset[str] = frozenset()  # solo en un dibujo, como `tamano_real`
+    tamano_real: bool = False
+    ampliacion: Ampliacion | None = None
+    hojas: AjustesHojas | None = None  # si se reparte en varias; `pagina` es cada hoja
 
     def __post_init__(self) -> None:
-        comprobar_puntos(self.borrados | self.anadidos, self.pagina)
+        comprobar_puntos(
+            self.borrados | self.anadidos, pagina_del_dibujo(self.pagina, self.hojas))
 
 
 @dataclass(frozen=True)
@@ -90,9 +106,16 @@ class Proyecto:
     estado: EstadoProyecto
 
     def crear_proceso(self) -> Proceso:
-        """Proceso con la imagen, sus rótulos, sus tramas y la edición manual. Lanza `ImagenNoValida`."""
-        imagen = decodificar_imagen(self.datos_imagen, self.estado.nombre_imagen)
-        proceso = Proceso(imagen, self.estado.pagina)
+        """Proceso con la imagen, sus rótulos, sus tramas y la edición manual.
+
+        Lanza `ImagenNoValida` o `ErrorImportacion`.
+        """
+        proceso = Proceso.desde_datos(
+            self.datos_imagen, self.estado.nombre_imagen, self.estado.pagina,
+            tamano_real=self.estado.tamano_real, ampliacion=self.estado.ampliacion)
+        if self.estado.hojas is not None:
+            proceso = proceso.con_hojas(
+                self.estado.hojas, self.estado.tamano_real, self.estado.ampliacion)
         proceso.edicion.borrados = self.estado.borrados
         proceso.edicion.anadidos = self.estado.anadidos
         proceso.poner_rotulos(self.estado.rotulos)
@@ -117,33 +140,6 @@ class ProyectoDocumento:
             raise DatosNoValidos(M_("Las imágenes no corresponden al documento."))
 
 
-@dataclass(frozen=True)
-class _BloqueGuardado:
-    """`texto` es el texto alternativo en las imágenes; `nivel`, 0 si no hay niveles."""
-
-    tipo: str
-    nivel: int
-    texto: str
-
-    @classmethod
-    def desde_bloque(cls, bloque: BloqueDocumento) -> "_BloqueGuardado":
-        match bloque:
-            case Titulo(nivel, texto):
-                return cls("titulo", nivel, texto)
-            case Elemento_lista(nivel, texto):
-                return cls("lista", nivel, texto)
-            case Imagen():
-                return cls("imagen", 0, bloque.texto_alternativo)
-        return cls("parrafo", 0, bloque.texto)
-
-
-@dataclass(frozen=True)
-class _ContenidoGuardado:
-    titulo: str
-    bloques: tuple[_BloqueGuardado, ...]
-    avisos: tuple[str, ...]
-
-
 def guardar_proyecto(
     proyecto: Proyecto | ProyectoDocumento | EstadoDibujo, ruta: Path
 ) -> None:
@@ -153,14 +149,19 @@ def guardar_proyecto(
         "version": VERSION_IMAGEN, "estado": a_json(proyecto if sin_original else proyecto.estado)}
     entradas = {}
     if isinstance(proyecto, EstadoFigura):
-        contenido["version"] = VERSION_FIGURA
+        contenido["version"] = VERSION_FIGURA_VENTANA
+        if proyecto.plano.ventana is None and not any(
+            e.forma in _FORMAS_NUEVAS or "estilo" in e.campos for e in proyecto.elementos):
+            contenido["version"] = VERSION_FIGURA
+            del contenido["estado"]["plano"]["ventana"]
     elif isinstance(proyecto, EstadoEstadistica):
         contenido["version"] = VERSION_ESTADISTICA
     elif isinstance(proyecto, EstadoGrafica):
-        contenido["version"] = VERSION_VARIAS
-        if len(proyecto.funciones) == 1 and not proyecto.regiones and (
-            proyecto.funciones[0].estilo is Estilo.CONTINUA
-        ):
+        contenido["version"] = VERSION_GEOMETRIA if proyecto.elementos else VERSION_VARIAS
+        if not proyecto.elementos:
+            del contenido["estado"]["elementos"]
+        if contenido["version"] == VERSION_VARIAS and len(proyecto.funciones) == 1 and not proyecto.regiones and (
+            proyecto.funciones[0].estilo is Estilo.CONTINUA):
             contenido["version"] = VERSION_GRAFICA
             estado = contenido["estado"]
             del estado["regiones"]
@@ -168,28 +169,37 @@ def guardar_proyecto(
     elif isinstance(proyecto, ProyectoDocumento):
         documento = proyecto.documento
         contenido["version"] = VERSION_DOCUMENTO
-        contenido["contenido"] = a_json(_ContenidoGuardado(
-            documento.titulo, tuple(map(_BloqueGuardado.desde_bloque, documento.bloques)),
-            tuple(documento.avisos)))
+        contenido["contenido"] = a_json(ContenidoGuardado.desde_documento(documento))
         entradas = {_ENTRADA_DOCUMENTO: proyecto.datos_documento} | {
             _ENTRADA_IMAGEN_DOCUMENTO.format(numero): imagen.datos
             for numero, imagen in enumerate(imagenes_de(documento), 1)}
     else:
         entradas = {_ENTRADA_IMAGEN: proyecto.datos_imagen}
-        if proyecto.estado.regiones:
-            contenido["version"] = VERSION_REGIONES
+        contenido["version"] = _version_imagen(proyecto.estado)
+        for campo, (version, _) in _DESDE_VERSION.items():
+            if contenido["version"] < version:
+                del contenido["estado"][campo]
+    if contenido["version"] != VERSION_DOCUMENTO:
+        if contenido["estado"]["hojas"] is None:
+            del contenido["estado"]["hojas"]
         else:
-            del contenido["estado"]["regiones"]
-            if proyecto.estado.rotulos:
-                contenido["version"] = VERSION_ROTULOS
-            else:
-                del contenido["estado"]["rotulos"]
+            contenido |= {"version": VERSION_HOJAS, "version_base": contenido["version"]}
     memoria = io.BytesIO()
     with zipfile.ZipFile(memoria, "w", zipfile.ZIP_DEFLATED) as archivo:
         archivo.writestr(_ENTRADA_JSON, json.dumps(contenido, ensure_ascii=False, indent=1))
         for nombre, datos in entradas.items():
             archivo.writestr(nombre, datos)
     escribir_seguro(ruta, memoria.getvalue())
+
+
+def _version_imagen(estado: EstadoProyecto) -> int:
+    if estado.ampliacion is not None:
+        return VERSION_AMPLIACION
+    if Path(estado.nombre_imagen).suffix.lower() in EXTENSIONES_VECTORIALES:
+        return VERSION_DIBUJO
+    if estado.regiones:
+        return VERSION_REGIONES
+    return VERSION_ROTULOS if estado.rotulos else VERSION_IMAGEN
 
 
 def abrir_proyecto(ruta: Path) -> Proyecto | ProyectoDocumento | EstadoDibujo:
@@ -218,22 +228,32 @@ def abrir_proyecto(ruta: Path) -> Proyecto | ProyectoDocumento | EstadoDibujo:
             "Actualice el programa para abrirlo.", nombre=ruta.name))
     try:
         estado = contenido.get("estado")
+        if version == VERSION_HOJAS:
+            version = contenido.get("version_base")
+            if type(version) is not int or version not in _VERSIONES or version in (
+                VERSION_DOCUMENTO, VERSION_HOJAS):
+                raise DatosNoValidos(M_("Valor no válido en «{nombre}».", nombre="version_base"))
+        elif version != VERSION_DOCUMENTO and isinstance(estado, dict):
+            estado = {**estado, "hojas": None}
+        if version in (VERSION_GRAFICA, VERSION_VARIAS) and isinstance(estado, dict):
+            estado = {**estado, "elementos": []}
         if version == VERSION_GRAFICA and isinstance(estado, dict) and "tramos" in estado:
             funcion = {"tramos": estado.pop("tramos"), "estilo": Estilo.CONTINUA.value}
             estado = {**estado, "funciones": [funcion], "regiones": []}
-        if version in (VERSION_GRAFICA, VERSION_VARIAS):
+        if version in (VERSION_GRAFICA, VERSION_VARIAS, VERSION_GEOMETRIA):
             return desde_json(EstadoGrafica, estado)
-        if version == VERSION_FIGURA:
+        plano = estado.get("plano") if isinstance(estado, dict) else None
+        if version == VERSION_FIGURA and isinstance(plano, dict):
+            estado = {**estado, "plano": {**plano, "ventana": None}}
+        if version in (VERSION_FIGURA, VERSION_FIGURA_VENTANA):
             return desde_json(EstadoFigura, estado)
         if version == VERSION_ESTADISTICA:
             return desde_json(EstadoEstadistica, estado)
         if version == VERSION_DOCUMENTO:
             return _leer_documento(contenido, entradas)
         if isinstance(estado, dict):
-            if version == VERSION_IMAGEN:
-                estado = {**estado, "rotulos": []}
-            if version != VERSION_REGIONES:
-                estado = {**estado, "regiones": []}
+            estado = estado | {
+                campo: vacio for campo, (desde, vacio) in _DESDE_VERSION.items() if version < desde}
         return Proyecto(entradas[_ENTRADA_IMAGEN], desde_json(EstadoProyecto, estado))
     except KeyError as error:
         raise ProyectoNoValido(M_(
@@ -246,24 +266,9 @@ def abrir_proyecto(ruta: Path) -> Proyecto | ProyectoDocumento | EstadoDibujo:
 
 def _leer_documento(contenido: dict, entradas: dict[str, bytes]) -> ProyectoDocumento:
     """Lanza `DatosNoValidos`, o `KeyError` si falta un archivo en el ZIP."""
-    guardado = desde_json(_ContenidoGuardado, contenido.get("contenido"))
-    bloques: list[BloqueDocumento] = []
-    imagenes = 0
-    for bloque in guardado.bloques:
-        match bloque.tipo:
-            case "titulo":
-                bloques.append(Titulo(bloque.nivel, bloque.texto))
-            case "lista":
-                bloques.append(Elemento_lista(bloque.nivel, bloque.texto))
-            case "parrafo":
-                bloques.append(Parrafo(bloque.texto))
-            case "imagen":
-                imagenes += 1
-                datos = entradas[_ENTRADA_IMAGEN_DOCUMENTO.format(imagenes)]
-                bloques.append(Imagen(datos, bloque.texto))
-            case _:
-                raise DatosNoValidos(M_("Bloque desconocido: «{tipo}».", tipo=bloque.tipo))
+    guardado = desde_json(ContenidoGuardado, contenido.get("contenido"))
+    documento = guardado.a_documento(
+        lambda numero: entradas[_ENTRADA_IMAGEN_DOCUMENTO.format(numero)])
     return ProyectoDocumento(
-        entradas[_ENTRADA_DOCUMENTO],
-        Documento(guardado.titulo, bloques, list(guardado.avisos)),
+        entradas[_ENTRADA_DOCUMENTO], documento,
         desde_json(EstadoDocumento, contenido.get("estado")))

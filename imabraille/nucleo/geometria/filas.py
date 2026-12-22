@@ -12,7 +12,8 @@ from imabraille.nucleo.funciones.numeros import escribir_aproximado, escribir_ex
 from imabraille.nucleo.funciones.textos import Escritura
 
 from .elementos import (
-    Angulo, Circular, Elemento, Elipse, Lineal, Poligono, Punto, TipoLinea, TipoPoligono,
+    Angulo, Circular, Conica, Elemento, Elipse, Lineal, Poligono, Punto, Rotulo, TipoConica,
+    TipoPoligono,
 )
 from .exactos import a_valor, es_cero
 from .informe import frases_marcas
@@ -53,23 +54,28 @@ def _datos(e: Elemento, escritura: Escritura, idioma: Contenido) -> list[str]:
     def lugar(punto: Punto) -> str:
         return punto.nombre or f"x {n(punto.x)}, y {n(punto.y)}"
 
-    if isinstance(e, Punto):
+    if isinstance(e, Punto | Rotulo):
         return [f"x {n(e.x)}, y {n(e.y)}"]
     if isinstance(e, Angulo):
         grados = idioma.t("{grados} grados").format(grados=n(e.grados))
         return [grados, *([idioma.t("con sus lados")] if e.con_lados else [])]
     if isinstance(e, Lineal):
         datos = (
-            [idioma.t("longitud {v}").format(v=n(e.largo))] if e.tipo is TipoLinea.SEGMENTO
+            [idioma.t("longitud {v}").format(v=n(e.largo))] if not e.infinita
             else [idioma.t("por {uno} y por {otro}").format(
                 uno=lugar(e.inicio), otro=lugar(e.fin))])
     elif isinstance(e, Poligono):
         datos = _de_poligono(e, n, idioma)
+    elif isinstance(e, Conica) and e.tipo is TipoConica.PARABOLA:
+        datos = [
+            idioma.t("vértice en {lugar}").format(lugar=lugar(e.centro)),
+            idioma.t("distancia al foco {v}").format(v=n(e.semieje_a)),
+            idioma.t("giro {grados} grados").format(grados=n(e.giro))]
     else:
         # Si no tiene nombre propio, el del centro ya está en el suyo.
         datos = [] if e.centro.nombre and not e.nombre else [
             idioma.t("centro en {lugar}").format(lugar=lugar(e.centro))]
-        if isinstance(e, Elipse):
+        if isinstance(e, Elipse | Conica):
             datos.append(idioma.t("semiejes {uno} y {otro}").format(
                 uno=n(e.semieje_a), otro=n(e.semieje_b)))
             if not es_cero(e.giro):

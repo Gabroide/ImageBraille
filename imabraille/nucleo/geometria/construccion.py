@@ -5,14 +5,17 @@ from dataclasses import replace
 
 from imabraille.i18n import M_, unir
 from imabraille.nucleo.funciones.definicion import ErrorDatos
+from imabraille.nucleo.funciones.modelo import Estilo
 from imabraille.nucleo.regiones.modelo import Trama
 
 from . import poligonos, triangulos
 from .elementos import (
-    MAX_TRAZOS, Angulo, Circular, Elemento, Elipse, Lineal, Poligono, Punto, TipoCircular,
-    TipoLinea, TipoPoligono,
+    MAX_TRAZOS, Angulo, Circular, Conica, Elemento, Elipse, Lineal, Poligono, Punto, Rotulo,
+    TipoCircular, TipoConica, TipoLinea, TipoPoligono,
 )
-from .exactos import ErrorGeometria, es_cero, escrito, longitud, reducir, resta
+from .exactos import (
+    ErrorGeometria, es_cero, escrito, longitud, orientacion, reducir, resta,
+)
 from .formas import SIN_TRAMA
 from .lectura import Valor, lados_citados, vertices_citados
 from .poligonos import Sitio
@@ -38,10 +41,23 @@ def construir(forma: str, v: Valores) -> Elemento:
         return Punto(v["x"], v["y"], v["nombre"])
     if forma == "angulo":
         return Angulo(v["vertice"], v["uno"], v["otro"], v["nombre"], v["con_lados"])
+    if forma == "rotulo":
+        return Rotulo(v["texto"], v["x"], v["y"])
+    if forma == "parabola":
+        eje = resta(v["foco"].xy, v["vertice"].xy)
+        if es_cero(eje[0]) and es_cero(eje[1]):
+            raise ErrorGeometria(M_("Los dos puntos deben ser distintos"))
+        return Conica(
+            TipoConica.PARABOLA, v["vertice"], longitud(eje), giro=orientacion(eje),
+            nombre=v["nombre"], estilo=_estilo(v))
+    if forma == "hiperbola":
+        return Conica(
+            TipoConica.HIPERBOLA, v["centro"], v["semieje_a"], v["semieje_b"], v["giro"],
+            v["nombre"], _estilo(v))
     if forma == "elipse":
         return Elipse(
             v["centro"], v["semieje_a"], v["semieje_b"], v["giro"], v["nombre"], _trama(v),
-            v["marcar_centro"])
+            v["marcar_centro"], _estilo(v))
     familia = forma.partition("_")[0]
     if familia in _LINEAS:
         return _lineal(forma, _LINEAS[familia], v)
@@ -52,13 +68,17 @@ def construir(forma: str, v: Valores) -> Elemento:
 
 _LINEAS = {
     "segmento": TipoLinea.SEGMENTO, "altura": TipoLinea.SEGMENTO, "recta": TipoLinea.RECTA,
-    "semirrecta": TipoLinea.SEMIRRECTA}
+    "semirrecta": TipoLinea.SEMIRRECTA, "vector": TipoLinea.VECTOR}
 _CIRCULARES = {t.value: t for t in TipoCircular}
 
 
 def _trama(v: Valores) -> Trama | None:
     elegida = v.get("trama", SIN_TRAMA)
     return None if elegida == SIN_TRAMA else Trama(elegida)
+
+
+def _estilo(v: Valores) -> Estilo:
+    return Estilo(v["estilo"])
 
 
 def _lineal(forma: str, tipo: TipoLinea, v: Valores) -> Lineal:
@@ -71,8 +91,8 @@ def _lineal(forma: str, tipo: TipoLinea, v: Valores) -> Lineal:
     else:
         linea = Lineal(tipo, v["inicio"], v["fin"])
     return replace(
-        linea, nombre=v["nombre"], iguales=int(v.get("iguales", 0)), paralelo=v["paralelo"],
-        marcar_puntos=v["marcar_puntos"])
+        linea, nombre=v["nombre"], iguales=int(v.get("iguales", 0)), 
+        paralelo=v.get("paralelo", False), marcar_puntos=v["marcar_puntos"], estilo=_estilo(v))
 
 
 def _pie(desde: Punto, p: Punto, q: Punto, nombre: str) -> Punto:
@@ -95,7 +115,8 @@ def _circular(forma: str, tipo: TipoCircular, v: Valores) -> Circular:
     else:
         curva = Circular(tipo, v["centro"], v["radio"], v.get("desde", 0), v.get("hasta", 360))
     return replace(
-        curva, nombre=v["nombre"], trama=_trama(v), marcar_centro=v["marcar_centro"])
+        curva, nombre=v["nombre"], trama=_trama(v), marcar_centro=v["marcar_centro"],
+        estilo=_estilo(v))
 
 
 def _sitio(v: Valores) -> Sitio:
@@ -139,7 +160,7 @@ def _con_marcas(poligono: Poligono, v: Valores) -> Poligono:
     """Añade las marcas escritas. Lanza `ErrorDatos` con el campo que no es válido."""
     iguales = [0] * len(poligono.vertices)
     campos = {"nombre": v["nombre"], "trama": _trama(v), "marcar_vertices": v["marcar_vertices"],
-              "marcar_centro": v.get("marcar_centro", False)}
+              "marcar_centro": v.get("marcar_centro", False), "estilo": _estilo(v)}
     errores = {}
     for trazos in range(1, MAX_TRAZOS + 1):
         try:

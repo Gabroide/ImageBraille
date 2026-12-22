@@ -5,9 +5,11 @@ from dataclasses import dataclass
 from imabraille.i18n import M_, unir
 from imabraille.nucleo.braille.tablas import Tabla
 from imabraille.nucleo.edicion import comprobar_puntos
-from imabraille.nucleo.funciones.definicion import ErrorDatos
+from imabraille.nucleo.funciones.definicion import GENERAL, DatosVentana, ErrorDatos
 from imabraille.nucleo.funciones.expresiones import leer_numero
 from imabraille.nucleo.funciones.operaciones import ErrorExpresion
+from imabraille.nucleo.funciones.ventana import ErrorVentana, Ventana
+from imabraille.nucleo.hojas.ajustes import AjustesHojas, pagina_del_dibujo
 from imabraille.nucleo.pagina import Pagina
 
 from .definicion import DatosElemento, construir_elementos
@@ -20,11 +22,15 @@ _MILIMETROS = M_("Milímetros por unidad")
 
 @dataclass(frozen=True)
 class DatosPlano:
-    """Ejes y escala. A escala real, `mm_por_unidad` es lo que mide 1 unidad, como texto."""
+    """Ejes y escala. A escala real, `mm_por_unidad` es lo que mide 1 unidad, como texto.
+
+    `ventana` es la parte del plano que se dibuja, si no es a escala real ni ajustada.
+    """
 
     ejes: bool = False
     real: bool = False
     mm_por_unidad: str = "10"
+    ventana: DatosVentana | None = None
 
     def leer_escala(self) -> float | None:
         """Milímetros por unidad, o None si se ajusta a la página. Lanza `ErrorDatos`."""
@@ -36,6 +42,16 @@ class DatosPlano:
             raise ErrorDatos({ESCALA: unir((_MILIMETROS, ": ", error, "."), "")}) from error
         except (ErrorGeometria, OverflowError) as error:
             raise ErrorDatos({ESCALA: unir((error, "."), "")}) from error
+
+
+    def leer_ventana(self, pagina: Pagina) -> Ventana | None:
+        """Lanza `ErrorDatos`."""
+        if self.real or self.ventana is None:
+            return None
+        try:
+            return self.ventana.construir(pagina)
+        except ErrorVentana as error:
+            raise ErrorDatos({GENERAL: unir((error, "."), "")}) from error
 
 
 @dataclass(frozen=True)
@@ -51,15 +67,18 @@ class EstadoFigura:
     tabla: Tabla
     borrados: frozenset[tuple[int, int]] = frozenset()
     anadidos: frozenset[tuple[int, int]] = frozenset()
+    hojas: AjustesHojas | None = None  # si se reparte en varias
 
     def __post_init__(self) -> None:
         self.figura()
-        comprobar_puntos(self.borrados | self.anadidos, self.pagina)
+        comprobar_puntos(
+            self.borrados | self.anadidos, pagina_del_dibujo(self.pagina, self.hojas))
 
     def figura(self) -> Figura:
         """La figura, sin dibujar."""
         return Figura(
-            construir_elementos(self.elementos), self.plano.ejes, self.plano.leer_escala())
+            construir_elementos(self.elementos), self.plano.ejes, self.plano.leer_escala(),
+            self.plano.leer_ventana(pagina_del_dibujo(self.pagina, self.hojas)))
 
 
 @dataclass(frozen=True)
@@ -72,4 +91,5 @@ class FiguraTerminada:
 
 def terminar_figura(estado: EstadoFigura) -> FiguraTerminada:
     """Dibuja la figura. Lanza `ErrorGeometria` si no cabe y `ErrorTraduccion` sin braille."""
-    return FiguraTerminada(estado, dibujar_figura(estado.figura(), estado.pagina))
+    return FiguraTerminada(estado, dibujar_figura(
+        estado.figura(), pagina_del_dibujo(estado.pagina, estado.hojas)))

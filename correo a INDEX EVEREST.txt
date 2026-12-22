@@ -1,0 +1,1 @@
+Una cosa más, que no es una función pero las mejora casi todas: escribir a Index Braille (support@indexbraille.com) para pedir la documentación del modo «floating dot». Permitiría poner texto e imagen en la misma página y llevar los rótulos dentro de la gráfica. Eso eliminaría la limitación más incómoda del proyecto.

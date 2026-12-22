@@ -6,6 +6,7 @@ from enum import Enum
 
 import wx
 
+from imabraille.gui.teclas import es_intro
 from imabraille.gui.vista import Vista
 from imabraille.gui.voz import Voz
 from imabraille.i18n import N_, _, interfaz
@@ -51,6 +52,9 @@ class Editor:
         self.breves = False  # anuncios breves o detallados
         self.voz = Voz(vista, estado)
         self.al_enfocar = self.posicion  # texto que se anuncia al llegar a la vista
+        # Los pone la revisión de legibilidad: Intro y las propuestas que cambian opciones.
+        self.al_intro: Callable[[], None] = lambda: None
+        self.deshacer_propuesta: Callable[[], bool] = lambda: False
         self._obtener = obtener
         self._al_editar = al_editar
         self._ancla: Punto | None = None
@@ -109,6 +113,12 @@ class Editor:
             texto += ". " + anuncio_seleccion(malla.matriz, *self.vista.seleccion, interfaz())
         self.voz.anunciar(texto)
 
+    def situar(self, punto: Punto) -> None:
+        """Lleva el cursor a un punto sin anunciarlo."""
+        self._quitar_seleccion()
+        self.vista.cursor = punto
+        self.vista.mostrar_punto(*punto)
+
     def _quitar_seleccion(self) -> None:
         self._ancla = None
         self.vista.seleccion = None
@@ -119,7 +129,8 @@ class Editor:
                 entorno_3x3(self.vista.malla.matriz, *self.vista.cursor, interfaz()))
 
     # Acciones de edición.
-    def _editar(self, accion: Callable[[CapaEdicion, MallaPuntos], None]) -> None:
+    def editar(self, accion: Callable[[CapaEdicion, MallaPuntos], object]) -> None:
+        """Hace un cambio en la capa de edición, lo muestra y lo anuncia."""
         proceso, resultado = self._obtener()
         if proceso is None or resultado is None or self.vista.cursor is None:
             return
@@ -139,9 +150,9 @@ class Editor:
             return
         punto = self.vista.cursor
         if self.vista.malla.tiene(*punto):
-            self._editar(lambda capa, _g: capa.borrar(*punto))
+            self.editar(lambda capa, _g: capa.borrar(*punto))
         else:
-            self._editar(lambda capa, _g: capa.poner(*punto))
+            self.editar(lambda capa, _g: capa.poner(*punto))
 
     def borrar(self) -> None:
         """Borra la selección o, si no la hay, el punto del cursor."""
@@ -149,23 +160,23 @@ class Editor:
         if seleccion is not None:
             (f0, c0), (f1, c1) = seleccion
             self._quitar_seleccion()
-            self._editar(lambda capa, generada: capa.borrar_rectangulo(generada, f0, c0, f1, c1))
+            self.editar(lambda capa, generada: capa.borrar_rectangulo(generada, f0, c0, f1, c1))
         elif punto is not None and self.vista.malla is not None and self.vista.malla.tiene(*punto):
-            self._editar(lambda capa, _g: capa.borrar(*punto))
+            self.editar(lambda capa, _g: capa.borrar(*punto))
         else:
             self._anunciar_cambio(0, 0)
 
     def borrar_trazo(self) -> None:
         punto = self.vista.cursor
         if punto is not None:
-            self._editar(lambda capa, generada: capa.borrar_grupo(generada, *punto))
+            self.editar(lambda capa, generada: capa.borrar_grupo(generada, *punto))
 
     def borrar_aislados(self) -> None:
         """Respeta los puntos de las tramas, que suelen estar sueltos."""
         resultado = self._obtener()[1]
         if resultado is not None:
             trama = resultado.texturas.puntos
-            self._editar(lambda capa, generada: capa.borrar_aislados(generada, trama))
+            self.editar(lambda capa, generada: capa.borrar_aislados(generada, trama))
 
     def deshacer(self, deshacer: bool = True) -> None:
         """Deshace (o rehace) la última operación."""
@@ -173,10 +184,12 @@ class Editor:
         if proceso is None:
             return
         capa = proceso.edicion
+        if deshacer and self.deshacer_propuesta():
+            return
         if not (capa.puede_deshacer if deshacer else capa.puede_rehacer):
             self.voz.anunciar(_("No hay nada que deshacer.") if deshacer else _("No hay nada que rehacer."))
             return
-        self._editar(lambda c, _g: c.deshacer() if deshacer else c.rehacer())
+        self.editar(lambda c, _g: c.deshacer() if deshacer else c.rehacer())
 
     # Eventos.
     def _tecla(self, evento: wx.KeyEvent) -> None:
@@ -199,6 +212,8 @@ class Editor:
             self.mover(cursor[0], columna, evento.ShiftDown())
         elif codigo == wx.WXK_SPACE:
             self.alternar()
+        elif es_intro(evento):
+            self.al_intro()
         elif codigo == wx.WXK_DELETE:
             self.borrar_trazo() if evento.ControlDown() else self.borrar()
         elif codigo == wx.WXK_ESCAPE and self.vista.seleccion is not None:
@@ -244,7 +259,7 @@ class Editor:
         puntos = {p for p in self._arrastre if malla is not None and malla.tiene(*p)}
         self._cancelar_arrastre()
         if self.modo is Modo.BORRADOR:
-            self._editar(lambda capa, _g: capa.borrar_varios(puntos))
+            self.editar(lambda capa, _g: capa.borrar_varios(puntos))
         elif self.vista.seleccion is not None and self.vista.seleccion[0] != self.vista.seleccion[1]:
             self.mover(*self.vista.cursor, seleccionar=True)
         else:

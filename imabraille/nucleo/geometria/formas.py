@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from imabraille.i18n import MN_, M_, N_
+from imabraille.nucleo.funciones.modelo import Estilo
 from imabraille.nucleo.regiones.modelo import Trama
 
 from .elementos import MAX_TRAZOS
@@ -75,6 +76,9 @@ def _casilla(clave: str, etiqueta: str) -> CampoForma:
 _NOMBRE = CampoForma("nombre", M_("Nombre del elemento (opcional)"), Clase.TEXTO)
 _TRAMA = CampoForma(
     "trama", M_("Relleno"), Clase.OPCION, SIN_TRAMA, (SIN_TRAMA, *(t.value for t in Trama)))
+_ESTILO = CampoForma(
+    "estilo", M_("Estilo de línea"), Clase.OPCION, Estilo.CONTINUA.value,
+    tuple(e.value for e in Estilo))
 _CENTRO = _punto("centro", M_("Centro"), "0; 0")
 _MARCAR_CENTRO = _casilla("marcar_centro", M_("Marcar el centro"))
 _PARALELO = _casilla("paralelo", M_("Marcar como paralelo, con flecha"))
@@ -83,8 +87,8 @@ _MARCAS_SEGMENTO = (
     CampoForma(
         "iguales", M_("Trazos de la marca de lados iguales"), Clase.OPCION, "0",
         tuple(map(str, range(MAX_TRAZOS + 1)))),
-    _PARALELO, _MARCAR_PUNTOS, _NOMBRE)
-_MARCAS_RECTA = (_PARALELO, _MARCAR_PUNTOS, _NOMBRE)
+    _PARALELO, _MARCAR_PUNTOS, _ESTILO, _NOMBRE)
+_MARCAS_RECTA = (_PARALELO, _MARCAR_PUNTOS, _ESTILO, _NOMBRE)
 _MARCAS_POLIGONO = (
     CampoForma("rectos", M_("Vértices con marca de ángulo recto"), Clase.VERTICES),
     *(CampoForma(
@@ -92,7 +96,7 @@ _MARCAS_POLIGONO = (
         Clase.LADOS)
       for n in range(1, MAX_TRAZOS + 1)),
     CampoForma("paralelos", M_("Lados paralelos, con flecha"), Clase.LADOS),
-    _casilla("marcar_vertices", M_("Marcar los vértices")), _TRAMA, _NOMBRE)
+    _casilla("marcar_vertices", M_("Marcar los vértices")), _TRAMA, _ESTILO, _NOMBRE)
 _MARCAS_CON_CENTRO = (*_MARCAS_POLIGONO, _MARCAR_CENTRO)
 _DOS_PUNTOS = (_punto("inicio", M_("Primer punto")), _punto("fin", M_("Segundo punto")))
 _DIRECCION = (
@@ -101,6 +105,9 @@ _DIRECCION = (
 _TRES_PUNTOS = (
     _punto("p", M_("Primer punto")), _punto("q", M_("Segundo punto")), _punto("r", M_("Tercer punto")),
     CampoForma("nombre_centro", M_("Nombre del centro (opcional)"), Clase.NOMBRE))
+_SEMIEJES = (
+    _CENTRO, _positivo("semieje_a", M_("Primer semieje")),
+    _positivo("semieje_b", M_("Segundo semieje")), _numero("giro", M_("Giro, en grados"), "0"))
 
 
 def _en_su_sitio(vertices: int, *medidas: CampoForma) -> tuple[CampoForma, ...]:
@@ -116,7 +123,7 @@ def _arco(elemento: str, *marcas: CampoForma) -> Forma:
     return Forma(
         elemento, M_("centro, radio y ángulos"),
         (_CENTRO, _positivo("radio", M_("Radio")), _numero("desde", M_("Ángulo inicial, en grados"), "0"),
-         _numero("hasta", M_("Ángulo final, en grados"))), (*marcas, _MARCAR_CENTRO, _NOMBRE))
+         _numero("hasta", M_("Ángulo final, en grados"))), (*marcas, _MARCAR_CENTRO, _ESTILO, _NOMBRE))
 
 
 _A, _B, _C = (
@@ -152,6 +159,8 @@ FORMAS: dict[str, Forma] = {
     "semirrecta": Forma(M_("Semirrecta"), M_("dos puntos"), _DOS_PUNTOS, _MARCAS_RECTA),
     "semirrecta_direccion": Forma(
         M_("Semirrecta"), M_("un punto y dirección"), _DIRECCION, _MARCAS_RECTA),
+    "vector": Forma(
+        M_("Vector"), M_("dos puntos"), _DOS_PUNTOS, (_MARCAR_PUNTOS, _ESTILO, _NOMBRE)),
     "triangulo_lados": Forma(
         M_("Triángulo"), M_("tres lados"), _en_su_sitio(3, _A, _B, _C), _MARCAS_POLIGONO),
     "triangulo_lal": Forma(
@@ -203,22 +212,32 @@ FORMAS: dict[str, Forma] = {
         M_("Polígono regular"), M_("número de lados y radio"),
         _en_su_sitio(0, _LADOS, _positivo("radio", M_("Radio"))), _MARCAS_CON_CENTRO),
     "circunferencia": Forma(
-        M_("Circunferencia"), M_("centro y radio"), _RADIO, (_MARCAR_CENTRO, _NOMBRE)),
+        M_("Circunferencia"), M_("centro y radio"), _RADIO, (_MARCAR_CENTRO, _ESTILO, _NOMBRE)),
     "circunferencia_puntos": Forma(
-        M_("Circunferencia"), M_("tres puntos"), _TRES_PUNTOS, (_MARCAR_CENTRO, _NOMBRE)),
-    "circulo": Forma(M_("Círculo"), M_("centro y radio"), _RADIO, (_TRAMA, _MARCAR_CENTRO, _NOMBRE)),
+        M_("Circunferencia"), M_("tres puntos"), _TRES_PUNTOS,
+        (_MARCAR_CENTRO, _ESTILO, _NOMBRE)),
+    "circulo": Forma(M_("Círculo"), M_("centro y radio"), _RADIO,
+        (_TRAMA, _MARCAR_CENTRO, _ESTILO, _NOMBRE)),
     "circulo_puntos": Forma(
-        M_("Círculo"), M_("tres puntos"), _TRES_PUNTOS, (_TRAMA, _MARCAR_CENTRO, _NOMBRE)),
+        M_("Círculo"), M_("tres puntos"), _TRES_PUNTOS,
+        (_TRAMA, _MARCAR_CENTRO, _ESTILO, _NOMBRE)),
     "arco": _arco(M_("Arco")),
     "sector": _arco(M_("Sector"), _TRAMA),
     "elipse": Forma(
-        M_("Elipse"), M_("centro, semiejes y giro"),
-        (_CENTRO, _positivo("semieje_a", M_("Primer semieje")),
-         _positivo("semieje_b", M_("Segundo semieje")), _numero("giro", M_("Giro, en grados"), "0")),
-        (_TRAMA, _MARCAR_CENTRO, _NOMBRE)),
+        M_("Elipse"), M_("centro, semiejes y giro"), _SEMIEJES,
+        (_TRAMA, _MARCAR_CENTRO, _ESTILO, _NOMBRE)),
+    "parabola": Forma(
+        M_("Parábola"), M_("vértice y foco"),
+        (_punto("vertice", M_("Vértice")), _punto("foco", M_("Foco"))), (_ESTILO, _NOMBRE)),
+    "hiperbola": Forma(
+        M_("Hipérbola"), M_("centro, semiejes y giro"), _SEMIEJES, (_ESTILO, _NOMBRE)),
     "angulo": Forma(
         M_("Ángulo marcado"), M_("vértice y un punto de cada lado"),
         (_punto("vertice", M_("Vértice")), _punto("uno", M_("Punto de un lado")),
          _punto("otro", M_("Punto del otro lado"))),
         (_casilla("con_lados", M_("Dibujar también los lados")), _NOMBRE)),
+    "rotulo": Forma(
+        M_("Rótulo"), M_("texto y coordenadas"),
+        (CampoForma("texto", M_("Texto"), Clase.TEXTO), _numero("x", M_("Coordenada x")),
+         _numero("y", M_("Coordenada y")))),
 }

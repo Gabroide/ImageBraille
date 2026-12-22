@@ -3,32 +3,37 @@
 import math
 from collections import Counter
 from dataclasses import dataclass
-from itertools import combinations
 
-import cv2
 import numpy as np
 
 from imabraille.i18n import M_, unir
 from imabraille.nucleo.claves_graficas import ClaveGrafica, dibujar_claves
 from imabraille.nucleo.conversion import recorrido_de_mm, separaciones
 from imabraille.nucleo.funciones.ejes import dibujar_ejes
+from imabraille.nucleo.funciones.estilos import PATRONES, aplicar_patron
+from imabraille.nucleo.funciones.modelo import Estilo
 from imabraille.nucleo.funciones.numeros import escribir_aproximado
 from imabraille.nucleo.funciones.simbolos import JuegoSimbolos, Posicion, Simbolo, colocar
-from imabraille.nucleo.funciones.ventana import Escala
+from imabraille.nucleo.funciones.ventana import Escala, Ventana
+from imabraille.nucleo.legibilidad.origen import MapaOrigen, Registro
 from imabraille.nucleo.malla import MallaPuntos
 from imabraille.nucleo.pagina import Pagina
 from imabraille.nucleo.regiones.modelo import OrigenRegion, Region
-from imabraille.nucleo.regiones.tramas import crear_texturas, mascara_de
+from imabraille.nucleo.regiones.tramas import avisos_de_solape, crear_texturas
 from imabraille.nucleo.rotulos.claves import clave
+from imabraille.nucleo.vectorial import TipoTrazo
 
-from .elementos import Circular, Elemento, Elipse, Lineal, Poligono, Punto, TipoLinea
+from .elementos import Circular, Elemento, Elipse, Lineal, Poligono, TipoLinea
 from .encaje import encajar
 from .exactos import ErrorGeometria
 from .marcas import Esquina, Lado, avisos_de_marcas, esquinas_de, lados_de
-from .nombres import en_mm, lugares
+from .nombres import ClaveFigura, en_mm, lugares
+from .recorte import Recorte
+from .simbolos_figura import simbolos_de
 from .textos import mensajes_de_nombres
 from .trazado import (
-    LADO_RECTO, Trazo, arco_de_angulo, cuadrado_recto, marcas_de_lado, punta, trazos,
+    LADO_RECTO, Trazo, arco_de_angulo, cuadrado_recto, en_orden, lineas_de_marcas, marcas_de_lado,
+    punta, trazos, vertices_de_punta,
 )
 
 LADO_MIN_MM = 10.0
@@ -37,11 +42,15 @@ SEPARACION_CLAVE = 4  # puntos desde el lugar hasta el centro de su clave
 
 @dataclass(frozen=True)
 class Figura:
-    """Elementos en un plano. Sin `mm_por_unidad`, la figura se ajusta a la página."""
+    """Elementos en un plano. Sin `mm_por_unidad` ni `ventana`, la figura se ajusta a la página.
+
+    `ventana` es la parte del plano que se dibuja; lo que sale de ella se recorta.
+    """
 
     elementos: tuple[Elemento, ...]
     ejes: bool = False
     mm_por_unidad: float | None = None
+    ventana: Ventana | None = None
 
     def __post_init__(self) -> None:
         if not self.elementos:
@@ -52,19 +61,8 @@ class Figura:
 
 
 @dataclass(frozen=True)
-class ClaveFigura:
-    """Clave, lo que nombra («vertice», como clave de texto, y «A») y el punto donde está eso."""
-
-    clave: str
-    que: str
-    nombre: str
-    fila: int
-    columna: int
-
-
-@dataclass(frozen=True)
 class FiguraTactil:
-    """Dibujo con su escala; `trazos` son las líneas de cada elemento, en mm de la malla."""
+    """Dibujo, escala, líneas de cada elemento en mm de la malla y origen de sus puntos."""
 
     figura: Figura
     malla: MallaPuntos
@@ -73,33 +71,57 @@ class FiguraTactil:
     claves: tuple[ClaveFigura, ...]
     regiones: tuple[Region, ...]
     avisos: tuple[str, ...]
+    origen: MapaOrigen
 
 
 def dibujar_figura(figura: Figura, pagina: Pagina) -> FiguraTactil:
     """Lanza `ErrorGeometria` si la figura no cabe y `ErrorTraduccion` si no hay braille."""
-    escala = encajar(figura.elementos, figura.ejes, figura.mm_por_unidad, pagina)
-    return _Dibujo(figura, escala).dibujar()
+    escala = encajar(figura.elementos, figura.ejes, figura.mm_por_unidad, pagina, figura.ventana)
+    return _Dibujo(figura, escala, MallaPuntos(pagina)).dibujar({})
+
+
+def dibujar_encima(
+    figura: Figura, escala: Escala, malla: MallaPuntos, curvas: dict[str, list[Posicion]],
+    claves_usadas: int,
+) -> FiguraTactil:
+    """La figura sobre una gráfica con sus ejes. `curvas` son las suyas, para los avisos."""
+    return _Dibujo(figura, escala, malla.con_puntos(()), claves_usadas).dibujar(curvas)
 
 
 class _Dibujo:
-    def __init__(self, figura: Figura, escala: Escala) -> None:
+    def __init__(
+        self, figura: Figura, escala: Escala, malla: MallaPuntos, claves_usadas: int = 0
+    ) -> None:
         self.figura, self.escala = figura, escala
         self.distancia = escala.pagina.distancia_mm
-        self.malla = MallaPuntos(escala.pagina)
+        self.malla, self._claves_usadas = malla, claves_usadas
+        self.registro = Registro("figura-")
+        self.recorte = Recorte(escala)
+        self.fuera: dict[str, None] = {}  # lo que no se dibuja, por orden
         self.nombres = mensajes_de_nombres(figura.elementos)
         self.avisos: list[str] = []
 
-    def dibujar(self) -> FiguraTactil:
+    def dibujar(self, curvas: dict[str, list[Posicion]]) -> FiguraTactil:
         elementos = self.figura.elementos
         todos = tuple(tuple(trazos(e, self.escala)) for e in elementos)
         lineas = [self._lineas(e, suyos) for e, suyos in zip(elementos, todos)]
         recorridos = {n: [p for r in rs for p in r] for n, rs in zip(self.nombres, lineas)}
+        for i, (nombre, suyos) in enumerate(zip(self.nombres, todos)):
+            self.registro.linea(f"elemento-{i}", nombre, recorridos[nombre])
+            if suyos and not recorridos[nombre]:
+                self.fuera[nombre] = None
+        recorridos |= curvas
         if self.figura.ejes:
-            recorridos |= dibujar_ejes(self.malla, self.escala)
+            ejes = dibujar_ejes(self.malla, self.escala, self.registro.vectores)
+            self.registro.ejes(ejes)
+            recorridos |= ejes
         self._simbolos()
         self._marcas(todos, lineas)
         claves, zonas = self._claves()
         regiones = self._regiones(todos, zonas)
+        if self.fuera:
+            self.avisos.append(M_(
+                "Fuera de la ventana, no se dibujan: {nombres}.", nombres=unir(self.fuera, "; ")))
         for uno, otro in dict.fromkeys(
             a.lineas for a in separaciones(recorridos, self.malla.filas, self.malla.columnas)
         ):
@@ -112,12 +134,19 @@ class _Dibujo:
                 "regla puede haber hasta {mm} mm de diferencia.",
                 mm=escribir_aproximado(self.distancia)))
         return FiguraTactil(
-            self.figura, self.malla, self.escala, todos, claves, regiones, tuple(self.avisos))
+            self.figura, self.malla, self.escala, todos, claves, regiones, tuple(self.avisos),
+            self.registro.mapa(self.malla))
 
     def _poner(self, puntos: list[Posicion]) -> None:
         for fila, columna in puntos:
             if 0 <= fila < self.malla.filas and 0 <= columna < self.malla.columnas:
                 self.malla.poner(fila, columna)
+
+    def _marca(self, puntos: list[Posicion], mm: np.ndarray | None = None) -> None:
+        self._poner(puntos)
+        self.registro.marca(puntos)
+        if mm is not None:
+            self.registro.vectores.trazo(mm, puntos)
 
     def _punto(self, mm: np.ndarray) -> Posicion:
         """Punto de la malla más cercano, sin salir de ella."""
@@ -126,25 +155,38 @@ class _Dibujo:
             min(max(fila, 0), self.malla.filas - 1), min(max(columna, 0), self.malla.columnas - 1))
 
     def _lineas(self, elemento: Elemento, suyos: tuple[Trazo, ...]) -> list[list[Posicion]]:
-        recorridos = []
+        recorridos, estilo = [], getattr(elemento, "estilo", Estilo.CONTINUA)
         for trazo in suyos:
             # Dos elementos con un mismo lado lo dibujan igual, aunque lo den en otro sentido.
-            mm = _en_orden(trazo.mm) if trazo.recto else trazo.mm
-            recorridos.append(recorrido_de_mm(mm, self.malla, trazo.cerrado))
-            self._poner(recorridos[-1])
+            mm = en_orden(trazo.mm) if trazo.recto else trazo.mm
+            partes = []
+            for parte, cerrada in self.recorte.partes(mm, trazo.cerrado):
+                partes.append(recorrido_de_mm(parte, self.malla, cerrada))
+                self._poner(aplicar_patron(partes[-1], PATRONES[estilo]))
+                self.registro.vectores.trazo(parte, partes[-1], TipoTrazo[estilo.name], cerrada)
+            recorridos.append([punto for parte in partes for punto in parte])
         if isinstance(elemento, Lineal) and elemento.tipo is not TipoLinea.SEGMENTO:
             inicio, fin = suyos[0].mm
-            self._poner(punta(self._punto(fin), fin - inicio))
-            if elemento.tipo is TipoLinea.RECTA:
-                self._poner(punta(self._punto(inicio), inicio - fin))
+            if self.recorte.dentro(fin):
+                self._punta(self._punto(fin), fin - inicio)
+            if elemento.tipo is TipoLinea.RECTA and self.recorte.dentro(inicio):
+                self._punta(self._punto(inicio), inicio - fin)
         return recorridos
+
+    def _punta(self, extremo: Posicion, sentido: np.ndarray) -> None:
+        puntos = punta(extremo, sentido)
+        self._poner(puntos)
+        self.registro.vectores.trazo_en_malla(vertices_de_punta(puntos), self.malla)
 
     def _simbolos(self) -> None:
         """Puntos, vértices y centros. Si dos no caben, se queda el primero."""
         puestos: dict[Posicion, Simbolo] = {}
-        faltan = 0
-        for simbolo, punto in _simbolos_de(self.figura.elementos, JuegoSimbolos()):
-            fila, columna = self._punto(en_mm(punto, self.escala))
+        faltan, juego = 0, JuegoSimbolos()
+        for simbolo, punto in simbolos_de(self.figura.elementos, juego):
+            mm = en_mm(punto, self.escala)
+            if not self.recorte.dentro(mm):
+                continue
+            fila, columna = self._punto(mm)
             if (fila, columna) in puestos:
                 continue
             if any(
@@ -155,6 +197,7 @@ class _Dibujo:
                 continue
             colocar(self.malla, simbolo, fila, columna)
             puestos[fila, columna] = simbolo
+            self.registro.simbolo(fila, columna, simbolo.radio, mm, juego.tipo(simbolo))
         if faltan:
             self.avisos.append(M_(
                 "Puntos sin símbolo, por estar demasiado cerca de otro: {puntos}.", puntos=faltan))
@@ -169,14 +212,16 @@ class _Dibujo:
             self.figura.elementos, self.nombres, todos, lineas
         ):
             for lado in lados_de(elemento, nombre):
-                inicio, fin = _en_orden(suyos[lado.numero].mm)
+                inicio, fin = en_orden(suyos[lado.numero].mm)
                 if lado.mide is not None and np.hypot(*(fin - inicio)) < LADO_MIN_MM - 1e-6:
                     cortos.append(lado.nombre)
                 if lado.iguales or lado.paralelo:
                     marcados.append(lado)
                     puntos = marcas_de_lado(
                         recorridos[lado.numero], fin - inicio, lado.iguales, lado.paralelo)
-                    self._poner(puntos or [])
+                    self._marca(puntos or [])
+                    for vertices in lineas_de_marcas(puntos or [], lado.iguales):
+                        self.registro.vectores.trazo_en_malla(vertices, self.malla)
                     sin_sitio += [] if puntos else [lado.nombre]
             sin_sitio += [e.nombre for e in esquinas_de(elemento, nombre) if not self._esquina(e)]
         if cortos:
@@ -192,16 +237,19 @@ class _Dibujo:
         """Dibuja la marca del ángulo. False si los lados son demasiado cortos."""
         vertice, uno, otro = (
             en_mm(p, self.escala) for p in (esquina.vertice, esquina.uno, esquina.otro))
+        if not self.recorte.dentro(vertice):
+            return False
         if not esquina.recto:
             arco = arco_de_angulo(vertice, uno, otro, self.distancia)
             if arco is not None:
-                self._poner(recorrido_de_mm(arco, self.malla))
+                self._marca(recorrido_de_mm(arco, self.malla), arco)
             return arco is not None
         if min(np.hypot(*(p - vertice)) for p in (uno, otro)) <= LADO_RECTO * self.distancia:
             return False
         caras = cuadrado_recto(vertice, uno, otro, self.distancia)
-        for cara in (caras[:2], caras[1:]):  # juntas, la conversión quitaría la esquina
-            self._poner(recorrido_de_mm(cara, self.malla))
+        # Juntas, la conversión quitaría la esquina.
+        self._marca(
+            [p for c in (caras[:2], caras[1:]) for p in recorrido_de_mm(c, self.malla)], caras)
         return True
 
     def _claves(self) -> tuple[tuple[ClaveFigura, ...], np.ndarray]:
@@ -211,11 +259,14 @@ class _Dibujo:
         vistos: set[tuple[str, Posicion]] = set()
         for elemento in self.figura.elementos:
             for lugar in lugares(elemento, self.escala):
+                if not self.recorte.dentro(lugar.mm):
+                    self.fuera[lugar.nombre] = None
+                    continue
                 sitio = self._punto(lugar.mm)
                 if (lugar.nombre, sitio) in vistos:
                     continue
                 vistos.add((lugar.nombre, sitio))
-                letras = clave(len(claves))
+                letras = clave(self._claves_usadas + len(claves))
                 claves.append(ClaveFigura(letras, lugar.que, lugar.nombre, *sitio))
                 aparte = lugar.mm + SEPARACION_CLAVE * self.distancia * lugar.hacia
                 referencias.append(ClaveGrafica(letras, *self._punto(aparte)))
@@ -226,6 +277,7 @@ class _Dibujo:
         dibujadas = dibujar_claves(self.malla, referencias)
         self.malla = dibujadas.malla
         self.avisos += dibujadas.avisos
+        self.registro.claves(dibujadas)
         return tuple(claves), dibujadas.zonas
 
     def _regiones(
@@ -241,33 +293,7 @@ class _Dibujo:
                     nombre=self.nombres[i], trama=elemento.trama, origen=OrigenRegion.GRAFICA))
         texturas = crear_texturas(regiones, self.malla, zonas)
         self._poner(list(texturas.puntos))
+        self.registro.tramas(texturas, self.malla)
         self.avisos += texturas.avisos
-        mascaras = [(r.nombre, mascara_de(r, self.malla).astype(np.uint8)) for r in regiones]
-        for (uno, a), (otro, b) in combinations(mascaras, 2):
-            if cv2.erode(a & b, np.ones((3, 3), np.uint8)).any():  # no solo un lado común
-                self.avisos.append(M_(
-                    "Los rellenos se mezclan donde se solapan: {uno} y {otro}.",
-                    uno=uno, otro=otro))
+        self.avisos += avisos_de_solape(regiones, self.malla)
         return tuple(regiones)
-
-
-def _en_orden(mm: np.ndarray) -> np.ndarray:
-    """El segmento de izquierda a derecha o, si es vertical, de arriba abajo."""
-    return np.array(sorted(np.round(mm, 6).tolist()))
-
-
-def _simbolos_de(
-    elementos: tuple[Elemento, ...], juego: JuegoSimbolos
-) -> list[tuple[Simbolo, Punto]]:
-    pedidos: list[tuple[Simbolo, Punto]] = []
-    for e in elementos:
-        if isinstance(e, Punto):
-            pedidos.append((juego.incluido, e))
-        elif isinstance(e, Lineal) and e.marcar_puntos:
-            pedidos += [(juego.incluido, p) for p in (e.inicio, e.fin)]
-        elif isinstance(e, Poligono):
-            pedidos += [(juego.incluido, v) for v in e.vertices if e.marcar_vertices]
-            pedidos += [(juego.notable, e.centro)] if e.marcar_centro else []
-        elif isinstance(e, Circular | Elipse) and (e.marcar_centro or e.centro.nombre):
-            pedidos.append((juego.notable, e.centro))
-    return pedidos

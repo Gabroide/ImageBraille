@@ -15,8 +15,8 @@ FORMATOS: dict[str, tuple[float, float]] = {"A4": (210.0, 297.0), "A3": (297.0, 
 # Distancias entre puntos gráficos que admite la impresora (GD0, GD1, GD2).
 DISTANCIAS_MM: tuple[float, ...] = (2.0, 2.5, 1.6)
 
-# Holgura que se descuenta del área útil antes de calcular la malla.
-_HOLGURA_MALLA = 160
+# Holgura, en centésimas, que se descuenta del área útil antes de calcular la malla.
+HOLGURA_MALLA = 160
 
 
 def _centesimas(mm: float) -> int:
@@ -46,12 +46,7 @@ class Pagina:
     modelo: str = field(default=MODELO_PREDETERMINADO, metadata={"guardar": False})
 
     def __post_init__(self) -> None:
-        try:
-            problema = buscar_modelo(self.modelo).problema_papel(self.ancho_mm, self.alto_mm)
-        except ValueError as error:
-            raise PaginaNoValida(str(error)) from error
-        if problema is not None:
-            raise PaginaNoValida(problema)
+        self._comprobar_papel()
         if _centesimas(self.distancia_mm) not in {_centesimas(d) for d in DISTANCIAS_MM}:
             raise PaginaNoValida(M_(
                 "Distancia entre puntos de {distancia} mm no admitida; use 1,6, 2,0 o 2,5 mm.",
@@ -66,6 +61,15 @@ class Pagina:
             raise PaginaNoValida(M_("Los márgenes no pueden ser negativos."))
         if self.columnas < 2 or self.filas < 4:
             raise PaginaNoValida(M_("Los márgenes no dejan sitio para ninguna celda."))
+
+    def _comprobar_papel(self) -> None:
+        """Lanza `PaginaNoValida` si el modelo de impresora no admite el papel."""
+        try:
+            problema = buscar_modelo(self.modelo).problema_papel(self.ancho_mm, self.alto_mm)
+        except ValueError as error:
+            raise PaginaNoValida(str(error)) from error
+        if problema is not None:
+            raise PaginaNoValida(problema)
 
     @classmethod
     def desde_formato(
@@ -97,13 +101,13 @@ class Pagina:
     @property
     def columnas(self) -> int:
         """Columnas de puntos de la malla (múltiplo de 2)."""
-        cuenta = (self._ancho_util - _HOLGURA_MALLA) // _centesimas(self.distancia_mm)
+        cuenta = (self._ancho_util - HOLGURA_MALLA) // _centesimas(self.distancia_mm)
         return max(cuenta, 0) // 2 * 2
 
     @property
     def filas(self) -> int:
         """Filas de puntos de la malla (múltiplo de 4)."""
-        cuenta = (self._alto_util - _HOLGURA_MALLA) // _centesimas(self.distancia_mm)
+        cuenta = (self._alto_util - HOLGURA_MALLA) // _centesimas(self.distancia_mm)
         return max(cuenta, 0) // 4 * 4
 
     @property

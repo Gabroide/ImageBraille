@@ -13,6 +13,7 @@ from imabraille.nucleo.edicion import Punto, comprobar_puntos
 from imabraille.nucleo.filtros import PREAJUSTES, OpcionesFiltro
 from imabraille.nucleo.imagen import decodificar_imagen
 from imabraille.nucleo.lectura.modelo import Documento, Elemento_lista, Imagen, Titulo
+from imabraille.nucleo.legibilidad.origen import MapaOrigen
 from imabraille.nucleo.malla import MallaPuntos
 from imabraille.nucleo.pagina import Pagina
 from imabraille.nucleo.preproceso import OpcionesPreproceso
@@ -130,6 +131,7 @@ class _Grafico:
     ajustes: AjustesImagen
     malla: MallaPuntos
     avisos: int
+    origen: MapaOrigen
 
 
 class ConversorDocumento:
@@ -147,7 +149,8 @@ class ConversorDocumento:
     def recordar(self, indice: int, ajustes: AjustesImagen, resultado: Resultado) -> None:
         """Guarda un resultado ya calculado, por ejemplo en el editor de imagen."""
         self._graficos[indice] = _Grafico(
-            replace(ajustes, incluida=True), resultado.malla, len(resultado.conversion.avisos))
+            replace(ajustes, incluida=True), resultado.malla, len(resultado.conversion.avisos),
+            resultado.origen)
 
     def puntos(self, indice: int, estado: EstadoDocumento) -> int | None:
         """Puntos de la imagen, o None si no se ha calculado con estos ajustes."""
@@ -197,7 +200,8 @@ class ConversorDocumento:
                 paginas += _maquetar(pendientes, estado.pagina)
                 pendientes = []
                 grafico = self._grafico(indice, estado)
-                paginas.append(PaginaGrafica(grafico.malla, bloque.datos))
+                paginas.append(PaginaGrafica(
+                    grafico.malla, bloque.datos, origen=grafico.origen))
                 avisos += _avisos_imagen(bloque, indice + 1, grafico)
             indice += 1
         paginas += _maquetar(pendientes, estado.pagina)

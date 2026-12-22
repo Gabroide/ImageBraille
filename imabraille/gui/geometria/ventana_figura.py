@@ -37,7 +37,7 @@ class VentanaFigura(VentanaDibujo):
             nombres = [*nombres[:_MAX_NOMBRES - 1], resto]
         super().__init__(
             principal, _("figura"), enumerar(nombres, interfaz()), terminada.estado,
-            dibujo.malla, dibujo.avisos, ruta)
+            dibujo.malla, dibujo.origen, dibujo.avisos, ruta)
         self._terminada = terminada
         escala = (
             _("Escala ajustada a la página: 1 unidad mide {mm} mm")
@@ -46,6 +46,9 @@ class VentanaFigura(VentanaDibujo):
             escala.format(mm=escribir_aproximado(dibujo.escala.mm_por_unidad_x)), 1)
         self.poner_barra({})
         principal.apariencia.preparar(self)
+
+    def rehacer(self, estado: EstadoFigura) -> "VentanaFigura":
+        return VentanaFigura(self._principal, terminar_figura(estado), self._ruta)
 
     def componer(self, malla: MallaPuntos) -> list[PaginaBraille]:
         t = self._terminada

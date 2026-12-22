@@ -32,11 +32,14 @@ class VentanaEstadistica(VentanaDibujo):
         estado, dibujo = terminado.estado, terminado.dibujo
         super().__init__(
             principal, _("gráfico"), _(estado.grafico.tipo.value), estado, dibujo.malla,
-            dibujo.avisos, ruta)
+            dibujo.origen, dibujo.avisos, ruta)
         self._grafico = terminado
         self.SetStatusText(traducir(describir_datos(dibujo.datos)), 1)
         self.poner_barra({})
         principal.apariencia.preparar(self)
+
+    def rehacer(self, estado: EstadoEstadistica) -> "VentanaEstadistica":
+        return VentanaEstadistica(self._principal, terminar_grafico(estado), self._ruta)
 
     def componer(self, malla: MallaPuntos) -> list[PaginaBraille]:
         estado = self._grafico.estado

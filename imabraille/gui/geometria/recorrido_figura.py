@@ -16,6 +16,7 @@ from imabraille.nucleo.geometria.estado import (
 from imabraille.nucleo.geometria.exactos import ErrorGeometria
 from imabraille.nucleo.geometria.filas import textos_elementos
 from imabraille.nucleo.geometria.formas import FORMAS, Clase
+from imabraille.nucleo.importacion.geogebra import ImportacionGeogebra
 from imabraille.nucleo.pagina import Pagina
 
 
@@ -30,12 +31,13 @@ class Paso(Enum):
 class RecorridoFigura:
     """Estado del asistente. `elegido` es la posición en la lista, o None si está vacía.
 
-    La lista siempre es válida: lo que la estropearía se rechaza y se explica.
+    La lista siempre es válida: lo que la estropearía se rechaza y se explica. Con una
+    `importacion`, empieza en sus elementos, y su ventana es la que se puede elegir en el plano.
     """
 
     def __init__(
         self, pagina: Pagina, formulas: Escritura = Escritura.PALABRAS,
-        tabla: Tabla = Tabla.ESPANOL,
+        tabla: Tabla = Tabla.ESPANOL, importacion: ImportacionGeogebra | None = None,
     ) -> None:
         self.formulas = formulas
         self.paso = Paso.PLANO
@@ -46,6 +48,11 @@ class RecorridoFigura:
         self.terminada: FiguraTerminada | None = None
         self._pagina = pagina
         self._construidos: list[Elemento] = []
+        self.ventana_importada = None if importacion is None else importacion.ventana
+        if importacion is not None and importacion.elementos:
+            self.plano = DatosPlano(importacion.ejes, ventana=importacion.ventana)
+            self._poner(list(importacion.elementos), "")
+            self.elegido, self.paso = 0, Paso.ELEMENTOS
 
     # Pasos.
     def titulo(self) -> str:
@@ -78,6 +85,7 @@ class RecorridoFigura:
         try:
             if self.paso is Paso.PLANO:
                 self.plano.leer_escala()
+                self.plano.leer_ventana(self._pagina)
                 self.paso = Paso.ELEMENTOS
             elif self.paso is Paso.ELEMENTOS:
                 self.terminada = self._dibujar()

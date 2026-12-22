@@ -7,6 +7,7 @@ import numpy as np
 
 from imabraille.i18n import M_
 from imabraille.nucleo.malla import MallaPuntos
+from imabraille.nucleo.vectorial import TipoSimbolo, Vectores
 
 Posicion = tuple[int, int]
 
@@ -47,6 +48,10 @@ class JuegoSimbolos:
     excluido: Simbolo = Simbolo(("XXXXX", "X...X", "X...X", "X...X", "XXXXX"), 0)
     notable: Simbolo = Simbolo(("X.X", ".X.", "X.X"), 1)
 
+    def tipo(self, simbolo: Simbolo) -> TipoSimbolo:
+        """Cuál de ellos es."""
+        return next(t for t in TipoSimbolo if getattr(self, t.name.lower()) is simbolo)
+
 
 def colocar(malla: MallaPuntos, simbolo: Simbolo, fila: int, columna: int) -> None:
     """Dibuja el símbolo y borra lo que hubiera dentro y en su margen."""
@@ -82,3 +87,27 @@ def poner_eje(
     for fila, columna in puntos:
         malla.poner(fila, columna)
     return linea
+
+
+def apuntar_eje(
+    vectores: Vectores, malla: MallaPuntos, horizontal: bool, posicion: float, origen: float,
+    punta: float, marcas: Iterable[tuple[float, bool]],
+) -> None:
+    """Apunta la geometría de un eje como el de `poner_eje`, con lugares que no son enteros."""
+    paso, sentido = malla.pagina.distancia_mm, 1 if punta > origen else -1
+
+    def trazo(*vertices: tuple[float, float]) -> None:
+        """Vértices a lo largo del eje y a su lado."""
+        lugares = np.array([
+            (a, posicion + b) if horizontal else (posicion + b, a) for a, b in vertices])
+        cerca = [
+            punto for p, q in zip(lugares, lugares[1:])
+            for punto in np.linspace(p, q, int(np.abs(q - p).max()) + 1)]
+        vectores.trazo(lugares * paso, [(round(y), round(x)) for x, y in cerca])
+
+    trazo((origen, 0), (punta, 0))
+    atras = punta - sentido * LARGO_FLECHA
+    trazo((atras, -LARGO_FLECHA), (punta, 0), (atras, LARGO_FLECHA))
+    for donde, larga in marcas:
+        largo = MARCA_LARGA if larga else MARCA_CORTA
+        trazo((donde, -largo), (donde, largo))

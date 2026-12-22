@@ -3,13 +3,16 @@
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 
+import cv2
 import numpy as np
 
 from imabraille.i18n import M_, unir
 from imabraille.nucleo.claves_graficas import ClaveGrafica
 from imabraille.nucleo.conversion import recorrido_de_mm
+from imabraille.nucleo.legibilidad.origen import MapaOrigen, Registro
 from imabraille.nucleo.malla import MallaPuntos
 from imabraille.nucleo.pagina import Pagina
+from imabraille.nucleo.vectorial import TipoTrazo, partes_en
 
 from .anotaciones import dibujar_claves_curvas, rellenar_regiones
 from .cortes import CortesPar, hallar_cortes, puntos_de_corte
@@ -23,7 +26,7 @@ from .puntos import (
 )
 from .regiones import RegionFuncion
 from .resultados import Estudio
-from .separacion import avisos_curvas
+from .separacion import avisos_curvas, cerca, vecinos
 from .simbolos import JuegoSimbolos, Posicion, colocar
 from .trazo_asintotas import rectas
 from .ventana import Escala, Ventana, comprobar_ventana, con_misma_escala, marcas
@@ -60,6 +63,7 @@ class GraficaTactil:
 
     `curva` son los trozos continuos de las curvas, en mm como las asíntotas. Si hay varias
     funciones, `cortes` son los de cada par y `claves`, las dibujadas, de arriba abajo.
+    `origen` dice de qué es cada punto.
     """
 
     malla: MallaPuntos
@@ -72,6 +76,7 @@ class GraficaTactil:
     cortes: tuple[CortesPar, ...]
     claves: tuple[ClaveGrafica, ...]
     regiones: tuple[RegionFuncion, ...]
+    origen: MapaOrigen
 
 
 def dibujar(
@@ -101,6 +106,7 @@ class _Dibujo:
         self.simbolos = np.zeros((self.malla.filas, self.malla.columnas), dtype=bool)
         self.recorridos = np.zeros_like(self.simbolos)  # curvas enteras, también sus huecos
         self.avisos: list[str] = []
+        self.registro = Registro()
         v = self.ventana
         self.cortes = hallar_cortes(modelo, v.x_min, v.x_max) if modelo.varias else ()
 
@@ -112,8 +118,11 @@ class _Dibujo:
             self._nombre(c): [recorrido_de_mm(t, self.malla) for t in ts]
             for c, ts in zip(self.modelo.curvas, trozos)
         }
-        self._curvas(ramas)
+        self._curvas(ramas, trozos)
+        for i, (nombre, suyas) in enumerate(ramas.items()):
+            self.registro.linea(f"curva-{i}", nombre, (p for rama in suyas for p in rama))
         otros = self._ejes()
+        self.registro.ejes(otros)
         asintotas = self._asintotas(otros) if self.opciones.asintotas else ()
         puntos = self._puntos()
         claves: tuple[ClaveGrafica, ...] = ()
@@ -123,9 +132,10 @@ class _Dibujo:
             claves, dibujadas = dibujar_claves_curvas(self.malla, extremos)
             self.malla, zonas = dibujadas.malla, zonas | dibujadas.zonas
             self.avisos += dibujadas.avisos
+            self.registro.claves(dibujadas)
         tramas, avisos = rellenar_regiones(
             regiones, self.modelo, self.estudios, self.escala, self.malla,
-            zonas | self.recorridos)
+            zonas | self.recorridos, self.registro)
         self.avisos += avisos
         if self.opciones.cuadricula:
             self._cuadricula(zonas, tramas)
@@ -135,12 +145,15 @@ class _Dibujo:
         return GraficaTactil(
             self.malla, self.escala, tuple(t for ts in trozos for t in ts), asintotas, puntos,
             tuple(self.avisos), self.modelo, self.cortes, claves, regiones,
+            self.registro.mapa(self.malla),
         )
 
     def _nombre(self, curva: Curva) -> str:
         return M_("la curva {clave}", clave=curva.clave) if self.modelo.varias else M_("la curva")
 
-    def _curvas(self, ramas: dict[str, list[list[Posicion]]]) -> None:
+    def _curvas(
+        self, ramas: dict[str, list[list[Posicion]]], trozos: list[list[np.ndarray]]
+    ) -> None:
         """Cada una con su patrón, sin huecos alrededor de los cruces."""
         simbolo = self.opciones.simbolos.notable
         cruces = [
@@ -149,8 +162,10 @@ class _Dibujo:
         ]
         tapado = simbolo.radio + simbolo.margen if self.opciones.puntos_notables else 0
         continuo = zona_de_cruces(cruces, tapado, self.malla.filas, self.malla.columnas)
-        for curva, recorridos in zip(self.modelo.curvas, ramas.values()):
-            for recorrido in recorridos:
+        for curva, recorridos, suyos in zip(self.modelo.curvas, ramas.values(), trozos):
+            tipo, paso = TipoTrazo[curva.estilo.name], self.malla.pagina.distancia_mm
+            for recorrido, mm in zip(recorridos, suyos):
+                self.registro.vectores.curva(mm, recorrido, tipo, continuo, paso)
                 for punto in aplicar_patron(recorrido, PATRONES[curva.estilo], continuo):
                     self.malla.poner(*punto)
                 for punto in recorrido:
@@ -174,11 +189,12 @@ class _Dibujo:
                     "El 0 no está en la ventana: {eje} se dibuja en el borde, en "
                     "{variable} = {valor}.", eje=eje, variable=variable,
                     valor=escribir_aproximado(valor)))
-        return dibujar_ejes(self.malla, self.escala)
+        return dibujar_ejes(self.malla, self.escala, self.registro.vectores)
 
     def _asintotas(self, ejes: dict[str, list[Posicion]]) -> tuple[TrazoAsintota, ...]:
         """Líneas de puntos muy espaciados que dejan un punto vacío junto a la curva y los ejes."""
         ocupado = self.malla.matriz | self.recorridos
+        separado = ~cv2.dilate(ocupado.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
         en_ejes = {nombre: set(puntos) for nombre, puntos in ejes.items()}
         tapadas = []
         trazos = []
@@ -189,7 +205,7 @@ class _Dibujo:
             recorrido = recorrido_de_mm(trozo, self.malla)
             eje = next((
                 n for n, puntos in en_ejes.items()
-                if all(any(v in puntos for v in _vecinos(p)) for p in recorrido)
+                if all(any(v in puntos for v in vecinos(p)) for p in recorrido)
             ), None)
             trazos.append(TrazoAsintota(nombre, trozo, {EJE_X: "x", EJE_Y: "y"}.get(eje)))
             if eje is not None:
@@ -198,9 +214,12 @@ class _Dibujo:
                     asintota=nombre, eje=eje))
                 continue
             libres = [p for p in aplicar_patron(recorrido, PATRON_ASINTOTA)
-                if not _cerca(ocupado, p, 1)]
+                if not cerca(ocupado, p, 1)]
             for punto in libres:
                 self.malla.poner(*punto)
+            self.registro.linea(f"asintota-{i}", nombre, recorrido, apartada=True)
+            for parte in partes_en(trozo, separado, self.malla.pagina.distancia_mm):
+                self.registro.vectores.trazo(parte, recorrido, TipoTrazo.ASINTOTA)
             if len(libres) < MIN_PUNTOS_ASINTOTA:
                 tapadas.append(nombre)
         if tapadas:
@@ -234,7 +253,7 @@ class _Dibujo:
                 continue  # dos funciones pasan por él y lo marcan igual
             simbolo = getattr(self.opciones.simbolos, nombre_simbolo(p))
             fila, columna = self._punto(p.x.aproximado, p.y.aproximado)
-            if _cerca(self.simbolos, (fila, columna), simbolo.radio + 1):
+            if cerca(self.simbolos, (fila, columna), simbolo.radio + 1):
                 puntos[i] = replace(p, dibujado=False)
                 x, y = escribir_aproximado(p.x.aproximado), escribir_aproximado(p.y.aproximado)
                 apretados.append(f"({x}; {y})")
@@ -242,6 +261,8 @@ class _Dibujo:
             colocar(self.malla, simbolo, fila, columna)
             colocados.append(p)
             r = simbolo.radio
+            exacto = self.escala.a_mm(np.array([p.x.aproximado]), np.array([p.y.aproximado]))[0]
+            self.registro.simbolo(fila, columna, r, exacto, self.opciones.simbolos.tipo(simbolo))
             self.simbolos[fila - r:fila + r + 1, columna - r:columna + r + 1] = True
         if apretados:
             self.avisos.append(M_(
@@ -253,12 +274,16 @@ class _Dibujo:
         """Un punto en cada cruce de marcas largas, si no toca nada ni está en una trama."""
         v = self.ventana
         ocupado = self.malla.matriz | zonas | self.recorridos
+        puestos = []
         for i in marcas(v.x_min, v.x_max, v.paso_x):
             for j in marcas(v.y_min, v.y_max, v.paso_y):
                 if i % CADA_LARGA == 0 and j % CADA_LARGA == 0:
                     punto = self._punto(i * v.paso_x, j * v.paso_y)
-                    if not (_cerca(ocupado, punto, 1) or _cerca(tramas, punto, LEJOS_DE_TRAMA)):
+                    if not (cerca(ocupado, punto, 1) or cerca(tramas, punto, LEJOS_DE_TRAMA)):
                         self.malla.poner(*punto)
+                        puestos.append(punto)
+                        self.registro.vectores.suelto(self.malla.punto_a_mm(*punto))
+        self.registro.marca(puestos)
 
 
 def _enumerar(textos: list[str]) -> str:
@@ -266,15 +291,3 @@ def _enumerar(textos: list[str]) -> str:
     resto = len(textos) - MAX_EN_AVISO
     primeros = unir(textos[:MAX_EN_AVISO], ", ")
     return M_("{primeros} y {resto} más", primeros=primeros, resto=resto) if resto > 0 else primeros
-
-
-def _vecinos(p: Posicion) -> list[Posicion]:
-    return [(p[0] + i, p[1] + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
-
-
-def _cerca(mascara: np.ndarray, p: Posicion, radio: int) -> bool:
-    """Si hay algo a `radio` puntos o menos."""
-    fila, columna = p
-    return bool(mascara[
-        max(fila - radio, 0):fila + radio + 1, max(columna - radio, 0):columna + radio + 1
-    ].any())

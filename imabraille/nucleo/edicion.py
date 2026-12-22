@@ -37,6 +37,11 @@ class CapaEdicion:
     def puede_rehacer(self) -> bool:
         return bool(self._rehacer)
 
+    @property
+    def ultimo_paso(self) -> object | None:
+        """Identifica la última operación que se puede deshacer; None si no queda ninguna."""
+        return self._deshacer[-1] if self._deshacer else None
+
     def aplicar(self, generada: MallaPuntos) -> MallaPuntos:
         """Malla nueva: la generada sin los borrados y con los añadidos que caben."""
         resultado = MallaPuntos(generada.pagina)

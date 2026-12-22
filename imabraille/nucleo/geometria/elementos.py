@@ -1,11 +1,11 @@
 """Elementos de una figura, en unidades del plano y con los ángulos en grados antihorarios."""
 
 from dataclasses import dataclass, field
-from enum import Enum
 
 from sympy import Expr
 
 from imabraille.i18n import M_
+from imabraille.nucleo.funciones.modelo import Estilo
 from imabraille.nucleo.regiones.modelo import Trama
 
 from .contorno import comprobar_cruces, interiores
@@ -13,43 +13,9 @@ from .exactos import (
     ErrorGeometria, Numero, Vector, angulo_entre, coseno, cruz, es_cero, escrito, leer, longitud,
     positivo, reducir, resta, seno,
 )
+from .tipos import CON_CENTRO, TipoCircular, TipoConica, TipoLinea, TipoPoligono
 
 MAX_TRAZOS = 3  # marcas de lados iguales
-
-
-class TipoLinea(Enum):
-    """Qué parte de la recta que pasa por dos puntos se dibuja."""
-
-    SEGMENTO = "segmento"
-    RECTA = "recta"
-    SEMIRRECTA = "semirrecta"
-
-
-class TipoPoligono(Enum):
-    """Nombre del polígono. El valor es también la clave de su texto."""
-
-    POLIGONO = "poligono"
-    REGULAR = "regular"
-    TRIANGULO = "triangulo"
-    RECTANGULO = "rectangulo"
-    CUADRADO = "cuadrado"
-    ROMBO = "rombo"
-    PARALELOGRAMO = "paralelogramo"
-    TRAPECIO = "trapecio"
-
-
-CON_CENTRO = frozenset({
-    TipoPoligono.REGULAR, TipoPoligono.RECTANGULO, TipoPoligono.CUADRADO, TipoPoligono.ROMBO,
-    TipoPoligono.PARALELOGRAMO})
-
-
-class TipoCircular(Enum):
-    """El círculo y el sector se pueden rellenar; la circunferencia y el arco son solo líneas."""
-
-    CIRCUNFERENCIA = "circunferencia"
-    CIRCULO = "circulo"
-    ARCO = "arco"
-    SECTOR = "sector"
 
 
 @dataclass(frozen=True)
@@ -70,7 +36,7 @@ class Punto:
 
 @dataclass(frozen=True)
 class Lineal:
-    """Segmento, recta o semirrecta que empieza en `inicio`.
+    """Segmento, recta, semirrecta o vector que empieza en `inicio`.
 
     `iguales` es el número de trazos de la marca de lados iguales (0, sin marca).
     """
@@ -83,6 +49,7 @@ class Lineal:
     paralelo: bool = False
     marcar_puntos: bool = False
     largo: Expr | None = None  # se calcula si no se da
+    estilo: Estilo = Estilo.CONTINUA
 
     def __post_init__(self) -> None:
         v = resta(self.fin.xy, self.inicio.xy)
@@ -93,13 +60,20 @@ class Lineal:
         _comprobar_trazos(self.iguales)
         _fijar(self, largo=longitud(v) if self.largo is None else self.largo)
 
+    @property
+    def infinita(self) -> bool:
+        """Si sigue más allá de sus puntos."""
+        return self.tipo in (TipoLinea.RECTA, TipoLinea.SEMIRRECTA)
+
     @classmethod
     def con_direccion(
         cls, tipo: TipoLinea, inicio: Punto, grados: Numero, largo: Numero, nombre_fin: str = ""
     ) -> "Lineal":
         """Desde un punto, con su ángulo respecto a la horizontal y su longitud."""
         largo, grados = positivo(largo, M_("Longitud")), leer(grados, M_("Dirección"))
-        return cls(tipo, inicio, _a_distancia(inicio, grados, largo, nombre_fin), largo=largo)
+        fin = Punto(
+            inicio.x + largo * coseno(grados), inicio.y + largo * seno(grados), nombre_fin)
+        return cls(tipo, inicio, fin, largo=largo)
 
 
 @dataclass(frozen=True)
@@ -122,6 +96,7 @@ class Poligono:
     rectos: tuple[int, ...] = ()
     marcar_vertices: bool = False
     marcar_centro: bool = False
+    estilo: Estilo = Estilo.CONTINUA
 
     def __post_init__(self) -> None:
         self._comprobar_vertices()
@@ -188,6 +163,7 @@ class Circular:
     nombre: str = ""
     trama: Trama | None = None
     marcar_centro: bool = False
+    estilo: Estilo = Estilo.CONTINUA
 
     def __post_init__(self) -> None:
         _fijar(
@@ -238,11 +214,40 @@ class Elipse:
     nombre: str = ""
     trama: Trama | None = None
     marcar_centro: bool = False
+    estilo: Estilo = Estilo.CONTINUA
 
     def __post_init__(self) -> None:
-        _fijar(
-            self, semieje_a=positivo(self.semieje_a, M_("Primer semieje")),
-            semieje_b=positivo(self.semieje_b, M_("Segundo semieje")), giro=leer(self.giro, M_("Giro")))
+        _fijar_semiejes(self)
+
+
+@dataclass(frozen=True)
+class Conica:
+    """El giro es el de su eje. En la parábola, `centro` es el vértice y `semieje_a`, la distancia al foco."""
+
+    tipo: TipoConica
+    centro: Punto
+    semieje_a: Expr
+    semieje_b: Expr = 1
+    giro: Expr = 0
+    nombre: str = ""
+    estilo: Estilo = Estilo.CONTINUA
+
+    def __post_init__(self) -> None:
+        _fijar_semiejes(self)
+
+
+@dataclass(frozen=True)
+class Rotulo:
+    """Texto en un lugar del plano: se dibuja su clave."""
+
+    texto: str
+    x: Expr
+    y: Expr
+
+    def __post_init__(self) -> None:
+        if not self.texto:
+            raise ErrorGeometria(M_("Falta el texto del rótulo"))
+        _fijar(self, x=leer(self.x, M_("Coordenada x")), y=leer(self.y, M_("Coordenada y")))
 
 
 @dataclass(frozen=True)
@@ -272,7 +277,7 @@ class Angulo:
         return es_cero(self.grados - 90, 90)
 
 
-Elemento = Punto | Lineal | Poligono | Circular | Elipse | Angulo
+Elemento = Punto | Lineal | Poligono | Circular | Elipse | Conica | Angulo | Rotulo
 
 
 def _fijar(elemento: object, **campos: object) -> None:
@@ -281,8 +286,10 @@ def _fijar(elemento: object, **campos: object) -> None:
         object.__setattr__(elemento, nombre, valor)
 
 
-def _a_distancia(desde: Punto, grados: Expr, largo: Expr, nombre: str) -> Punto:
-    return Punto(desde.x + largo * coseno(grados), desde.y + largo * seno(grados), nombre)
+def _fijar_semiejes(curva: Elipse | Conica) -> None:
+    _fijar(
+        curva, semieje_a=positivo(curva.semieje_a, M_("Primer semieje")),
+        semieje_b=positivo(curva.semieje_b, M_("Segundo semieje")), giro=leer(curva.giro, M_("Giro")))
 
 
 def _comprobar_trazos(trazos: int) -> None:

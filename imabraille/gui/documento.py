@@ -20,9 +20,12 @@ from imabraille.nucleo.conversion_documento import (
     EstadoDocumento,
     ResultadoDocumento,
 )
+from imabraille.nucleo.documento_braille import PaginaBraille, PaginaGrafica
 from imabraille.nucleo.errores import anotar
 from imabraille.nucleo.filtros import PREAJUSTES
 from imabraille.nucleo.lectura.modelo import Documento
+from imabraille.nucleo.legibilidad.perfiles import PERFILES
+from imabraille.nucleo.legibilidad.revision import revisar
 from imabraille.nucleo.pagina import PaginaNoValida
 
 if TYPE_CHECKING:
@@ -230,6 +233,17 @@ class TrabajoDocumento:
             return None
         return resultado
 
+    def revisar_peor(self) -> None:
+        """Abre en el editor la imagen que peor se lee, en su primer hallazgo."""
+        perfil = PERFILES[self._ventana.salida.perfil]
+        incluidas = [n for n, ajustes in enumerate(self._estado.imagenes) if ajustes.incluida]
+        graficas = [h for h in self._resultado().paginas if isinstance(h, PaginaGrafica)]
+        with wx.BusyCursor():
+            notas = [revisar(hoja, perfil).puntuacion for hoja in graficas]
+        self.editar(incluidas[notas.index(min(notas))])
+        if self.editando is not None:
+            self._ventana.revision.ir_al_primero()
+
     def exportar(self) -> None:
         """Guarda el documento como trabajo Index, BRF o BRA."""
         resultado, estado = self._resultado_listo(), self._estado
@@ -237,7 +251,7 @@ class TrabajoDocumento:
             return
         destino = self._ventana.salida.exportar_paginas(
             self._ventana, _("Exportar documento"), Path(estado.nombre).stem, resultado.paginas,
-            estado.pagina, FORMATOS_IMAGEN)
+            estado.pagina, FORMATOS_IMAGEN, self.revisar_peor)
         if destino is not None:
             self._ventana.avisar(
                 _("Exportado a {archivo}. Páginas: {n}.").format(
@@ -253,11 +267,17 @@ class TrabajoDocumento:
         if mensaje:
             self._ventana.avisar(mensaje)
 
+    def paginas_listas(self) -> tuple[tuple[PaginaBraille, ...], EstadoDocumento] | None:
+        """Páginas del documento convertido y su estado, o None tras avisar del motivo."""
+        resultado = self._resultado_listo()
+        return None if resultado is None else (resultado.paginas, self._estado)
+
     def imprimir(self) -> None:
         """Imprime el documento con el diálogo común."""
         resultado, estado = self._resultado_listo(), self._estado
         if resultado is not None and self._ventana.salida.imprimir_paginas(
             self._ventana, Path(estado.nombre).stem, [resultado.paginas], estado.pagina,
-            list(resultado.avisos)
+            list(resultado.avisos), self._ventana.salida.legibilidad(resultado.paginas),
+            self.revisar_peor
         ):
             self._ventana.avisar(_("Documento enviado."))

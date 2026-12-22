@@ -5,6 +5,7 @@ from imabraille.i18n import _, traducir
 from imabraille.impresion.modelos import Encuadernacion
 from imabraille.nucleo.caras import Reparto
 from imabraille.nucleo.documento_braille import PaginaGrafica
+from imabraille.nucleo.legibilidad.resumen import Legibilidad
 from imabraille.nucleo.pagina import FORMATOS, Pagina
 from imabraille.nucleo.proceso import Resultado
 
@@ -36,12 +37,13 @@ def avisos_resultado(resultado: Resultado) -> list[str]:
 
 def texto_resumen(
     reparto: Reparto, pagina: Pagina, avisos: list[str],
-    encuadernacion: Encuadernacion = Encuadernacion.NORMAL,
+    encuadernacion: Encuadernacion = Encuadernacion.NORMAL, legibilidad: Legibilidad | None = None,
 ) -> str:
-    """Resumen del trabajo, un dato por renglón."""
+    """Resumen del trabajo, un dato por renglón. El primero es la legibilidad, si se ha revisado."""
     paginas = reparto.paginas
     mallas = [hoja.malla for hoja in paginas if isinstance(hoja, PaginaGrafica)]
     renglones = [
+        *([] if legibilidad is None else [f"{traducir(legibilidad.texto())}."]),
         _("Impresora: {modelo}.").format(modelo=nombre_modelo(pagina.modelo)),
         *filter(None, [aviso_modelo(pagina.modelo)]),
         _("Papel: {papel}.").format(papel=texto_papel(pagina)),

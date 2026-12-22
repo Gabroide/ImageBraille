@@ -93,7 +93,7 @@ def test_filas_con_palabras() -> None:
 def test_todas_las_formas_se_construyen() -> None:
     """Cada forma tiene su construcción, y sus valores por defecto son válidos."""
     numeros = {"a": "5", "angulo_a": "40", "angulo": "40", "hasta": "90", "mayor": "6",
-               "menor": "3", "vertices": "0; 0\n4; 0\n0; 3"}
+               "menor": "3", "texto": "Texto", "vertices": "0; 0\n4; 0\n0; 3"}
     for forma, f in FORMAS.items():
         campos, sitios = {}, iter(("0; 0", "4; 0", "1; 3"))
         for campo in f.datos:

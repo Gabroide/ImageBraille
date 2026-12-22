@@ -1,4 +1,4 @@
-"""Casillas «Doble cara» y «Numerar páginas», comunes a imprimir y exportar, con su resumen."""
+"""Lo común a imprimir y exportar: doble cara, numeración y botón «Revisar»."""
 
 from collections.abc import Callable, Sequence
 from dataclasses import replace
@@ -11,7 +11,18 @@ from imabraille.nucleo.braille.numeracion import ANCHO_MINIMO_NUMERADA, numerar
 from imabraille.nucleo.caras import Reparto, hay_texto, repartir
 from imabraille.nucleo.configuracion import OpcionesImpresion
 from imabraille.nucleo.documento_braille import PaginaBraille
+from imabraille.nucleo.legibilidad.resumen import Legibilidad
 from imabraille.nucleo.pagina import Pagina
+
+# Con lo que termina un diálogo si se pulsa «Revisar».
+ID_REVISAR = wx.ID_VIEW_DETAILS
+
+
+def boton_revisar(padre: wx.Window, caja: wx.Sizer, terminar: Callable[[int], None]) -> None:
+    """Botón que deja el diálogo para ir a los hallazgos de la revisión."""
+    boton = wx.Button(padre, label=_("Revisar la legi&bilidad"))
+    boton.Bind(wx.EVT_BUTTON, lambda _e: terminar(ID_REVISAR))
+    caja.Add(boton, 0, wx.LEFT | wx.TOP, 8)
 
 
 class ControlesCaras:
@@ -63,16 +74,30 @@ class ControlesCaras:
             numerar=self.numerar.GetValue() if self.numerar.IsEnabled() else opciones.numerar)
 
 
-class DialogoCaras(wx.Dialog):
-    """Opciones del trabajo para Index al exportar. Al aceptar, `controles` tiene el reparto."""
+class DialogoExportar(wx.Dialog):
+    """Legibilidad de los gráficos, si los hay, y caras del texto, si `con_caras`.
+
+    Al aceptar, `controles` tiene el reparto. Termina con `ID_REVISAR` si se quieren ver los
+    hallazgos en vez de exportar.
+    """
 
     def __init__(
         self, padre: wx.Window, paginas: Sequence[PaginaBraille], pagina: Pagina,
-        opciones: OpcionesImpresion,
+        opciones: OpcionesImpresion, con_caras: bool, legibilidad: Legibilidad | None,
+        con_revisar: bool,
     ) -> None:
-        super().__init__(padre, title=_("Opciones del trabajo para impresora Index"))
+        super().__init__(padre, title=_("Opciones de la exportación"))
         caja = wx.BoxSizer(wx.VERTICAL)
-        self.controles = ControlesCaras(self, caja, [paginas], pagina, opciones, self.Layout)
+        if legibilidad is not None:
+            # De solo lectura, para poder llegar a él con el lector.
+            caja.Add(wx.StaticText(self, label=_("&Resumen:")), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+            self.resumen = wx.TextCtrl(
+                self, value=f"{traducir(legibilidad.texto())}.", size=(360, -1), style=wx.TE_READONLY)
+            caja.Add(self.resumen, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+            if con_revisar:
+                boton_revisar(self, caja, self.EndModal)
+        if con_caras:
+            self.controles = ControlesCaras(self, caja, [paginas], pagina, opciones, self.Layout)
         botones = wx.StdDialogButtonSizer()
         aceptar = wx.Button(self, wx.ID_OK, _("Aceptar"))
         botones.AddButton(aceptar)
@@ -82,4 +107,4 @@ class DialogoCaras(wx.Dialog):
         aceptar.SetDefault()
         self.SetSizerAndFit(caja)
         self.CentreOnParent()
-        self.controles.doble.SetFocus()
+        (self.controles.doble if legibilidad is None else self.resumen).SetFocus()

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from imabraille.gui.teclas import es_intro
 from imabraille.gui.textos_rotulo import texto_rotulo
 from imabraille.gui.voz import Aviso
 from imabraille.i18n import _, traducir
@@ -52,7 +53,7 @@ class PanelRotulos(wx.Panel):
         caja.Add(self.lista, 1, wx.EXPAND | wx.ALL, 2)
         self.dibujar = wx.CheckBox(contenedor, label=_("Dibu&jar como líneas"))
         caja.Add(self.dibujar, 0, wx.ALL, 2)
-        self._boton(caja, _("Editar texto… (F2)"), self.editar)
+        self._boton(caja, _("Editar texto… (Entrar)"), self.editar)
         self._boton(caja, _("Borrar rótulo (Supr)"), self.borrar)
         self._boton(caja, _("Añadir en la &posición marcada…"), self.anadir)
         self.aviso = Aviso(contenedor)
@@ -62,6 +63,7 @@ class PanelRotulos(wx.Panel):
         self.dibujar.Bind(wx.EVT_CHECKBOX, lambda _e: self._al_dibujar())
         self.lista.Bind(wx.EVT_LISTBOX, lambda _e: self._al_elegir())
         self.lista.Bind(wx.EVT_KEY_DOWN, self._tecla)
+        self.lista.Bind(wx.EVT_CHAR_HOOK, lambda e: self.editar() if es_intro(e) else e.Skip())
         self.idioma.Bind(wx.EVT_CHOICE, lambda _e: self._comprobar_idioma())
 
     def _boton(
@@ -271,9 +273,7 @@ class PanelRotulos(wx.Panel):
         return escrito or None
 
     def _tecla(self, evento: wx.KeyEvent) -> None:
-        acciones = {wx.WXK_F2: self.editar, wx.WXK_DELETE: self.borrar}
-        accion = acciones.get(evento.GetKeyCode())
-        if accion is None or evento.HasAnyModifiers():
-            evento.Skip()
+        if evento.GetKeyCode() == wx.WXK_DELETE and not evento.HasAnyModifiers():
+            self.borrar()
         else:
-            accion()
+            evento.Skip()

@@ -11,6 +11,8 @@ import wx
 from imabraille import __version__
 from imabraille.gui.dialogo_idioma import elegir_idioma
 from imabraille.gui.editor import Modo
+from imabraille.gui.hojas import mover_hoja
+from imabraille.gui.microcapsulado import exportar_principal
 from imabraille.i18n import _, carpeta_programa, idioma_interfaz, ruta_manual
 
 if TYPE_CHECKING:
@@ -91,6 +93,28 @@ def menu_zoom(ventana: "Ventana | VentanaDibujo", tecla: str = "") -> list[Eleme
     ]
 
 
+def menu_hojas(ventana: "Ventana | VentanaDibujo") -> list[Elemento]:
+    """Elementos que reparten el dibujo de `ventana` en hojas y las recorren."""
+    return [
+        (wx.ID_ANY, _("&Repartir en varias hojas…\tCtrl+H"), lambda _e: ventana.repartir()),
+        (wx.ID_ANY, _("Hoja siguien&te\tCtrl+PgDn"), lambda _e: mover_hoja(ventana.editor, 1)),
+        (wx.ID_ANY, _("H&oja anterior\tCtrl+PgUp"), lambda _e: mover_hoja(ventana.editor, -1)),
+    ]
+
+
+def menu_microcapsulado(exportar: Callable[[], None]) -> Elemento:
+    """Elemento que exporta para papel microcapsulado."""
+    return (wx.ID_ANY, _("Exportar para papel &microcapsulado…"), lambda _e: exportar())
+
+
+def menu_revision(ventana: "Ventana | VentanaDibujo") -> list[Elemento]:
+    """Elementos que recorren los hallazgos de `ventana.revision`."""
+    return [
+        (wx.ID_ANY, _("&Hallazgo siguiente\tF2"), lambda _e: ventana.revision.mover(1)),
+        (wx.ID_ANY, _("Halla&zgo anterior\tShift+F2"), lambda _e: ventana.revision.mover(-1)),
+    ]
+
+
 def menu_linea_braille(ventana: "Ventana | VentanaDibujo", principal: "Ventana") -> Elemento:
     """Elemento que abre la ventana de línea braille de la vista de `ventana`."""
     # Esa ventana también usa este módulo para sus menús.
@@ -105,9 +129,10 @@ def _acerca_de(ventana: "Ventana") -> None:
         _("ImaBraille {version}\nGráficos táctiles para la Index Everest-D V5.\n\n"
           "Usa liblouis 3.40.0 para traducir a braille, con licencia LGPL 2.1 o posterior. "
           "El sonido usa sounddevice y PortAudio y el reconocimiento de texto, pywinrt, con "
-          "licencia MIT. Las hojas de cálculo se leen con openpyxl, con licencia MIT, y la copia "
-          "en tinta usa reportlab, con licencia BSD. Los avisos y las licencias están en la carpeta "
-          "«licencias» del programa.").format(version=__version__),
+          "licencia MIT. Las hojas de cálculo se leen con openpyxl y los dibujos SVG, con "
+          "svgelements, los dos con licencia MIT. La copia en tinta y el PDF para papel "
+          "microcapsulado usan reportlab, con licencia BSD. Los avisos y las licencias están en la "
+          "carpeta «licencias» del programa.").format(version=__version__),
         _("Acerca de ImaBraille"), wx.OK, ventana)
 
 
@@ -149,6 +174,7 @@ def menus_principales(ventana: "Ventana") -> dict[str, list[Elemento]]:
             (wx.ID_ANY, _("&Exportar…\tCtrl+Shift+X"), lambda _e: ventana.salida.exportar()),
             (wx.ID_ANY, _("Exportar copia en ti&nta…\tCtrl+Shift+E"),
              lambda _e: ventana.salida.exportar_copia()),
+            menu_microcapsulado(lambda: exportar_principal(ventana)),
             None,
             (wx.ID_PRINT, _("&Imprimir…\tCtrl+P"), lambda _e: ventana.salida.imprimir()),
             (wx.ID_ANY, _("Imprimir página de cali&bración…"), lambda _e: ventana.salida.calibrar()),
@@ -163,6 +189,10 @@ def menus_principales(ventana: "Ventana") -> dict[str, list[Elemento]]:
             ("puntos", _("Mostrar &puntos\tCtrl+2"), ventana.cambiar_capas),
             None,
             menu_linea_braille(ventana, ventana),
+            None,
+            *menu_revision(ventana),
+            None,
+            *menu_hojas(ventana),
             None,
             (wx.ID_FORWARD, _("&Siguiente panel\tF6"), lambda _e: ventana.cambiar_panel(1)),
             (wx.ID_BACKWARD, _("Panel ant&erior\tShift+F6"), lambda _e: ventana.cambiar_panel(-1)),

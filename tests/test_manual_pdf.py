@@ -46,7 +46,7 @@ def test_celdas_con_barra_literal():
 def test_cada_manual_lleva_sus_capturas_con_texto_alternativo(idioma):
     imagenes = [b for b in bloques(ruta_manual(idioma).read_text(encoding="utf-8"))
                 if b.tipo == "imagen"]
-    assert len(imagenes) == 8
+    assert len(imagenes) == 10
     for imagen in imagenes:
         assert len(imagen.lineas[0]) > 80
         assert f"/{idioma}/" in imagen.ruta and (RAIZ / imagen.ruta).is_file()

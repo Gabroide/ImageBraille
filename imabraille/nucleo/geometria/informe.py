@@ -9,10 +9,14 @@ from imabraille.nucleo.documento_braille import PaginaBraille, PaginaGrafica
 from imabraille.nucleo.funciones.descripcion import describir_decimal, describir_valor, enumerar
 from imabraille.nucleo.funciones.ejes import CADA_LARGA
 from imabraille.nucleo.funciones.informe import Seccion
+from imabraille.nucleo.funciones.modelo import Estilo as EstiloLinea
 from imabraille.nucleo.funciones.paginas import NOMBRES_TRAMA
 from imabraille.nucleo.funciones.textos import texto as texto_funciones
 
-from .elementos import Angulo, Circular, Elemento, Elipse, Lineal, Poligono, Punto, TipoLinea
+from .elementos import (
+    Angulo, Circular, Conica, Elemento, Elipse, Lineal, Poligono, Punto, Rotulo, TipoConica,
+    TipoLinea,
+)
 from .exactos import a_valor
 from .figura import FiguraTactil
 from .propiedades import nombre_lado, nombre_vertice, propiedades
@@ -42,6 +46,11 @@ def redactar_figura(
     return tuple(secciones)
 
 
+def redactar_encima(dibujo: FiguraTactil, idioma: Contenido) -> tuple[Seccion, ...]:
+    """Como `redactar_figura`, para la geometría de una gráfica, que ya explica su escala."""
+    return redactar_figura(dibujo, idioma)[:-1]
+
+
 def componer_figura(dibujo: FiguraTactil, tabla: Tabla, titulo: str = "") -> list[PaginaBraille]:
     """Páginas de texto, en el idioma de la tabla, y la figura en la última.
 
@@ -56,15 +65,17 @@ def componer_figura(dibujo: FiguraTactil, tabla: Tabla, titulo: str = "") -> lis
     pagina = dibujo.escala.pagina
     return [
         *maquetar(bloques, pagina.caracteres_por_linea, pagina.lineas_por_pagina),
-        PaginaGrafica(dibujo.malla)]
+        PaginaGrafica(dibujo.malla, origen=dibujo.origen)]
 
 
 def _elemento(e: Elemento, ejes: bool, idioma: Contenido) -> tuple[str, ...]:
     """Posición, si hay ejes o no tiene otros datos, medidas y marcas."""
     frases = []
-    if isinstance(e, Punto):
+    if isinstance(e, Punto | Rotulo):
         frases.append(texto("coordenadas", idioma, **_coordenadas(e, idioma)))
-    elif ejes or (isinstance(e, Lineal) and e.tipo is not TipoLinea.SEGMENTO):
+    elif ejes or isinstance(e, Conica) or (
+        isinstance(e, Lineal) and e.tipo is not TipoLinea.SEGMENTO
+    ):
         for que, nombre, punto in _puntos(e):
             quien = f"{texto(que, idioma).capitalize()} {nombre}".strip()
             frases.append(
@@ -75,7 +86,7 @@ def _elemento(e: Elemento, ejes: bool, idioma: Contenido) -> tuple[str, ...]:
     return (*frases, *frases_marcas(e, idioma))
 
 
-def _coordenadas(punto: Punto, idioma: Contenido) -> dict[str, str]:
+def _coordenadas(punto: Punto | Rotulo, idioma: Contenido) -> dict[str, str]:
     return {
         eje: describir_valor(a_valor(v), idioma) for eje, v in (("x", punto.x), ("y", punto.y))}
 
@@ -86,6 +97,9 @@ def _puntos(e: Elemento) -> list[tuple[str, str, Punto]]:
         return [("vertice", nombre_vertice(e, i), v) for i, v in enumerate(e.vertices)]
     if isinstance(e, Circular | Elipse):
         return [("centro", e.centro.nombre, e.centro)]
+    if isinstance(e, Conica):
+        que = "vertice" if e.tipo is TipoConica.PARABOLA else "centro"
+        return [(que, e.centro.nombre, e.centro)]
     if isinstance(e, Angulo):
         return [("vertice", e.vertice.nombre, e.vertice)]
     if isinstance(e, Lineal):
@@ -94,11 +108,14 @@ def _puntos(e: Elemento) -> list[tuple[str, str, Punto]]:
 
 
 def frases_marcas(e: Elemento, idioma: Contenido) -> list[str]:
-    """Lados iguales y paralelos y ángulos rectos marcados."""
+    """Estilo de línea, lados iguales y paralelos y ángulos rectos marcados."""
     def trazos(n: int) -> str:
         return texto("un_trazo", idioma) if n == 1 else texto("trazos", idioma, n=n)
 
     frases = []
+    estilo = getattr(e, "estilo", EstiloLinea.CONTINUA)  # los puntos, ángulos y rótulos no tienen
+    if estilo is not EstiloLinea.CONTINUA:
+        frases.append(texto("estilo", idioma, estilo=idioma.t(estilo.value)))
     if isinstance(e, Lineal):
         if e.iguales:
             frases.append(texto("segmento_iguales", idioma, n=trazos(e.iguales)))
@@ -136,16 +153,19 @@ def _simbolos(elementos: tuple[Elemento, ...], idioma: Contenido) -> tuple[str, 
     poligonos = [e for e in elementos if isinstance(e, Poligono)]
     angulos = [e for e in elementos if isinstance(e, Angulo)]
     curvas = [e for e in elementos if isinstance(e, Circular | Elipse)]
+    conicas = {e.tipo for e in elementos if isinstance(e, Conica) and e.centro.nombre}
     usados = {
         "ley_punto": any(isinstance(e, Punto) for e in elementos)
-        or any(e.marcar_puntos for e in lineales) or any(e.marcar_vertices for e in poligonos),
+        or any(e.marcar_puntos for e in lineales) or any(e.marcar_vertices for e in poligonos)
+        or TipoConica.PARABOLA in conicas,
         "ley_centro": any(e.marcar_centro for e in poligonos + curvas)
-        or any(e.centro.nombre for e in curvas),
+        or any(e.centro.nombre for e in curvas) or TipoConica.HIPERBOLA in conicas,
         "ley_recto": any(e.rectos for e in poligonos) or any(e.recto for e in angulos),
         "ley_angulo": any(not e.recto for e in angulos),
         "ley_iguales": any(any(e.iguales) for e in poligonos) or any(e.iguales for e in lineales),
         "ley_paralelos": any(e.paralelos for e in poligonos) or any(e.paralelo for e in lineales),
-        "ley_sigue": any(e.tipo is not TipoLinea.SEGMENTO for e in lineales),
+        "ley_sigue": any(e.infinita for e in lineales),
+        "ley_vector": any(e.tipo is TipoLinea.VECTOR for e in lineales),
     }
     return tuple(texto(clave, idioma) for clave, usado in usados.items() if usado)
 

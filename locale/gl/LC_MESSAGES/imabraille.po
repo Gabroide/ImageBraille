@@ -1,9 +1,9 @@
 # Traducción de ImaBraille.
 msgid ""
 msgstr ""
-"Project-Id-Version: ImaBraille 0.1.0\n"
+"Project-Id-Version: ImaBraille 0.2.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 15:06+0100\n"
+"POT-Creation-Date: 2026-12-22 12:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: gl\n"
@@ -144,6 +144,10 @@ msgid "&Cancelar"
 msgstr "&Cancelar"
 
 #: imabraille/gui/caras.py
+msgid "Revisar la legi&bilidad"
+msgstr "Revisar a lexi&bilidade"
+
+#: imabraille/gui/caras.py
 msgid "&Doble cara (solo texto)"
 msgstr "&Dobre cara (só texto)"
 
@@ -152,20 +156,26 @@ msgid "Numerar pá&ginas"
 msgstr "Numerar páx&inas"
 
 #: imabraille/gui/caras.py
-msgid "Opciones del trabajo para impresora Index"
-msgstr "Opcións do traballo para impresora Index"
+msgid "Opciones de la exportación"
+msgstr "Opcións da exportación"
 
-#: imabraille/gui/caras.py imabraille/gui/dialogo_apariencia.py imabraille/gui/dialogo_idioma.py
-#: imabraille/gui/dialogo_imprimir.py imabraille/gui/dialogo_pasos.py imabraille/gui/dialogo_sonido.py
-#: imabraille/gui/dialogo_tinta.py imabraille/gui/geometria/dialogo_elemento.py
+#: imabraille/gui/caras.py imabraille/gui/dialogo_apariencia.py imabraille/gui/dialogo_hojas.py
+#: imabraille/gui/dialogo_idioma.py imabraille/gui/dialogo_imprimir.py imabraille/gui/dialogo_pasos.py
+#: imabraille/gui/dialogo_sonido.py imabraille/gui/dialogo_tinta.py
+#: imabraille/gui/geometria/dialogo_elemento.py imabraille/gui/microcapsulado.py
 #: imabraille/gui/ventana_texto.py
 msgid "Cancelar"
 msgstr "Cancelar"
 
-#: imabraille/gui/caras.py imabraille/gui/dialogo_apariencia.py imabraille/gui/dialogo_idioma.py
-#: imabraille/gui/dialogo_sonido.py imabraille/gui/dialogo_tinta.py imabraille/gui/ventana_texto.py
+#: imabraille/gui/caras.py imabraille/gui/dialogo_apariencia.py imabraille/gui/dialogo_hojas.py
+#: imabraille/gui/dialogo_idioma.py imabraille/gui/dialogo_sonido.py imabraille/gui/dialogo_tinta.py
+#: imabraille/gui/microcapsulado.py imabraille/gui/ventana_texto.py
 msgid "Aceptar"
 msgstr "Aceptar"
+
+#: imabraille/gui/caras.py imabraille/gui/dialogo_imprimir.py imabraille/gui/panel_documento.py
+msgid "&Resumen:"
+msgstr "&Resumo:"
 
 #: imabraille/gui/dialogo_apariencia.py
 msgid "Apariencia"
@@ -302,6 +312,55 @@ msgstr "Mostra de puntos"
 #: imabraille/gui/dialogo_apariencia.py imabraille/gui/vista.py
 msgid "Vista previa"
 msgstr "Vista previa"
+
+#: imabraille/gui/dialogo_hojas.py
+msgid "&Repartir según:"
+msgstr "&Repartir segundo:"
+
+#: imabraille/gui/dialogo_hojas.py
+msgid "el número de hojas"
+msgstr "o número de follas"
+
+#: imabraille/gui/dialogo_hojas.py
+msgid "la escala"
+msgstr "a escala"
+
+#: imabraille/gui/dialogo_hojas.py
+msgid "&Filas de hojas:"
+msgstr "&Filas de follas:"
+
+#: imabraille/gui/dialogo_hojas.py
+msgid "Col&umnas de hojas:"
+msgstr "Col&umnas de follas:"
+
+#: imabraille/gui/dialogo_hojas.py
+#, python-format
+msgid "&Escala, en % del tamaño en una hoja:"
+msgstr "&Escala, en % do tamaño nunha folla:"
+
+#: imabraille/gui/dialogo_hojas.py
+msgid "&Solapamiento para pegar (mm):"
+msgstr "&Superposición para pegar (mm):"
+
+#: imabraille/gui/dialogo_hojas.py
+msgid "&Marcas de unión"
+msgstr "&Marcas de unión"
+
+#: imabraille/gui/dialogo_hojas.py
+msgid "&Número en cada hoja"
+msgstr "&Número en cada folla"
+
+#: imabraille/gui/dialogo_hojas.py
+msgid "Hoja &guía con el dibujo completo"
+msgstr "Folla &guía co debuxo completo"
+
+#: imabraille/gui/dialogo_hojas.py imabraille/gui/hojas.py
+msgid "Repartir en varias hojas"
+msgstr "Repartir en varias follas"
+
+#: imabraille/gui/dialogo_hojas.py imabraille/gui/ventana_dibujo.py
+msgid "No se puede repartir así"
+msgstr "Non se pode repartir así"
 
 #: imabraille/gui/dialogo_idioma.py
 msgid "El idioma de la interfaz cambiará al reiniciar el programa. ¿Reiniciar ahora?"
@@ -450,15 +509,12 @@ msgstr "Non se puido enviar"
 msgid "E&xaminar…"
 msgstr "E&xaminar…"
 
-#: imabraille/gui/dialogo_imprimir.py imabraille/gui/dialogo_pasos.py imabraille/gui/documento.py
-#: imabraille/gui/estadistica/asistente_estadistica.py imabraille/gui/ventana.py
+#: imabraille/gui/dialogo_imprimir.py imabraille/gui/dialogo_pasos.py
+#: imabraille/gui/dialogos_archivo.py imabraille/gui/documento.py
+#: imabraille/gui/estadistica/asistente_estadistica.py imabraille/gui/panel_importados.py
 #: imabraille/gui/ventana_texto.py
 msgid "Confirmar"
 msgstr "Confirmar"
-
-#: imabraille/gui/dialogo_imprimir.py imabraille/gui/panel_documento.py
-msgid "&Resumen:"
-msgstr "&Resumo:"
 
 #: imabraille/gui/dialogo_lote.py
 #, python-brace-format
@@ -729,6 +785,10 @@ msgstr "Braille español (*.bra)|*.bra"
 msgid "«{archivo}» ya existe. ¿Quiere sustituirlo?"
 msgstr "«{archivo}» xa existe. Queres substituílo?"
 
+#: imabraille/gui/dialogos_archivo.py
+msgid "Cambiar el papel, la distancia o el tamaño borra los puntos editados a mano. ¿Continuar?"
+msgstr "Cambiar o papel, a distancia ou o tamaño borra os puntos editados a man. Queres continuar?"
+
 #: imabraille/gui/documento.py
 msgid "Sin convertir. Pulse F5."
 msgstr "Sen converter. Preme F5."
@@ -755,13 +815,6 @@ msgid "{n} imagen"
 msgid_plural "{n} imágenes"
 msgstr[0] "{n} imaxe"
 msgstr[1] "{n} imaxes"
-
-#: imabraille/gui/documento.py
-#, python-brace-format
-msgid "{n} aviso"
-msgid_plural "{n} avisos"
-msgstr[0] "{n} aviso"
-msgstr[1] "{n} avisos"
 
 #: imabraille/gui/documento.py
 msgid "Cambiar el papel o la distancia borra los puntos editados a mano en las imágenes. ¿Continuar?"
@@ -823,6 +876,13 @@ msgstr "Papel non válido: {error}"
 #, python-brace-format
 msgid "Exportado a {archivo}. Páginas: {n}."
 msgstr "Exportado a {archivo}. Páxinas: {n}."
+
+#: imabraille/gui/documento.py imabraille/nucleo/legibilidad/resumen.py
+#, python-brace-format
+msgid "{n} aviso"
+msgid_plural "{n} avisos"
+msgstr[0] "{n} aviso"
+msgstr[1] "{n} avisos"
 
 #: imabraille/gui/editor.py
 msgid "selección"
@@ -1079,10 +1139,6 @@ msgid "&Dibujar los ejes"
 msgstr "&Debuxar os eixes"
 
 #: imabraille/gui/geometria/pasos_figura.py
-msgid "&Escala:"
-msgstr "&Escala:"
-
-#: imabraille/gui/geometria/pasos_figura.py
 msgid "ajustada a la página"
 msgstr "axustada á páxina"
 
@@ -1091,12 +1147,25 @@ msgid "real, para medir con regla"
 msgstr "real, para medir con regra"
 
 #: imabraille/gui/geometria/pasos_figura.py
+msgid "la ventana de GeoGebra"
+msgstr "a xanela de GeoGebra"
+
+#: imabraille/gui/geometria/pasos_figura.py
+msgid "&Escala:"
+msgstr "&Escala:"
+
+#: imabraille/gui/geometria/pasos_figura.py
 msgid "&Milímetros que mide 1 unidad:"
 msgstr "&Milímetros que mide 1 unidade:"
 
 #: imabraille/gui/geometria/pasos_figura.py
 msgid "Elementos de la &figura:"
 msgstr "Elementos da &figura:"
+
+#: imabraille/gui/geometria/pasos_figura.py
+#, python-brace-format
+msgid "Eliminado: {nombre}. Quedan: {quedan}."
+msgstr "Eliminado: {nombre}. Quedan: {quedan}."
 
 #: imabraille/gui/geometria/pasos_figura.py
 msgid "No hay ningún elemento. Use Añadir."
@@ -1114,13 +1183,16 @@ msgstr "Cambiado: {nombre}."
 
 #: imabraille/gui/geometria/pasos_figura.py
 #, python-brace-format
-msgid "Eliminado: {nombre}. Quedan: {quedan}."
-msgstr "Eliminado: {nombre}. Quedan: {quedan}."
-
-#: imabraille/gui/geometria/pasos_figura.py
-#, python-brace-format
 msgid "{nombre}: lugar {lugar} de {total}."
 msgstr "{nombre}: lugar {lugar} de {total}."
+
+#: imabraille/gui/geometria/pasos_figura.py
+msgid "No queda ningún elemento."
+msgstr "Non queda ningún elemento."
+
+#: imabraille/gui/geometria/pasos_figura.py
+msgid "Los elementos importados con funciones solo se pueden eliminar."
+msgstr "Os elementos importados con funcións só se poden eliminar."
 
 #: imabraille/gui/geometria/pasos_figura.py
 #, python-brace-format
@@ -1133,6 +1205,11 @@ msgstr "todas as propiedades"
 
 #: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/paso_funciones.py
 #: imabraille/gui/graficas/pasos_funcion.py imabraille/gui/graficas/pasos_regiones.py
+msgid "E&liminar"
+msgstr "E&liminar"
+
+#: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/paso_funciones.py
+#: imabraille/gui/graficas/pasos_funcion.py imabraille/gui/graficas/pasos_regiones.py
 msgid "Añad&ir…"
 msgstr "Enga&dir…"
 
@@ -1141,14 +1218,13 @@ msgstr "Enga&dir…"
 msgid "&Editar…"
 msgstr "&Editar…"
 
-#: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/paso_funciones.py
-#: imabraille/gui/graficas/pasos_funcion.py imabraille/gui/graficas/pasos_regiones.py
-msgid "E&liminar"
-msgstr "E&liminar"
-
 #: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/paso_ventana.py
 msgid "Tabla &braille e idioma del texto:"
 msgstr "Táboa &braille e idioma do texto:"
+
+#: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/pasos_funcion.py
+msgid "ninguno"
+msgstr "ningún"
 
 #: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/pasos_funcion.py
 msgid "S&ubir"
@@ -1157,10 +1233,6 @@ msgstr "S&ubir"
 #: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/pasos_funcion.py
 msgid "&Bajar"
 msgstr "&Baixar"
-
-#: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/pasos_funcion.py
-msgid "ninguno"
-msgstr "ningún"
 
 #: imabraille/gui/geometria/recorrido_figura.py
 msgid "Plano"
@@ -1558,6 +1630,10 @@ msgid "Región"
 msgstr "Rexión"
 
 #: imabraille/gui/graficas/recorrido.py
+msgid "Geometría"
+msgstr "Xeometría"
+
+#: imabraille/gui/graficas/recorrido.py
 msgid "Ventana y opciones"
 msgstr "Xanela e opcións"
 
@@ -1686,6 +1762,42 @@ msgstr "Cruzamento dos eixes"
 msgid "Exportar en tinta"
 msgstr "Exportar en tinta"
 
+#: imabraille/gui/hojas.py
+msgid "El dibujo vuelve a una sola hoja: en ese papel no se puede repartir como estaba."
+msgstr "O debuxo volve a unha soa folla: nese papel non se pode repartir como estaba."
+
+#: imabraille/gui/hojas.py
+msgid "El dibujo no está repartido en hojas. Use Control+H para repartirlo."
+msgstr "O debuxo non está repartido en follas. Usa Control+H para repartilo."
+
+#: imabraille/gui/hojas.py
+msgid "No hay más hojas."
+msgstr "Non hai máis follas."
+
+#: imabraille/gui/hojas.py
+msgid "El dibujo va en una sola hoja."
+msgstr "O debuxo vai nunha soa folla."
+
+#: imabraille/gui/hojas.py
+msgid "Control+Avanzar página y Control+Retroceder página recorren las hojas."
+msgstr "Control+Avanzar páxina e Control+Retroceder páxina percorren as follas."
+
+#: imabraille/gui/hojas.py
+msgid "Las imágenes de un documento no se reparten en hojas. Abra la imagen suelta."
+msgstr "As imaxes dun documento non se reparten en follas. Abre a imaxe solta."
+
+#: imabraille/gui/hojas.py
+msgid "No hay ningún dibujo que repartir. Abra una imagen con Control+O."
+msgstr "Non hai ningún debuxo que repartir. Abre unha imaxe con Control+O."
+
+#: imabraille/gui/importar_geogebra.py
+msgid "No se puede abrir el archivo de GeoGebra"
+msgstr "Non se pode abrir o ficheiro de GeoGebra"
+
+#: imabraille/gui/importar_geogebra.py
+msgid "Importar de GeoGebra"
+msgstr "Importar de GeoGebra"
+
 #: imabraille/gui/menus.py
 msgid "&Apariencia…"
 msgstr "&Aparencia…"
@@ -1747,6 +1859,30 @@ msgid "A&justar a la ventana\t{tecla}F9"
 msgstr "A&xustar á xanela\t{tecla}F9"
 
 #: imabraille/gui/menus.py
+msgid "&Repartir en varias hojas…\tCtrl+H"
+msgstr "&Repartir en varias follas…\tCtrl+H"
+
+#: imabraille/gui/menus.py
+msgid "Hoja siguien&te\tCtrl+PgDn"
+msgstr "F&olla seguinte\tCtrl+PgDn"
+
+#: imabraille/gui/menus.py
+msgid "H&oja anterior\tCtrl+PgUp"
+msgstr "Fo&lla anterior\tCtrl+PgUp"
+
+#: imabraille/gui/menus.py
+msgid "Exportar para papel &microcapsulado…"
+msgstr "Exportar para papel &microcapsulado…"
+
+#: imabraille/gui/menus.py
+msgid "&Hallazgo siguiente\tF2"
+msgstr "Achado segui&nte\tF2"
+
+#: imabraille/gui/menus.py
+msgid "Halla&zgo anterior\tShift+F2"
+msgstr "Achado an&terior\tShift+F2"
+
+#: imabraille/gui/menus.py
 msgid "Ver en línea &braille\tCtrl+L"
 msgstr "Ver en liña &braille\tCtrl+L"
 
@@ -1758,16 +1894,18 @@ msgid ""
 "\n"
 "Usa liblouis 3.40.0 para traducir a braille, con licencia LGPL 2.1 o posterior. El sonido usa "
 "sounddevice y PortAudio y el reconocimiento de texto, pywinrt, con licencia MIT. Las hojas de "
-"cálculo se leen con openpyxl, con licencia MIT, y la copia en tinta usa reportlab, con licencia "
-"BSD. Los avisos y las licencias están en la carpeta «licencias» del programa."
+"cálculo se leen con openpyxl y los dibujos SVG, con svgelements, los dos con licencia MIT. La "
+"copia en tinta y el PDF para papel microcapsulado usan reportlab, con licencia BSD. Los avisos y "
+"las licencias están en la carpeta «licencias» del programa."
 msgstr ""
 "ImaBraille {version}\n"
 "Gráficos táctiles para a Index Everest-D V5.\n"
 "\n"
 "Usa liblouis 3.40.0 para traducir a braille, con licenza LGPL 2.1 ou posterior. O son usa "
 "sounddevice e PortAudio, e o recoñecemento de texto, pywinrt, con licenza MIT. As follas de "
-"cálculo lense con openpyxl, con licenza MIT, e a copia en tinta usa reportlab, con licenza BSD. "
-"Os avisos e as licenzas están no cartafol «licencias» do programa."
+"cálculo lense con openpyxl e os debuxos SVG, con svgelements, os dous con licenza MIT. A copia en"
+" tinta e o PDF para papel microcapsulado usan reportlab, con licenza BSD. Os avisos e as licenzas"
+" están no cartafol «licencias» do programa."
 
 #: imabraille/gui/menus.py
 msgid "Acerca de ImaBraille"
@@ -1903,6 +2041,51 @@ msgstr "&Ficheiro"
 msgid "Exportar copia en ti&nta…\tCtrl+Shift+E"
 msgstr "Exportar copia en ti&nta…\tCtrl+Shift+E"
 
+#: imabraille/gui/microcapsulado.py
+msgid "Escriba el grosor en milímetros, por ejemplo 1,5."
+msgstr "Escribe o grosor en milímetros, por exemplo 1,5."
+
+#: imabraille/gui/microcapsulado.py
+msgid "Exportar para papel microcapsulado"
+msgstr "Exportar para papel microcapsulado"
+
+#: imabraille/gui/microcapsulado.py
+msgid "&Papel del PDF:"
+msgstr "&Papel do PDF:"
+
+#: imabraille/gui/microcapsulado.py
+msgid "&Grosor de las líneas, de 0,5 a 2 mm:"
+msgstr "&Grosor das liñas, de 0,5 a 2 mm:"
+
+#: imabraille/gui/microcapsulado.py
+msgid "Texto de los &rótulos de la imagen:"
+msgstr "Texto dos &rótulos da imaxe:"
+
+#: imabraille/gui/microcapsulado.py
+msgid "&Texto en tinta en gris muy claro (puede hincharse algo)"
+msgstr "&Texto en tinta en gris moi claro (pode incharse algo)"
+
+#: imabraille/gui/microcapsulado.py
+msgid ""
+"Imprima el PDF al 100 %, sin ajustarlo a la página. El papel necesita tóner o tinta con carbono: "
+"las impresoras láser suelen servir y muchas de inyección, no."
+msgstr ""
+"Imprime o PDF ao 100 %, sen axustalo á páxina. O papel necesita tóner ou tinta con carbono: as "
+"impresoras láser adoitan servir e moitas de inxección, non."
+
+#: imabraille/gui/microcapsulado.py
+msgid "Grosor no válido"
+msgstr "Grosor non válido"
+
+#: imabraille/gui/microcapsulado.py
+msgid "No se pudo exportar para papel microcapsulado"
+msgstr "Non se puido exportar para papel microcapsulado"
+
+#: imabraille/gui/microcapsulado.py
+#, python-brace-format
+msgid "PDF para papel microcapsulado guardado en {archivo}."
+msgstr "PDF para papel microcapsulado gardado en {archivo}."
+
 #: imabraille/gui/modelo_impresora.py
 #, python-brace-format
 msgid "{modelo} (experimental)"
@@ -2026,6 +2209,110 @@ msgstr "Con&verter (F5)"
 #: imabraille/gui/panel_documento.py imabraille/nucleo/estadistica/textos.py
 msgid "Resumen"
 msgstr "Resumo"
+
+#: imabraille/gui/panel_importados.py
+#, python-brace-format
+msgid "Aviso: {aviso}"
+msgstr "Aviso: {aviso}"
+
+#: imabraille/gui/panel_importados.py
+#, python-brace-format
+msgid "{capa}: {lineas}, {estado}"
+msgstr "{capa}: {lineas}, {estado}"
+
+#: imabraille/gui/panel_importados.py
+#, python-brace-format
+msgid "Capa {nombre}"
+msgstr "Capa {nombre}"
+
+#: imabraille/gui/panel_importados.py
+msgid "Sin capa"
+msgstr "Sen capa"
+
+#: imabraille/gui/panel_importados.py
+msgid "oculta"
+msgstr "oculta"
+
+#: imabraille/gui/panel_importados.py
+msgid "visible"
+msgstr "visible"
+
+#: imabraille/gui/panel_importados.py
+#, python-brace-format
+msgid "oculta, {motivo}"
+msgstr "oculta, {motivo}"
+
+#: imabraille/gui/panel_importados.py
+#, python-brace-format
+msgid "Línea {nombre}, {estado}"
+msgstr "Liña {nombre}, {estado}"
+
+#: imabraille/gui/panel_importados.py
+msgid "Panel de elementos importados"
+msgstr "Panel de elementos importados"
+
+#: imabraille/gui/panel_importados.py
+msgid "Elementos importados"
+msgstr "Elementos importados"
+
+#: imabraille/gui/panel_importados.py
+msgid "Lista de elementos importados:"
+msgstr "Lista de elementos importados:"
+
+#: imabraille/gui/panel_importados.py
+msgid "Mostrar u ocultar (Espacio)"
+msgstr "Mostrar ou ocultar (Espazo)"
+
+#: imabraille/gui/panel_importados.py
+msgid "Poner las tramas de los rellenos"
+msgstr "Poñer as tramas dos recheos"
+
+#: imabraille/gui/panel_importados.py
+msgid "Tamaño real"
+msgstr "Tamaño real"
+
+#: imabraille/gui/panel_importados.py
+#, python-brace-format
+msgid "Avisos de la importación: {n}. {avisos}"
+msgstr "Avisos da importación: {n}. {avisos}"
+
+#: imabraille/gui/panel_importados.py
+msgid "Elija antes una capa o una línea de la lista."
+msgstr "Escolle antes unha capa ou unha liña da lista."
+
+#: imabraille/gui/panel_importados.py
+msgid "Elemento oculto."
+msgstr "Elemento oculto."
+
+#: imabraille/gui/panel_importados.py
+msgid "Elemento visible."
+msgstr "Elemento visible."
+
+#: imabraille/gui/panel_importados.py
+msgid "Se sustituyen los nombres y las tramas que ya tienen las regiones. ¿Continuar?"
+msgstr "Substitúense os nomes e as tramas que xa teñen as rexións. Queres continuar?"
+
+#: imabraille/gui/panel_importados.py
+#, python-brace-format
+msgid "Rellenos convertidos en regiones: {n}. Revíselos en el panel de regiones."
+msgstr "Recheos convertidos en rexións: {n}. Revísaos no panel de rexións."
+
+#: imabraille/gui/panel_importados.py
+#, python-brace-format
+msgid "A tamaño real mide {ancho:.0f} por {alto:.0f} mm y no cabe en el papel: se ajusta a la página."
+msgstr "A tamaño real mide {ancho:.0f} por {alto:.0f} mm e non cabe no papel: axústase á páxina."
+
+#: imabraille/gui/panel_importados.py imabraille/gui/panel_regiones.py
+#: imabraille/gui/revision_imagen.py
+msgid "El cálculo no ha terminado. Espere un momento y repita la acción."
+msgstr "O cálculo non rematou. Agarda un momento e repite a acción."
+
+#: imabraille/gui/panel_importados.py imabraille/gui/panel_texto.py
+#, python-brace-format
+msgid "{n} línea"
+msgid_plural "{n} líneas"
+msgstr[0] "{n} liña"
+msgstr[1] "{n} liñas"
 
 #: imabraille/gui/panel_lineas.py
 msgctxt "color de la línea"
@@ -2339,8 +2626,8 @@ msgid "Quitar trama (Supr)"
 msgstr "Quitar trama (Supr)"
 
 #: imabraille/gui/panel_regiones.py
-msgid "Cambiar &nombre… (F2)"
-msgstr "Cambiar &nome… (F2)"
+msgid "Cambiar &nombre… (Entrar)"
+msgstr "Cambiar &nome… (Intro)"
 
 #: imabraille/gui/panel_regiones.py
 msgid "Asignar tramas automáticamente"
@@ -2358,10 +2645,6 @@ msgstr "Xa non hai avisos de tramas."
 #: imabraille/gui/panel_regiones.py
 msgid "En las imágenes de un documento no se usan tramas. Abra la imagen suelta."
 msgstr "Nas imaxes dun documento non se usan tramas. Abre a imaxe soa."
-
-#: imabraille/gui/panel_regiones.py
-msgid "El cálculo no ha terminado. Espere un momento y repita la acción."
-msgstr "O cálculo non rematou. Agarda un momento e repite a acción."
 
 #: imabraille/gui/panel_regiones.py
 msgid "No hay regiones: ninguna línea del dibujo encierra una zona."
@@ -2419,6 +2702,36 @@ msgstr "Rexións"
 msgid "sin trama"
 msgstr "sen trama"
 
+#: imabraille/gui/panel_revision.py
+#, python-brace-format
+msgid "{severidad}: {mensaje}; propuesta: {propuesta}"
+msgstr "{severidad}: {mensaje}; proposta: {propuesta}"
+
+#: imabraille/gui/panel_revision.py
+#, python-brace-format
+msgid "{severidad}: {mensaje}, fila {fila} columna {columna}; propuesta: {propuesta}"
+msgstr "{severidad}: {mensaje}, fila {fila} columna {columna}; proposta: {propuesta}"
+
+#: imabraille/gui/panel_revision.py
+msgid "Panel de revisión"
+msgstr "Panel de revisión"
+
+#: imabraille/gui/panel_revision.py
+msgid "Revisión de legibilidad"
+msgstr "Revisión de lexibilidade"
+
+#: imabraille/gui/panel_revision.py
+msgid "Hallazgos (Entrar aplica la propuesta):"
+msgstr "Achados (Intro aplica a proposta):"
+
+#: imabraille/gui/panel_revision.py
+msgid "Perfil de lector:"
+msgstr "Perfil de lector:"
+
+#: imabraille/gui/panel_revision.py
+msgid "Aplicar la propuesta"
+msgstr "Aplicar a proposta"
+
 #: imabraille/gui/panel_rotulos.py
 msgid "Panel de rótulos"
 msgstr "Panel de rótulos"
@@ -2448,8 +2761,8 @@ msgid "Dibu&jar como líneas"
 msgstr "Debu&xar como liñas"
 
 #: imabraille/gui/panel_rotulos.py
-msgid "Editar texto… (F2)"
-msgstr "Editar texto… (F2)"
+msgid "Editar texto… (Entrar)"
+msgstr "Editar texto… (Intro)"
 
 #: imabraille/gui/panel_rotulos.py
 msgid "Borrar rótulo (Supr)"
@@ -2535,13 +2848,6 @@ msgstr "Texto a braille"
 #: imabraille/gui/panel_texto.py
 msgid "Braille a texto"
 msgstr "Braille a texto"
-
-#: imabraille/gui/panel_texto.py
-#, python-brace-format
-msgid "{n} línea"
-msgid_plural "{n} líneas"
-msgstr[0] "{n} liña"
-msgstr[1] "{n} liñas"
 
 #: imabraille/gui/panel_texto.py
 #, python-brace-format
@@ -2690,6 +2996,83 @@ msgstr "Con máis copias repítese a serie enteira."
 msgid "No envíe nada más a la impresora hasta que terminen."
 msgstr "Non envíes nada máis á impresora ata que rematen."
 
+#: imabraille/gui/revision.py
+msgid "Sin revisar."
+msgstr "Sen revisar."
+
+#: imabraille/gui/revision.py
+#, python-brace-format
+msgid "Hecho: {propuesta}. {legibilidad}. Control+Z lo deshace."
+msgstr "Feito: {propuesta}. {legibilidad}. Control+Z desfaino."
+
+#: imabraille/gui/revision.py
+msgid "No se ha podido revisar la legibilidad."
+msgstr "Non se puido revisar a lexibilidade."
+
+#: imabraille/gui/revision.py
+msgid "No hay ningún dibujo que revisar."
+msgstr "Non hai ningún debuxo que revisar."
+
+#: imabraille/gui/revision.py
+msgid "La revisión no ha terminado. Espere un momento y repita la acción."
+msgstr "A revisión non rematou. Agarda un momento e repite a acción."
+
+#: imabraille/gui/revision.py
+msgid "No hay hallazgos: la legibilidad es de 100."
+msgstr "Non hai achados: a lexibilidade é de 100."
+
+#: imabraille/gui/revision.py
+msgid "Elija antes un hallazgo de la lista o pulse F2."
+msgstr "Elixe antes un achado da lista ou preme F2."
+
+#: imabraille/gui/revision.py
+msgid "Las claves y las tramas de este dibujo se eligen en su asistente, al crearlo."
+msgstr "As claves e as tramas deste debuxo elíxense no seu asistente, ao crealo."
+
+#: imabraille/gui/revision.py
+msgid ""
+"El tamaño de este dibujo se decide en su asistente. Créelo de nuevo con un papel más grande, "
+"menos elementos u otra escala."
+msgstr ""
+"O tamaño deste debuxo decídese no seu asistente. Créao de novo cun papel máis grande, menos "
+"elementos ou outra escala."
+
+#: imabraille/gui/revision_imagen.py
+msgid "Abra con Entrar una imagen del documento para recorrer sus hallazgos."
+msgstr "Abre con Intro unha imaxe do documento para percorrer os seus achados."
+
+#: imabraille/gui/revision_imagen.py
+msgid "Propuesta deshecha."
+msgstr "Proposta desfeita."
+
+#: imabraille/gui/revision_imagen.py
+msgid "La simplificación y la longitud mínima ya están al máximo. Quite líneas a mano."
+msgstr "A simplificación e a lonxitude mínima xa están ao máximo. Quita liñas á man."
+
+#: imabraille/gui/revision_imagen.py
+msgid "El tamaño de las imágenes de un documento no se cambia. Abra la imagen suelta."
+msgstr "O tamaño das imaxes dun documento non se cambia. Abre a imaxe solta."
+
+#: imabraille/gui/revision_imagen.py
+msgid ""
+"El dibujo está a tamaño real. Quite esa opción en el panel de elementos importados para poder "
+"cambiarlo."
+msgstr ""
+"O debuxo está a tamaño real. Quita esa opción no panel de elementos importados para poder "
+"cambialo."
+
+#: imabraille/gui/revision_imagen.py
+msgid ""
+"El dibujo ya ocupa toda la página y no se puede ampliar. Use un papel más grande o quite "
+"elementos."
+msgstr ""
+"O debuxo xa ocupa toda a páxina e non se pode ampliar. Usa un papel máis grande ou quita "
+"elementos."
+
+#: imabraille/gui/revision_imagen.py
+msgid "No se ha cambiado nada."
+msgstr "Non se cambiou nada."
+
 #: imabraille/gui/revision_ocr.py
 msgid "OCR de Windows"
 msgstr "OCR de Windows"
@@ -2795,6 +3178,10 @@ msgid "No se puede escribir la leyenda"
 msgstr "Non se pode escribir a lenda"
 
 #: imabraille/gui/salida.py
+msgid "No se puede repartir en hojas"
+msgstr "Non se pode repartir en follas"
+
+#: imabraille/gui/salida.py
 msgid "Exportar imagen"
 msgstr "Exportar imaxe"
 
@@ -2806,6 +3193,11 @@ msgstr "Impactos por punto: {n}."
 #: imabraille/gui/salida.py
 msgid "El dibujo usa puntos de texto y tiene menos detalle."
 msgstr "O debuxo usa puntos de texto e ten menos detalle."
+
+#: imabraille/gui/salida.py
+#, python-brace-format
+msgid "Repartido en varias hojas. Páginas: {n}."
+msgstr "Repartido en varias follas. Páxinas: {n}."
 
 #: imabraille/gui/salida.py
 msgid "Lleva delante la leyenda."
@@ -2926,10 +3318,6 @@ msgid "Abra una imagen con Control+O."
 msgstr "Abre unha imaxe con Control+O."
 
 #: imabraille/gui/ventana.py
-msgid "Cambiar el papel o la distancia borra los puntos editados a mano. ¿Continuar?"
-msgstr "Cambiar o papel ou a distancia borra os puntos editados a man. Queres continuar?"
-
-#: imabraille/gui/ventana.py
 #, python-brace-format
 msgid "Opciones no válidas: {error}"
 msgstr "Opcións non válidas: {error}"
@@ -2961,6 +3349,10 @@ msgstr "Primeiro punto da páxina"
 #: imabraille/gui/ventana_dibujo.py
 msgid "Primer punto del dibujo"
 msgstr "Primeiro punto do debuxo"
+
+#: imabraille/gui/ventana_dibujo.py
+msgid "Cambiar entre el dib&ujo y la revisión\tF6"
+msgstr "Cambiar entre o deb&uxo e a revisión\tF6"
 
 #: imabraille/gui/ventana_dibujo.py
 #, python-brace-format
@@ -3442,6 +3834,10 @@ msgid "PDF en tinta"
 msgstr "PDF en tinta"
 
 #: imabraille/impresion/exportadores.py
+msgid "PDF para papel microcapsulado"
+msgstr "PDF para papel microcapsulado"
+
+#: imabraille/impresion/exportadores.py
 #, python-brace-format
 msgid ""
 "El byte {byte:02X} no existe en este formato braille. Compruebe que el archivo es del formato "
@@ -3471,6 +3867,33 @@ msgstr "O número de copias debe ser polo menos 1."
 #, python-brace-format
 msgid "Los impactos por punto deben estar entre {minimo} y {maximo}."
 msgstr "Os impactos por punto deben estar entre {minimo} e {maximo}."
+
+#: imabraille/impresion/microcapsulado.py
+#, python-brace-format
+msgid ""
+"El dibujo está hecho para una hoja de {ancho:g} × {alto:g} mm y no cabe a tamaño real en {papel}."
+" Elija un papel mayor."
+msgstr ""
+"O debuxo está feito para unha folla de {ancho:g} × {alto:g} mm e non cabe a tamaño real en "
+"{papel}. Escolle un papel maior."
+
+#: imabraille/impresion/microcapsulado.py
+#, python-brace-format
+msgid "No caben en el gráfico las claves {claves}."
+msgstr "Non caben no gráfico as claves {claves}."
+
+#: imabraille/impresion/microcapsulado.py
+#, python-brace-format
+msgid "No caben enteros los rótulos {claves}: llevan su clave y están en la leyenda."
+msgstr "Non caben enteiros os rótulos {claves}: levan a súa clave e están na lenda."
+
+#: imabraille/impresion/microcapsulado.py
+msgid "En este papel cada clave lleva sus letras, aunque las páginas de texto hablen de rombos."
+msgstr "Neste papel cada clave leva as súas letras, aínda que as páxinas de texto falen de rombos."
+
+#: imabraille/impresion/microcapsulado.py
+msgid "El texto en tinta, aunque es gris muy claro, puede hincharse algo."
+msgstr "O texto en tinta, aínda que é gris moi claro, pode incharse algo."
 
 #: imabraille/impresion/modelos.py
 msgid "Hojas sueltas"
@@ -3523,6 +3946,19 @@ msgstr "Sen as medidas da calibración, a superposición pode non coincidir coa 
 msgid "Líneas braille sin su texto en tinta, porque no se conoce: {n}."
 msgstr "Liñas braille sen o seu texto en tinta, porque non se coñece: {n}."
 
+#: imabraille/nucleo/ajustes_microcapsulado.py
+msgid "En braille, dentro del gráfico"
+msgstr "En braille, dentro do gráfico"
+
+#: imabraille/nucleo/ajustes_microcapsulado.py
+msgid "En una leyenda aparte, con claves en el gráfico"
+msgstr "Nunha lenda á parte, con claves no gráfico"
+
+#: imabraille/nucleo/ajustes_microcapsulado.py
+#, python-brace-format
+msgid "El grosor de las líneas debe estar entre {minimo} y {maximo} mm."
+msgstr "O grosor das liñas debe estar entre {minimo} e {maximo} mm."
+
 #: imabraille/nucleo/ajustes_tinta.py
 msgid "Ajustado a A4"
 msgstr "Axustado a A4"
@@ -3535,6 +3971,10 @@ msgstr "Tamaño real, para superpoñer (1:1)"
 #, python-brace-format
 msgid "Las distancias de la calibración deben estar entre 0 y {maximo:g} mm."
 msgstr "As distancias da calibración deben estar entre 0 e {maximo:g} mm."
+
+#: imabraille/nucleo/ampliacion.py
+msgid "La ampliación debe ser mayor que cero."
+msgstr "A ampliación debe ser maior que cero."
 
 #: imabraille/nucleo/apariencia.py
 msgid "negro"
@@ -3817,6 +4257,11 @@ msgstr "Idioma dos textos descoñecido: «{contenidos}»."
 
 #: imabraille/nucleo/configuracion.py
 #, python-brace-format
+msgid "Perfil de lector desconocido: «{perfil}»."
+msgstr "Perfil de lector descoñecido: «{perfil}»."
+
+#: imabraille/nucleo/configuracion.py
+#, python-brace-format
 msgid "La línea braille debe tener entre {minimo} y {maximo} celdas."
 msgstr "A liña braille debe ter entre {minimo} e {maximo} celas."
 
@@ -3910,20 +4355,6 @@ msgid "Selección de {filas} por {columnas}, {puntos}"
 msgstr "Selección de {filas} por {columnas}, {puntos}"
 
 #: imabraille/nucleo/cursor.py
-#, python-brace-format
-msgid "{n} fila"
-msgid_plural "{n} filas"
-msgstr[0] "{n} fila"
-msgstr[1] "{n} filas"
-
-#: imabraille/nucleo/cursor.py
-#, python-brace-format
-msgid "{n} columna"
-msgid_plural "{n} columnas"
-msgstr[0] "{n} columna"
-msgstr[1] "{n} columnas"
-
-#: imabraille/nucleo/cursor.py
 msgid "La dirección debe ser horizontal o vertical"
 msgstr "A dirección debe ser horizontal ou vertical"
 
@@ -3949,6 +4380,22 @@ msgstr "fóra"
 #: imabraille/nucleo/cursor.py imabraille/nucleo/geometria/textos.py
 msgid "punto"
 msgstr "punto"
+
+#: imabraille/nucleo/cursor.py imabraille/nucleo/hojas/instrucciones.py
+#: imabraille/nucleo/hojas/recorrido.py
+#, python-brace-format
+msgid "{n} fila"
+msgid_plural "{n} filas"
+msgstr[0] "{n} fila"
+msgstr[1] "{n} filas"
+
+#: imabraille/nucleo/cursor.py imabraille/nucleo/hojas/instrucciones.py
+#: imabraille/nucleo/hojas/recorrido.py
+#, python-brace-format
+msgid "{n} columna"
+msgid_plural "{n} columnas"
+msgstr[0] "{n} columna"
+msgstr[1] "{n} columnas"
 
 #: imabraille/nucleo/documento_braille.py
 msgid "El documento no tiene páginas."
@@ -4243,6 +4690,11 @@ msgstr "A páxina é demasiado pequena para un gráfico."
 #, python-brace-format
 msgid "No se han dibujado las claves. {error}"
 msgstr "Non se debuxaron as claves. {error}"
+
+#: imabraille/nucleo/estadistica/lienzo.py imabraille/nucleo/origen_imagen.py
+#, python-brace-format
+msgid "la línea {numero}"
+msgstr "a liña {numero}"
 
 #: imabraille/nucleo/estadistica/puntos.py
 msgid "Un gráfico de líneas necesita 2 categorías o más."
@@ -4586,6 +5038,10 @@ msgid "Desactivada a mano"
 msgstr "Desactivada a man"
 
 #: imabraille/nucleo/filtros.py
+msgid "Capa oculta"
+msgstr "Capa oculta"
+
+#: imabraille/nucleo/filtros.py
 #, python-brace-format
 msgid "Más corta de {minimo:g} mm"
 msgstr "Máis curta de {minimo:g} mm"
@@ -4754,6 +5210,10 @@ msgstr "o eixe x"
 msgid "el eje y"
 msgstr "o eixe y"
 
+#: imabraille/nucleo/funciones/estado.py imabraille/nucleo/funciones/grafica.py
+msgid "la curva"
+msgstr "a curva"
+
 #: imabraille/nucleo/funciones/estudio_grafica.py
 #, python-brace-format
 msgid "Se han buscado con {rango}, el rango que se propone para la gráfica."
@@ -4767,20 +5227,6 @@ msgstr "Debe ser un número, sen a variable x"
 #, python-brace-format
 msgid "La expresión tiene más de {maximo} caracteres"
 msgstr "A expresión ten máis de {maximo} caracteres"
-
-#: imabraille/nucleo/funciones/expresiones.py
-#, python-brace-format
-msgid "Símbolo no permitido «{texto}»"
-msgstr "Símbolo non permitido «{texto}»"
-
-#: imabraille/nucleo/funciones/expresiones.py
-msgid "Falta escribir un valor"
-msgstr "Falta escribir un valor"
-
-#: imabraille/nucleo/funciones/expresiones.py
-#, python-brace-format
-msgid "No se reconoce el nombre «{texto}»"
-msgstr "Non se recoñece o nome «{texto}»"
 
 #: imabraille/nucleo/funciones/expresiones.py
 #, python-brace-format
@@ -4810,23 +5256,37 @@ msgid "Falta un operador antes de «{texto}»"
 msgstr "Falta un operador antes de «{texto}»"
 
 #: imabraille/nucleo/funciones/expresiones.py
-msgid "Paréntesis sin cerrar"
-msgstr "Parénteses sen pechar"
-
-#: imabraille/nucleo/funciones/expresiones.py
 #, python-brace-format
 msgid "Falta un valor después de «{texto}»"
 msgstr "Falta un valor despois de «{texto}»"
 
 #: imabraille/nucleo/funciones/expresiones.py
 #, python-brace-format
-msgid "Sobran valores en «{texto}»"
-msgstr "Sobran valores en «{texto}»"
-
-#: imabraille/nucleo/funciones/expresiones.py
-#, python-brace-format
 msgid "Faltan valores en «{texto}», por ejemplo {ejemplo}"
 msgstr "Faltan valores en «{texto}», por exemplo {ejemplo}"
+
+#: imabraille/nucleo/funciones/expresiones.py imabraille/nucleo/importacion/geogebra_expresiones.py
+#, python-brace-format
+msgid "Símbolo no permitido «{texto}»"
+msgstr "Símbolo non permitido «{texto}»"
+
+#: imabraille/nucleo/funciones/expresiones.py imabraille/nucleo/importacion/geogebra_expresiones.py
+msgid "Falta escribir un valor"
+msgstr "Falta escribir un valor"
+
+#: imabraille/nucleo/funciones/expresiones.py imabraille/nucleo/importacion/geogebra_expresiones.py
+#, python-brace-format
+msgid "No se reconoce el nombre «{texto}»"
+msgstr "Non se recoñece o nome «{texto}»"
+
+#: imabraille/nucleo/funciones/expresiones.py imabraille/nucleo/importacion/geogebra_expresiones.py
+msgid "Paréntesis sin cerrar"
+msgstr "Parénteses sen pechar"
+
+#: imabraille/nucleo/funciones/expresiones.py imabraille/nucleo/importacion/geogebra_expresiones.py
+#, python-brace-format
+msgid "Sobran valores en «{texto}»"
+msgstr "Sobran valores en «{texto}»"
 
 #: imabraille/nucleo/funciones/formula.py
 #, python-brace-format
@@ -4837,10 +5297,6 @@ msgstr "{formula}, se {condicion}"
 #, python-brace-format
 msgid "la curva {clave}"
 msgstr "a curva {clave}"
-
-#: imabraille/nucleo/funciones/grafica.py
-msgid "la curva"
-msgstr "a curva"
 
 #: imabraille/nucleo/funciones/grafica.py
 #, python-brace-format
@@ -6262,6 +6718,10 @@ msgstr "Con eses datos só hai un triángulo."
 msgid "Un lado no puede llevar dos marcas de lados iguales"
 msgstr "Un lado non pode levar dúas marcas de lados iguais"
 
+#: imabraille/nucleo/geometria/construccion.py imabraille/nucleo/geometria/elementos.py
+msgid "Los dos puntos deben ser distintos"
+msgstr "Os dous puntos deben ser distintos"
+
 #: imabraille/nucleo/geometria/contorno.py
 msgid "Los lados del polígono se cruzan: revise el orden de los vértices"
 msgstr "Os lados do polígono crúzanse: revisa a orde dos vértices"
@@ -6289,10 +6749,6 @@ msgstr ""
 #, python-brace-format
 msgid "Elemento {numero}: {errores}"
 msgstr "Elemento {numero}: {errores}"
-
-#: imabraille/nucleo/geometria/elementos.py
-msgid "Los dos puntos deben ser distintos"
-msgstr "Os dous puntos deben ser distintos"
 
 #: imabraille/nucleo/geometria/elementos.py
 msgid "Solo los segmentos llevan marcas de lados iguales"
@@ -6362,6 +6818,10 @@ msgstr "Os tres puntos están aliñados: non pasa ningunha circunferencia"
 #: imabraille/nucleo/geometria/elementos.py
 msgid "Amplitud"
 msgstr "Amplitude"
+
+#: imabraille/nucleo/geometria/elementos.py
+msgid "Falta el texto del rótulo"
+msgstr "Falta o texto do rótulo"
 
 #: imabraille/nucleo/geometria/elementos.py
 msgid "Los puntos de los lados deben ser distintos del vértice"
@@ -6451,6 +6911,11 @@ msgstr "A escala debe ser maior que 0 mm por unidade"
 
 #: imabraille/nucleo/geometria/figura.py
 #, python-brace-format
+msgid "Fuera de la ventana, no se dibujan: {nombres}."
+msgstr "Fóra da xanela, non se debuxan: {nombres}."
+
+#: imabraille/nucleo/geometria/figura.py
+#, python-brace-format
 msgid "Demasiado juntos, con un solo punto vacío entre ellos: {uno} y {otro}."
 msgstr "Demasiado xuntos, cun só punto baleiro entre eles: {uno} e {otro}."
 
@@ -6478,11 +6943,6 @@ msgstr "Marcas que non caben e non se debuxan: {marcas}."
 msgid "Nombres que están en más de un sitio: {nombres}."
 msgstr "Nomes que están en máis dun sitio: {nombres}."
 
-#: imabraille/nucleo/geometria/figura.py
-#, python-brace-format
-msgid "Los rellenos se mezclan donde se solapan: {uno} y {otro}."
-msgstr "Os recheos mestúranse onde se solapan: {uno} e {otro}."
-
 #: imabraille/nucleo/geometria/filas.py
 #, python-brace-format
 msgid "{grados} grados"
@@ -6504,6 +6964,21 @@ msgstr "por {uno} e por {otro}"
 
 #: imabraille/nucleo/geometria/filas.py
 #, python-brace-format
+msgid "vértice en {lugar}"
+msgstr "vértice en {lugar}"
+
+#: imabraille/nucleo/geometria/filas.py
+#, python-brace-format
+msgid "distancia al foco {v}"
+msgstr "distancia ao foco {v}"
+
+#: imabraille/nucleo/geometria/filas.py
+#, python-brace-format
+msgid "giro {grados} grados"
+msgstr "xiro {grados} graos"
+
+#: imabraille/nucleo/geometria/filas.py
+#, python-brace-format
 msgid "centro en {lugar}"
 msgstr "centro en {lugar}"
 
@@ -6511,11 +6986,6 @@ msgstr "centro en {lugar}"
 #, python-brace-format
 msgid "semiejes {uno} y {otro}"
 msgstr "semieixes {uno} e {otro}"
-
-#: imabraille/nucleo/geometria/filas.py
-#, python-brace-format
-msgid "giro {grados} grados"
-msgstr "xiro {grados} graos"
 
 #: imabraille/nucleo/geometria/filas.py
 #, python-brace-format
@@ -6563,6 +7033,10 @@ msgstr "Nome do elemento (opcional)"
 #: imabraille/nucleo/geometria/formas.py
 msgid "Relleno"
 msgstr "Recheo"
+
+#: imabraille/nucleo/geometria/formas.py
+msgid "Estilo de línea"
+msgstr "Estilo de liña"
 
 #: imabraille/nucleo/geometria/formas.py
 msgid "Centro"
@@ -6624,16 +7098,16 @@ msgid "Nombre del centro (opcional)"
 msgstr "Nome do centro (opcional)"
 
 #: imabraille/nucleo/geometria/formas.py
+msgid "Giro, en grados"
+msgstr "Xiro, en graos"
+
+#: imabraille/nucleo/geometria/formas.py
 msgid "Nombres de los vértices"
 msgstr "Nomes dos vértices"
 
 #: imabraille/nucleo/geometria/formas.py
 msgid "Primer vértice"
 msgstr "Primeiro vértice"
-
-#: imabraille/nucleo/geometria/formas.py
-msgid "Giro, en grados"
-msgstr "Xiro, en graos"
 
 #: imabraille/nucleo/geometria/formas.py
 msgid "centro, radio y ángulos"
@@ -6720,6 +7194,10 @@ msgstr "un punto e dirección"
 #: imabraille/nucleo/geometria/formas.py
 msgid "Semirrecta"
 msgstr "Semirrecta"
+
+#: imabraille/nucleo/geometria/formas.py
+msgid "Vector"
+msgstr "Vector"
 
 #: imabraille/nucleo/geometria/formas.py
 msgid "tres lados"
@@ -6863,16 +7341,32 @@ msgid "centro, semiejes y giro"
 msgstr "centro, semieixes e xiro"
 
 #: imabraille/nucleo/geometria/formas.py
+msgid "Parábola"
+msgstr "Parábola"
+
+#: imabraille/nucleo/geometria/formas.py
+msgid "vértice y foco"
+msgstr "vértice e foco"
+
+#: imabraille/nucleo/geometria/formas.py
+msgid "Foco"
+msgstr "Foco"
+
+#: imabraille/nucleo/geometria/formas.py
+msgid "Vértice"
+msgstr "Vértice"
+
+#: imabraille/nucleo/geometria/formas.py
+msgid "Hipérbola"
+msgstr "Hipérbola"
+
+#: imabraille/nucleo/geometria/formas.py
 msgid "Ángulo marcado"
 msgstr "Ángulo marcado"
 
 #: imabraille/nucleo/geometria/formas.py
 msgid "vértice y un punto de cada lado"
 msgstr "vértice e un punto de cada lado"
-
-#: imabraille/nucleo/geometria/formas.py
-msgid "Vértice"
-msgstr "Vértice"
 
 #: imabraille/nucleo/geometria/formas.py
 msgid "Punto de un lado"
@@ -6885,6 +7379,18 @@ msgstr "Punto do outro lado"
 #: imabraille/nucleo/geometria/formas.py
 msgid "Dibujar también los lados"
 msgstr "Debuxar tamén os lados"
+
+#: imabraille/nucleo/geometria/formas.py
+msgid "Rótulo"
+msgstr "Rótulo"
+
+#: imabraille/nucleo/geometria/formas.py
+msgid "texto y coordenadas"
+msgstr "texto e coordenadas"
+
+#: imabraille/nucleo/geometria/formas.py
+msgid "Texto"
+msgstr "Texto"
 
 #: imabraille/nucleo/geometria/formas.py imabraille/nucleo/geometria/poligonos.py
 msgid "Base mayor"
@@ -7098,8 +7604,20 @@ msgid "elipse"
 msgstr "elipse"
 
 #: imabraille/nucleo/geometria/textos.py
-msgid "ángulo"
-msgstr "ángulo"
+msgid "vector"
+msgstr "vector"
+
+#: imabraille/nucleo/geometria/textos.py
+msgid "parábola"
+msgstr "parábola"
+
+#: imabraille/nucleo/geometria/textos.py
+msgid "hipérbola"
+msgstr "hipérbola"
+
+#: imabraille/nucleo/geometria/textos.py
+msgid "rótulo"
+msgstr "rótulo"
 
 #: imabraille/nucleo/geometria/textos.py
 #, python-brace-format
@@ -7158,6 +7676,11 @@ msgstr "Segundo semieixe: {v}."
 
 #: imabraille/nucleo/geometria/textos.py
 #, python-brace-format
+msgid "Del vértice al foco: {v}."
+msgstr "Do vértice ao foco: {v}."
+
+#: imabraille/nucleo/geometria/textos.py
+#, python-brace-format
 msgid "Perímetro: {v}."
 msgstr "Perímetro: {v}."
 
@@ -7210,6 +7733,11 @@ msgid "Marca de paralela, con flecha."
 msgstr "Marca de paralela, con frecha."
 
 #: imabraille/nucleo/geometria/textos.py
+#, python-brace-format
+msgid "Línea {estilo}."
+msgstr "Liña {estilo}."
+
+#: imabraille/nucleo/geometria/textos.py
 msgid "Figura"
 msgstr "Figura"
 
@@ -7255,6 +7783,10 @@ msgid "Punta de flecha en el extremo: la recta sigue."
 msgstr "Punta de frecha no extremo: a recta segue."
 
 #: imabraille/nucleo/geometria/textos.py
+msgid "Punta de flecha en el final de un vector."
+msgstr "Punta de frecha no final dun vector."
+
+#: imabraille/nucleo/geometria/textos.py
 msgid "La figura está en la página siguiente."
 msgstr "A figura está na páxina seguinte."
 
@@ -7272,6 +7804,10 @@ msgstr "Pódese medir con regra, cunha diferenza de ata {mm} milímetros, a dist
 #, python-brace-format
 msgid "Ejes x e y, con una marca cada {paso}, larga en los múltiplos de {larga}."
 msgstr "Eixes x e y, cunha marca cada {paso}, longa nos múltiplos de {larga}."
+
+#: imabraille/nucleo/geometria/textos.py imabraille/nucleo/importacion/geogebra.py
+msgid "ángulo"
+msgstr "ángulo"
 
 #: imabraille/nucleo/geometria/triangulos.py
 #, python-brace-format
@@ -7312,6 +7848,187 @@ msgstr "Ángulo {nombre}"
 msgid "Ángulo {nombre}: debe ser menor que 180 grados"
 msgstr "Ángulo {nombre}: debe ser menor que 180 graos"
 
+#: imabraille/nucleo/hojas/ajustes.py
+msgid "El tamaño del dibujo no es válido."
+msgstr "O tamaño do debuxo non é válido."
+
+#: imabraille/nucleo/hojas/ajustes.py
+#, python-brace-format
+msgid "La escala debe estar entre {minimo} y {maximo} %."
+msgstr "A escala debe estar entre {minimo} e {maximo} %."
+
+#: imabraille/nucleo/hojas/division.py
+#, python-brace-format
+msgid ""
+"Harían falta {filas} filas y {columnas} columnas de hojas, y el máximo es de {maximo} × {maximo}."
+" Elija una escala menor o un papel más grande."
+msgstr ""
+"Farían falta {filas} filas e {columnas} columnas de follas, e o máximo é de {maximo} × {maximo}. "
+"Escolle unha escala menor ou un papel máis grande."
+
+#: imabraille/nucleo/hojas/division.py
+#, python-brace-format
+msgid "El corte entre las filas de hojas {una} y {otra} atraviesa alguna clave, símbolo o rótulo."
+msgstr "O corte entre as filas de follas {una} e {otra} atravesa algunha clave, símbolo ou rótulo."
+
+#: imabraille/nucleo/hojas/division.py
+#, python-brace-format
+msgid "El corte entre las columnas de hojas {una} y {otra} atraviesa alguna clave, símbolo o rótulo."
+msgstr "O corte entre as columnas de follas {una} e {otra} atravesa algunha clave, símbolo ou rótulo."
+
+#: imabraille/nucleo/hojas/division.py
+#, python-brace-format
+msgid "El solapamiento debe estar entre 0 y {maximo:.0f} mm."
+msgstr "A superposición debe estar entre 0 e {maximo:.0f} mm."
+
+#: imabraille/nucleo/hojas/division.py
+msgid ""
+"La hoja es demasiado pequeña para repartir el gráfico. Elija un papel más grande, menos margen o "
+"menos solapamiento."
+msgstr ""
+"A folla é pequena de máis para repartir a gráfica. Escolle un papel máis grande, menos marxe ou "
+"menos superposición."
+
+#: imabraille/nucleo/hojas/guia.py
+msgid "los límites de las hojas"
+msgstr "os límites das follas"
+
+#: imabraille/nucleo/hojas/guia.py
+#, python-brace-format
+msgid "En la hoja guía no cabe el número de la hoja {hoja}."
+msgstr "Na folla guía non cabe o número da folla {hoja}."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+msgid "Montaje del gráfico"
+msgstr "Montaxe da gráfica"
+
+#: imabraille/nucleo/hojas/instrucciones.py
+#, python-brace-format
+msgid "Montaje del gráfico: {titulo}"
+msgstr "Montaxe da gráfica: {titulo}"
+
+#: imabraille/nucleo/hojas/instrucciones.py
+#, python-brace-format
+msgid "El gráfico ocupa {hojas} hojas, en {filas} y {columnas}."
+msgstr "A gráfica ocupa {hojas} follas, en {filas} e {columnas}."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+msgid ""
+"Después de las instrucciones está la guía: el gráfico completo reducido, con los límites de cada "
+"hoja en línea discontinua y su número."
+msgstr ""
+"Despois das instrucións está a guía: a gráfica completa reducida, cos límites de cada folla en "
+"liña descontinua e o seu número."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+msgid "Las hojas van por filas, de izquierda a derecha y de arriba abajo."
+msgstr "As follas van por filas, de esquerda a dereita e de arriba abaixo."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+msgid "La esquina en forma de L marca la parte superior izquierda de cada hoja."
+msgstr "A esquina en forma de L marca a parte superior esquerda de cada folla."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+msgid "El número de la hoja está dentro de esa esquina."
+msgstr "O número da folla está dentro desa esquina."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+msgid "Dentro de esa esquina hay tantos puntos en fila como el número de la hoja."
+msgstr "Dentro desa esquina hai tantos puntos en fila coma o número da folla."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+#, python-brace-format
+msgid "Las hojas vecinas repiten una franja de {mm} milímetros, que se superpone."
+msgstr "As follas veciñas repiten unha franxa de {mm} milímetros, que se superpón."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+msgid "Las hojas vecinas no repiten nada: se unen borde con borde."
+msgstr "As follas veciñas non repiten nada: únense bordo con bordo."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+msgid "Las marcas de unión son trazos cortos, perpendiculares al borde que comparten dos hojas."
+msgstr "As marcas de unión son trazos curtos, perpendiculares ao bordo que comparten dúas follas."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+msgid ""
+"Hay que recortar el margen izquierdo de las hojas que tienen otra a su izquierda y pegar ese "
+"borde sobre ella."
+msgstr ""
+"Hai que recortar a marxe esquerda das follas que teñen outra á súa esquerda e pegar ese bordo "
+"sobre ela."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+msgid ""
+"Hay que recortar el margen superior de las hojas que tienen otra arriba y pegar ese borde sobre "
+"ella."
+msgstr "Hai que recortar a marxe superior das follas que teñen outra arriba e pegar ese bordo sobre ela."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+#, python-brace-format
+msgid "La hoja {hoja} va a la derecha de la hoja {izquierda}"
+msgstr "A folla {hoja} vai á dereita da folla {izquierda}"
+
+#: imabraille/nucleo/hojas/instrucciones.py
+#, python-brace-format
+msgid "La hoja {hoja} va debajo de la hoja {arriba}"
+msgstr "A folla {hoja} vai debaixo da folla {arriba}"
+
+#: imabraille/nucleo/hojas/instrucciones.py
+#, python-brace-format
+msgid "La hoja {hoja} va a la derecha de la hoja {izquierda} y debajo de la hoja {arriba}"
+msgstr "A folla {hoja} vai á dereita da folla {izquierda} e debaixo da folla {arriba}"
+
+#: imabraille/nucleo/hojas/instrucciones.py
+#, python-brace-format
+msgid "{frase}; las marcas de unión coinciden."
+msgstr "{frase}; as marcas de unión coinciden."
+
+#: imabraille/nucleo/hojas/instrucciones.py
+#, python-brace-format
+msgid "{frase}."
+msgstr "{frase}."
+
+#: imabraille/nucleo/hojas/marcas.py
+#, python-brace-format
+msgid "La hoja {hoja} no lleva la esquina de orientación: el dibujo ocupa su sitio."
+msgstr "A folla {hoja} non leva a esquina de orientación: o debuxo ocupa o seu sitio."
+
+#: imabraille/nucleo/hojas/marcas.py
+#, python-brace-format
+msgid "La hoja {hoja} no lleva su número: el dibujo ocupa su sitio."
+msgstr "A folla {hoja} non leva o seu número: o debuxo ocupa o seu sitio."
+
+#: imabraille/nucleo/hojas/marcas.py
+#, python-brace-format
+msgid "Falta {n} marca de unión entre las hojas {una} y {otra}: el dibujo no deja sitio."
+msgid_plural "Faltan {n} marcas de unión entre las hojas {una} y {otra}: el dibujo no deja sitio."
+msgstr[0] "Falta {n} marca de unión entre as follas {una} e {otra}: o debuxo non deixa sitio."
+msgstr[1] "Faltan {n} marcas de unión entre as follas {una} e {otra}: o debuxo non deixa sitio."
+
+#: imabraille/nucleo/hojas/recorrido.py
+msgid "Una sola hoja: el dibujo no se reparte."
+msgstr "Unha soa folla: o debuxo non se reparte."
+
+#: imabraille/nucleo/hojas/recorrido.py
+#, python-brace-format
+msgid "{hojas} hojas en {filas} y {columnas}, más guía e instrucciones."
+msgstr "{hojas} follas en {filas} e {columnas}, máis guía e instrucións."
+
+#: imabraille/nucleo/hojas/recorrido.py
+#, python-brace-format
+msgid "{hojas} hojas en {filas} y {columnas}, más instrucciones."
+msgstr "{hojas} follas en {filas} e {columnas}, máis instrucións."
+
+#: imabraille/nucleo/hojas/recorrido.py
+#, python-brace-format
+msgid "El dibujo puede medir hasta {ancho:.0f} por {alto:.0f} mm, {veces} veces lo que ocupa en una hoja."
+msgstr "O debuxo pode medir ata {ancho:.0f} por {alto:.0f} mm, {veces} veces o que ocupa nunha folla."
+
+#: imabraille/nucleo/hojas/recorrido.py
+#, python-brace-format
+msgid "Hoja {hoja} de {total}, fila {fila}, columna {columna}"
+msgstr "Folla {hoja} de {total}, fila {fila}, columna {columna}"
+
 #: imabraille/nucleo/imagen.py
 #, python-brace-format
 msgid ""
@@ -7335,6 +8052,233 @@ msgstr "A imaxe debe ter polo menos un píxel de ancho e de alto."
 #, python-brace-format
 msgid "No se puede leer «{ruta}». {causa}"
 msgstr "Non se pode ler «{ruta}». {causa}"
+
+#: imabraille/nucleo/importacion/arbol_svg.py
+#, python-brace-format
+msgid ""
+"«{nombre}» está dañado o no es un SVG. Ábralo con el programa de dibujo y guárdelo otra vez como "
+"SVG."
+msgstr "«{nombre}» está danado ou non é un SVG. Ábreo co programa de debuxo e gárdao outra vez como SVG."
+
+#: imabraille/nucleo/importacion/arbol_svg.py
+#, python-brace-format
+msgid "«{nombre}» no contiene un dibujo SVG."
+msgstr "«{nombre}» non contén un debuxo SVG."
+
+#: imabraille/nucleo/importacion/arbol_svg.py
+#, python-brace-format
+msgid "{n} recorte ignorado."
+msgid_plural "{n} recortes ignorados."
+msgstr[0] "{n} recorte ignorado."
+msgstr[1] "{n} recortes ignorados."
+
+#: imabraille/nucleo/importacion/arbol_svg.py
+#, python-brace-format
+msgid "{n} máscara ignorada."
+msgid_plural "{n} máscaras ignoradas."
+msgstr[0] "{n} máscara ignorada."
+msgstr[1] "{n} máscaras ignoradas."
+
+#: imabraille/nucleo/importacion/arbol_svg.py
+#, python-brace-format
+msgid "{n} filtro ignorado."
+msgid_plural "{n} filtros ignorados."
+msgstr[0] "{n} filtro ignorado."
+msgstr[1] "{n} filtros ignorados."
+
+#: imabraille/nucleo/importacion/arbol_svg.py
+#, python-brace-format
+msgid "{n} línea sin sus flechas o marcadores."
+msgid_plural "{n} líneas sin sus flechas o marcadores."
+msgstr[0] "{n} liña sen as súas frechas ou marcadores."
+msgstr[1] "{n} liñas sen as súas frechas ou marcadores."
+
+#: imabraille/nucleo/importacion/arbol_svg.py
+#, python-brace-format
+msgid "{n} texto especial no importado. Conviértalo en texto normal en el programa de dibujo."
+msgid_plural "{n} textos especiales no importados. Conviértalos en texto normal en el programa de dibujo."
+msgstr[0] "{n} texto especial non importado. Convérteo en texto normal no programa de debuxo."
+msgstr[1] "{n} textos especiais non importados. Convérteos en texto normal no programa de debuxo."
+
+#: imabraille/nucleo/importacion/dibujo.py
+#, python-brace-format
+msgid "{n} color de relleno sin trama propuesta: hay más colores que tramas."
+msgid_plural "{n} colores de relleno sin trama propuesta: hay más colores que tramas."
+msgstr[0] "{n} cor de recheo sen trama proposta: hai máis cores ca tramas."
+msgstr[1] "{n} cores de recheo sen trama proposta: hai máis cores ca tramas."
+
+#: imabraille/nucleo/importacion/geogebra.py
+msgid "casilla"
+msgstr "caixa de verificación"
+
+#: imabraille/nucleo/importacion/geogebra.py
+msgid "botón"
+msgstr "botón"
+
+#: imabraille/nucleo/importacion/geogebra.py
+msgid "campo de entrada"
+msgstr "campo de entrada"
+
+#: imabraille/nucleo/importacion/geogebra.py
+msgid "imagen"
+msgstr "imaxe"
+
+#: imabraille/nucleo/importacion/geogebra.py
+msgid "lugar geométrico"
+msgstr "lugar xeométrico"
+
+#: imabraille/nucleo/importacion/geogebra.py
+msgid "texto"
+msgstr "texto"
+
+#: imabraille/nucleo/importacion/geogebra.py
+msgid "función"
+msgstr "función"
+
+#: imabraille/nucleo/importacion/geogebra.py
+msgid "función de varias variables"
+msgstr "función de varias variables"
+
+#: imabraille/nucleo/importacion/geogebra.py
+#, python-brace-format
+msgid "«{nombre}» no tiene nada visible que se pueda importar."
+msgstr "«{nombre}» non ten nada visible que se poida importar."
+
+#: imabraille/nucleo/importacion/geogebra.py
+#, python-brace-format
+msgid "Se importa la vista gráfica {numero} de GeoGebra. Solo están en la otra: {objetos}."
+msgstr "Impórtase a vista gráfica {numero} de GeoGebra. Só están na outra: {objetos}."
+
+#: imabraille/nucleo/importacion/geogebra.py
+#, python-brace-format
+msgid "No se importa la función {nombre}: {motivo}."
+msgstr "Non se importa a función {nombre}: {motivo}."
+
+#: imabraille/nucleo/importacion/geogebra.py
+#, python-brace-format
+msgid "No se importa la función {nombre}: una gráfica lleva {maximo} como máximo."
+msgstr "Non se importa a función {nombre}: unha gráfica leva {maximo} como máximo."
+
+#: imabraille/nucleo/importacion/geogebra.py
+msgid "Se ha cambiado el estilo de línea de alguna función: cada una debe llevar uno distinto."
+msgstr "Cambiouse o estilo de liña dalgunha función: cada unha debe levar un distinto."
+
+#: imabraille/nucleo/importacion/geogebra.py
+#, python-brace-format
+msgid "Deslizador {nombre}: se usa su valor actual, {valor}."
+msgstr "Esvarador {nombre}: úsase o seu valor actual, {valor}."
+
+#: imabraille/nucleo/importacion/geogebra.py
+#, python-brace-format
+msgid "No se importan, por no tener equivalente: {objetos}."
+msgstr "Non se importan, por non teren equivalente: {objetos}."
+
+#: imabraille/nucleo/importacion/geogebra.py
+msgid "objeto 3D"
+msgstr "obxecto 3D"
+
+#: imabraille/nucleo/importacion/geogebra.py
+#, python-brace-format
+msgid "resultado de {comando}"
+msgstr "resultado de {comando}"
+
+#: imabraille/nucleo/importacion/geogebra.py
+#, python-brace-format
+msgid "objeto de tipo {tipo}"
+msgstr "obxecto de tipo {tipo}"
+
+#: imabraille/nucleo/importacion/geogebra_elementos.py
+#, python-brace-format
+msgid "No se importa {nombre}. {motivo}"
+msgstr "Non se importa {nombre}. {motivo}"
+
+#: imabraille/nucleo/importacion/geogebra_expresiones.py
+msgid "Ninguna condición se cumple para algún intervalo de x"
+msgstr "Ningunha condición se cumpre para algún intervalo de x"
+
+#: imabraille/nucleo/importacion/geogebra_expresiones.py
+#, python-brace-format
+msgid "Faltan valores en «{texto}»"
+msgstr "Faltan valores en «{texto}»"
+
+#: imabraille/nucleo/importacion/geogebra_expresiones.py
+msgid "Una condición debe comparar x con un número"
+msgstr "Unha condición debe comparar x cun número"
+
+#: imabraille/nucleo/importacion/geogebra_expresiones.py
+msgid "Un tramo no puede ser un solo punto"
+msgstr "Un tramo non pode ser un só punto"
+
+#: imabraille/nucleo/importacion/geogebra_expresiones.py
+#, python-brace-format
+msgid "«{texto}» solo se admite como función entera"
+msgstr "«{texto}» só se admite como función enteira"
+
+#: imabraille/nucleo/importacion/geogebra_paginas.py
+#, python-brace-format
+msgid "No se usa la ventana de GeoGebra: {motivo}"
+msgstr "Non se usa a xanela de GeoGebra: {motivo}"
+
+#: imabraille/nucleo/importacion/geogebra_xml.py
+#, python-brace-format
+msgid "«{nombre}» es demasiado grande."
+msgstr "«{nombre}» é demasiado grande."
+
+#: imabraille/nucleo/importacion/geogebra_xml.py
+#, python-brace-format
+msgid "«{nombre}» lleva declaraciones que un archivo de GeoGebra no usa, y no se abre por seguridad."
+msgstr "«{nombre}» leva declaracións que un ficheiro de GeoGebra non usa, e non se abre por seguridade."
+
+#: imabraille/nucleo/importacion/geogebra_xml.py
+#, python-brace-format
+msgid "«{nombre}» está dañado o no es un archivo de GeoGebra. Ábralo con GeoGebra y guárdelo otra vez."
+msgstr "«{nombre}» está danado ou non é un ficheiro de GeoGebra. Ábreo con GeoGebra e gárdao outra vez."
+
+#: imabraille/nucleo/importacion/svg.py
+#, python-brace-format
+msgid "«{nombre}» no tiene ninguna línea, texto ni imagen visible."
+msgstr "«{nombre}» non ten ningunha liña, texto nin imaxe visible."
+
+#: imabraille/nucleo/importacion/svg.py
+#, python-brace-format
+msgid ""
+"«{nombre}» tiene datos no válidos y no se puede importar. Ábralo con el programa de dibujo y "
+"guárdelo otra vez, mejor como SVG simple."
+msgstr ""
+"«{nombre}» ten datos non válidos e non se pode importar. Ábreo co programa de debuxo e gárdao "
+"outra vez, mellor como SVG simple."
+
+#: imabraille/nucleo/importacion/svg.py
+#, python-brace-format
+msgid "{n} imagen incrustada: sus líneas se detectan como en cualquier imagen."
+msgid_plural "{n} imágenes incrustadas: sus líneas se detectan como en cualquier imagen."
+msgstr[0] "{n} imaxe incrustada: as súas liñas detéctanse como en calquera imaxe."
+msgstr[1] "{n} imaxes incrustadas: as súas liñas detéctanse como en calquera imaxe."
+
+#: imabraille/nucleo/importacion/svg.py
+#, python-brace-format
+msgid "{n} imagen no importada: no está dentro del archivo o no se puede leer."
+msgid_plural "{n} imágenes no importadas: no están dentro del archivo o no se pueden leer."
+msgstr[0] "{n} imaxe non importada: non está dentro do ficheiro ou non se pode ler."
+msgstr[1] "{n} imaxes non importadas: non están dentro do ficheiro ou non se poden ler."
+
+#: imabraille/nucleo/importacion/svg.py
+#, python-brace-format
+msgid "{n} línea discontinua se dibuja continua."
+msgid_plural "{n} líneas discontinuas se dibujan continuas."
+msgstr[0] "{n} liña descontinua debúxase continua."
+msgstr[1] "{n} liñas descontinuas debúxanse continuas."
+
+#: imabraille/nucleo/importacion/svg.py
+#, python-brace-format
+msgid "{n} elemento fuera de la página, ignorado."
+msgid_plural "{n} elementos fuera de la página, ignorados."
+msgstr[0] "{n} elemento fóra da páxina, ignorado."
+msgstr[1] "{n} elementos fóra da páxina, ignorados."
+
+#: imabraille/nucleo/importacion/svg.py
+msgid "Fondo de la página ignorado."
+msgstr "Fondo da páxina ignorado."
 
 #: imabraille/nucleo/informe_lote.py
 #, python-brace-format
@@ -7543,6 +8487,141 @@ msgstr[1] ""
 "As páxinas {paginas} non teñen texto: pode que o documento estea escaneado. Pasa antes un "
 "programa de recoñecemento de texto (OCR)."
 
+#: imabraille/nucleo/legibilidad/origen.py
+msgid "un trazo suelto"
+msgstr "un trazo solto"
+
+#: imabraille/nucleo/legibilidad/perfiles.py
+msgid "principiante"
+msgstr "principiante"
+
+#: imabraille/nucleo/legibilidad/perfiles.py
+msgid "intermedio"
+msgstr "intermedio"
+
+#: imabraille/nucleo/legibilidad/perfiles.py
+msgid "experto"
+msgstr "experto"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "error"
+msgstr "erro"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "aviso"
+msgstr "aviso"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "sugerencia"
+msgstr "suxestión"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "Zona saturada de puntos"
+msgstr "Zona saturada de puntos"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+#, python-brace-format
+msgid "Demasiado juntas: {uno} y {otro}"
+msgstr "Demasiado xuntas: {uno} e {otro}"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+#, python-brace-format
+msgid "Ángulo de {grados:.0f} grados entre {uno} y {otro}"
+msgstr "Ángulo de {grados:.0f} graos entre {uno} e {otro}"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+#, python-brace-format
+msgid "{n} fragmento de 1 o 2 puntos"
+msgid_plural "{n} fragmentos de 1 o 2 puntos"
+msgstr[0] "{n} fragmento de 1 ou 2 puntos"
+msgstr[1] "{n} fragmentos de 1 ou 2 puntos"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "borrar fragmentos"
+msgstr "borrar fragmentos"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+#, python-brace-format
+msgid "Elemento de {mm:.0f} mm, demasiado pequeño"
+msgstr "Elemento de {mm:.0f} mm, demasiado pequeno"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "borrar el elemento"
+msgstr "borrar o elemento"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "reasignar las tramas"
+msgstr "reasignar as tramas"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+#, python-brace-format
+msgid "Hay {cuantas} claves en la página y conviene que no pasen de {maximo}"
+msgstr "Hai {cuantas} claves na páxina e convén que non pasen de {maximo}"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+#, python-brace-format
+msgid "Hay {cuantos} elementos en la página y conviene que no pasen de {maximo}"
+msgstr "Hai {cuantos} elementos na páxina e convén que non pasen de {maximo}"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+#, python-brace-format
+msgid "{n} punto en el borde de la página, que se puede cortar"
+msgid_plural "{n} puntos en el borde de la página, que se pueden cortar"
+msgstr[0] "{n} punto no bordo da páxina, que se pode cortar"
+msgstr[1] "{n} puntos no bordo da páxina, que se poden cortar"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "reducir un 2 %"
+msgstr "reducir un 2 %"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "ampliar"
+msgstr "ampliar"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "simplificar"
+msgstr "simplificar"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "dividir en varias hojas"
+msgstr "dividir en varias follas"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "abrir el panel de rótulos"
+msgstr "abrir o panel de rótulos"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+msgid "abrir el panel de regiones"
+msgstr "abrir o panel de rexións"
+
+#: imabraille/nucleo/legibilidad/reglas.py
+#, python-brace-format
+msgid "borrar {linea}"
+msgstr "borrar {linea}"
+
+#: imabraille/nucleo/legibilidad/resumen.py
+#, python-brace-format
+msgid "{n} error"
+msgid_plural "{n} errores"
+msgstr[0] "{n} erro"
+msgstr[1] "{n} erros"
+
+#: imabraille/nucleo/legibilidad/resumen.py
+#, python-brace-format
+msgid "{n} sugerencia"
+msgid_plural "{n} sugerencias"
+msgstr[0] "{n} suxestión"
+msgstr[1] "{n} suxestións"
+
+#: imabraille/nucleo/legibilidad/resumen.py
+#, python-brace-format
+msgid "Legibilidad {puntuacion}: {hallazgos}"
+msgstr "Lexibilidade {puntuacion}: {hallazgos}"
+
+#: imabraille/nucleo/legibilidad/resumen.py
+msgid "sin hallazgos"
+msgstr "sen achados"
+
 #: imabraille/nucleo/linea.py
 msgid "diagonal"
 msgstr "diagonal"
@@ -7659,7 +8738,12 @@ msgstr "«{nombre}» está danado: fáltalle «{falta}». Proba cunha copia ante
 msgid "«{nombre}» tiene datos no válidos. {error}"
 msgstr "«{nombre}» ten datos non válidos. {error}"
 
-#: imabraille/nucleo/proyecto.py
+#: imabraille/nucleo/proyecto.py imabraille/nucleo/serializacion.py
+#, python-brace-format
+msgid "Valor no válido en «{nombre}»."
+msgstr "Valor non válido en «{nombre}»."
+
+#: imabraille/nucleo/proyecto_contenido.py
 #, python-brace-format
 msgid "Bloque desconocido: «{tipo}»."
 msgstr "Bloque descoñecido: «{tipo}»."
@@ -7687,6 +8771,11 @@ msgstr "raiado diagonal"
 #: imabraille/nucleo/regiones/modelo.py
 msgid "cuadrícula"
 msgstr "cuadrícula"
+
+#: imabraille/nucleo/regiones/tramas.py
+#, python-brace-format
+msgid "Los rellenos se mezclan donde se solapan: {uno} y {otro}."
+msgstr "Os recheos mestúranse onde se solapan: {uno} e {otro}."
 
 #: imabraille/nucleo/regiones/tramas.py
 #, python-brace-format
@@ -7804,11 +8893,6 @@ msgstr "Esperábase un obxecto para {clase}."
 msgid "Campos que faltan o sobran en {clase}: {campos}."
 msgstr "Campos que faltan ou sobran en {clase}: {campos}."
 
-#: imabraille/nucleo/serializacion.py
-#, python-brace-format
-msgid "Valor no válido en «{nombre}»."
-msgstr "Valor non válido en «{nombre}»."
-
 #: imabraille/nucleo/sonido/opciones.py
 msgid "La duración del barrido"
 msgstr "A duración do varrido"
@@ -7853,4 +8937,50 @@ msgstr "{nombre} debe estar entre {minimo} e {maximo}."
 
 #~ msgid "Encuader&nación del texto:"
 #~ msgstr ""
+
+#~ msgid "Cambiar el papel o la distancia borra los puntos editados a mano. ¿Continuar?"
+#~ msgstr "Cambiar o papel ou a distancia borra os puntos editados a man. Queres continuar?"
+
+#~ msgid "Opciones del trabajo para impresora Index"
+#~ msgstr "Opcións do traballo para impresora Index"
+
+#~ msgid "Cambiar &nombre… (F2)"
+#~ msgstr "Cambiar &nome… (F2)"
+
+#~ msgid "Editar texto… (F2)"
+#~ msgstr "Editar texto… (F2)"
+
+#~ msgid ""
+#~ "Todavía no se puede dividir un dibujo en "
+#~ "varias hojas. Quite elementos o use un papel "
+#~ "más grande."
+#~ msgstr ""
+#~ "Aínda non se pode dividir un debuxo en varias"
+#~ " follas. Quita elementos ou usa un papel máis "
+#~ "grande."
+
+#~ msgid ""
+#~ "ImaBraille {version}\n"
+#~ "Gráficos táctiles para la Index Everest-D V5.\n"
+#~ "\n"
+#~ "Usa liblouis 3.40.0 para traducir a braille, con "
+#~ "licencia LGPL 2.1 o posterior. El sonido usa "
+#~ "sounddevice y PortAudio y el reconocimiento de "
+#~ "texto, pywinrt, con licencia MIT. Las hojas de "
+#~ "cálculo se leen con openpyxl, con licencia MIT, "
+#~ "y la copia en tinta usa reportlab, con "
+#~ "licencia BSD. Los avisos y las licencias están "
+#~ "en la carpeta «licencias» del programa."
+#~ msgstr ""
+#~ "ImaBraille {version}\n"
+#~ "Gráficos táctiles para a Index Everest-D V5.\n"
+#~ "\n"
+#~ "Usa liblouis 3.40.0 para traducir a braille, con "
+#~ "licenza LGPL 2.1 ou posterior. O son usa "
+#~ "sounddevice e PortAudio, e o recoñecemento de texto,"
+#~ " pywinrt, con licenza MIT. As follas de cálculo"
+#~ " lense con openpyxl, con licenza MIT, e a "
+#~ "copia en tinta usa reportlab, con licenza BSD. "
+#~ "Os avisos e as licenzas están no cartafol "
+#~ "«licencias» do programa."
 

@@ -8,12 +8,14 @@ from pathlib import Path
 
 from imabraille.i18n import IDIOMAS, M_, SISTEMA
 from imabraille.impresion.modelos import MODELO_PREDETERMINADO, Encuadernacion, buscar_modelo
+from imabraille.nucleo.ajustes_microcapsulado import AjustesMicrocapsulado
 from imabraille.nucleo.ajustes_tinta import AjustesTinta
 from imabraille.nucleo.apariencia import Apariencia
 from imabraille.nucleo.braille.ocho_puntos import CELDAS_MAX, CELDAS_MIN, CELDAS_PREDETERMINADAS
 from imabraille.nucleo.braille.tablas import IGUAL_QUE_TABLA, Tabla
 from imabraille.nucleo.filtros import OpcionesFiltro
 from imabraille.nucleo.funciones.textos import Escritura
+from imabraille.nucleo.legibilidad.perfiles import PERFIL_PREDETERMINADO, PERFILES
 from imabraille.nucleo.pagina import Pagina
 from imabraille.nucleo.preproceso import OpcionesPreproceso
 from imabraille.nucleo.rotulos.ocr import IDIOMA_PREDETERMINADO
@@ -99,8 +101,12 @@ class Configuracion:
     celdas_linea: int = CELDAS_PREDETERMINADAS  # de la línea braille
     tinta: AjustesTinta = field(default_factory=AjustesTinta)
     idiomas: OpcionesIdioma = field(default_factory=OpcionesIdioma)
+    perfil: str = PERFIL_PREDETERMINADO  # de lector, para la revisión de legibilidad
+    microcapsulado: AjustesMicrocapsulado = field(default_factory=AjustesMicrocapsulado)
 
     def __post_init__(self) -> None:
+        if self.perfil not in PERFILES:
+            raise ValueError(M_("Perfil de lector desconocido: «{perfil}».", perfil=self.perfil))
         if not CELDAS_MIN <= self.celdas_linea <= CELDAS_MAX:
             raise ValueError(
                 M_("La línea braille debe tener entre {minimo} y {maximo} celdas.",
@@ -142,6 +148,8 @@ def cargar_configuracion(ruta: Path) -> Configuracion:
                 medida = tinta.pop("calibracion")  # antes solo había la de la Everest-D
                 tinta["calibraciones"] = {} if medida is None else {MODELO_PREDETERMINADO: medida}
             datos.setdefault("idiomas", a_json(OpcionesIdioma()))
+            datos.setdefault("perfil", PERFIL_PREDETERMINADO)
+            datos.setdefault("microcapsulado", a_json(AjustesMicrocapsulado()))
         return desde_json(Configuracion, datos)
     except (OSError, ValueError):
         return Configuracion()

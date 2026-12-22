@@ -7,17 +7,17 @@ ImaBraille converteix les línies d'una imatge en punts braille i els imprimeix 
 ## Obrir el programa
 Obre `ImaBraille.exe`. Ha de ser a la seva carpeta, al costat de `_internal`: no moguis el fitxer sol.
 
-Amb una imatge, la finestra té cinc taulers: opcions, línies, rètols, regions i vista. Passa de l'un a l'altre amb F6 i Maj+F6. La barra d'estat mostra cada avís.
+Amb una imatge, la finestra té sis taulers: opcions, línies, rètols, regions, vista i revisió de la llegibilitat. Passa de l'un a l'altre amb F6 i Maj+F6. La barra d'estat mostra cada avís.
 
-![Finestra principal amb una imatge oberta. A l'esquerra, el tauler d'opcions: paper A4 vertical, marge de 10 mm, distància de 2 mm, preajust Dibuix de línies i opcions de detecció. Al centre, el tauler de línies amb 4 línies activades i, a sota, el de rètols amb el rètol a: CASA. A la dreta, el tauler de regions amb 3 regions i la vista de punts amb el dibuix d'una casa. La barra d'estat diu que la detecció ha acabat.](manual/capturas/ca/principal.png)
+![Finestra principal amb una imatge oberta. A l'esquerra, el tauler d'opcions: paper A4 vertical, marge de 10 mm, distància de 2 mm, preajust Dibuix de línies i opcions de detecció. Al centre, el tauler de línies amb 4 línies activades i, a sota, el de rètols amb el rètol a: CASA. A la dreta, el tauler de regions amb 3 regions i la vista de punts amb el dibuix d'una casa; a sota de la vista, el tauler de revisió diu: Llegibilitat 70, 2 errors. La barra d'estat diu que la detecció ha acabat.](manual/capturas/ca/principal.png)
 
 ## Ús pas a pas
-1. **Obre una imatge** amb Ctrl+O (PNG, JPG, BMP, TIFF o WebP). Funcionen millor els dibuixos de línies fosques sobre fons clar.
+1. **Obre una imatge** amb Ctrl+O (PNG, JPG, BMP, TIFF o WebP). També obre dibuixos `.svg` i fitxers `.ggb` de GeoGebra: mira les seves seccions. Funcionen millor els dibuixos de línies fosques sobre fons clar.
 2. **Tria el paper** al tauler d'opcions: mida, orientació, marge i distància entre punts. Fes-ho abans d'editar: canviar-lo després esborra els punts editats a mà, i el programa demana confirmació.
 3. **Tria un preajust**. El càlcul comença sol després de cada canvi. La barra d'estat avisa quan acaba.
 4. **Revisa les línies** al tauler de línies. Cada fila diu número, orientació, longitud, color i si està activada; si no ho està, diu per què. Amb Espai actives o desactives la línia triada. El que decideixis a mà mana sobre els filtres; «Treure els ajustos manuals» ho anul·la.
 5. **Revisa els rètols i les regions**, si n'hi ha: mira les dues seccions següents.
-6. **Edita els punts** a la vista: mou el cursor amb les fletxes i posa o treu punts amb Espai.
+6. **Edita els punts** a la vista: mou el cursor amb les fletxes i posa o treu punts amb Espai. Amb F2 es recorre el que es pot llegir malament: mira «Revisar la llegibilitat».
 7. **Desa el projecte** amb Ctrl+S. Conserva la imatge, les opcions, els rètols, les trames i l'edició, però no l'historial de desfer.
 8. **Imprimeix** amb Ctrl+P. Llegeix el resum, tria per on enviar, les còpies i els impactes, i prem Envia. Amb Ctrl+Maj+X s'exporta sense imprimir: mira «Formats d'exportació».
 
@@ -26,7 +26,7 @@ En obrir una imatge, el programa cerca el text que conté amb el reconeixement d
 
 El reconeixement s'equivoca: **revisa sempre la llista** del tauler de rètols. Cada fila diu la clau, el text, on és, la confiança i si s'omet del dibuix. La confiança és una estimació del programa.
 
-- **Corregir el text**: F2.
+- **Corregir el text**: Retorn.
 - **Esborrar un rètol**: Supr. El que hi hagi a la seva zona torna a detectar-se com a línies. Serveix per treure els falsos.
 - **Afegir-ne un que falta**: a la vista, porta el cursor al seu lloc o selecciona la zona amb Maj i les fletxes. Després prem «Afegir a la posició marcada».
 - **Dibuixar com a línies**: el rètol es dibuixa amb punts, sense clau ni llegenda.
@@ -55,7 +55,7 @@ Una regió és una zona tancada per les línies del dibuix, com un país en un m
 
 1. Tria una regió a la llista: la vista la ressalta.
 2. Tria la seva trama. Supr la treu.
-3. Canvia el nom amb F2. Si hi ha un rètol a dins, la regió ja porta el seu text; amb el nom buit s'hi torna.
+3. Canvia el nom amb Retorn. Si hi ha un rètol a dins, la regió ja porta el seu text; amb el nom buit s'hi torna.
 
 «Assignar trames automàticament» dona una trama a les regions que no en tenen, diferent de la de les veïnes, i en deixa sense les petites.
 
@@ -71,6 +71,16 @@ La trama deixa un marge buit al costat de les línies i les claus, perquè se se
 El programa avisa si dues regions veïnes porten la mateixa trama, si n'hi ha més de 5 de diferents o si una regió és massa petita. Si una zona no apareix a la llista, el seu contorn és obert: activa'l al tauler de línies o prova un altre preajust.
 
 Els rètols i les trames només funcionen amb imatges soltes, no amb les d'un document ni amb l'ordre `convertir`.
+
+## Obrir dibuixos SVG
+Un SVG desa línies, no píxels. El programa fa servir les del fitxer, sense detectar-les. S'obre amb Ctrl+O, com una imatge: els seus textos passen a ser rètols.
+
+Apareix un tauler més, el d'elements importats, amb els avisos, les capes i les línies de cadascuna:
+- **Amagar o mostrar** una capa o una línia: Espai. Amagar una capa no treu els seus textos: esborra'ls al tauler de rètols.
+- **«Posa les trames dels farciments»** dona una trama a cada color de farciment; el blanc queda sense trama. Substitueix els noms i les trames que ja tinguin les regions, i el programa demana confirmació.
+- **«Mida real»** dibuixa l'SVG amb les seves mesures. Només serveix si el fitxer les dona en mil·límetres, centímetres, polzades o punts i si cap al paper. Canviar-ho esborra els punts editats a mà.
+
+Els avisos diuen el que canvia. Les línies discontínues es dibuixen contínues. Els retalls, les màscares, els filtres i les puntes de fletxa s'ignoren, i també el que queda fora del full. A les imatges incloses dins del fitxer es detecten les línies com en qualsevol altra; les enllaçades no es carreguen.
 
 ## Carregar un document
 Serveixen `.docx`, `.odt`, `.pdf` (també escanejats), `.txt` i `.html`. Els `.doc` i `.rtf` s'han de desar abans com a `.docx`.
@@ -117,14 +127,14 @@ Si fas servir el codi font, instal·la també el paquet amb `pip install -e ".[o
 
 1. Prem «Tria la carpeta» o «Tria els fitxers». «Inclou les subcarpetes» cerca també dins d'elles. La llista mostra el que es convertirà.
 2. Comprova la carpeta de sortida. Es proposa `braille`, dins de la carpeta triada.
-3. Tria el paper, el preajust, la taula braille dels documents i el format: `.ibe`, `.brf`, `.bra` o `.pdf`, que és la còpia en tinta.
+3. Tria el paper, el preajust, la taula braille dels documents i el format: `.ibe`, `.brf`, `.bra` o un dels dos `.pdf`: la còpia en tinta o el PDF per a paper microcapsulat, que fa servir les últimes opcions del seu diàleg.
 4. Prem Comença. El programa diu cada fitxer que acaba. Cancel·la o Esc aturen el lot i conserven el que ja s'ha convertit.
 5. En acabar, llegeix el resultat. Des d'allà s'obre la carpeta de sortida, es veu l'informe i s'imprimeix tot.
 
 - **Si un fitxer falla**, el lot continua amb el següent. L'informe, `informe_lote.txt`, diu la causa i els avisos de cadascun.
 - **Mai no se substitueix un fitxer**: si el nom ja existeix, el nou porta un número.
 - **Tot es desa en una sola carpeta**, també el que era en subcarpetes.
-- **No es cerquen rètols ni es posen trames.** Per a això, obre la imatge solta.
+- **No es cerquen rètols ni es posen trames.** Per a això, obre la imatge solta. Els textos d'un SVG sí que porten clau i llegenda.
 - **Per tenir el braille i la còpia en tinta**, fes dos lots: un en `.ibe` i un altre en `.pdf`.
 
 ![Diàleg Convertir per lots. A l'esquerra, els botons per triar la carpeta i els fitxers, la casella Inclou les subcarpetes, la llista de fitxers que es convertiran, encara buida, i la carpeta de sortida. A la dreta, paper, orientació, marge, distància, preajust, taula braille dels documents, format de sortida (.ibe), progrés i resultat. A baix, Comença i Cancel·la.](manual/capturas/ca/lotes.png)
@@ -355,6 +365,61 @@ Tercer;8;13
 
 El gràfic s'obre a la seva pròpia finestra, amb l'editor de punts. D'un de desat se'n poden canviar els punts, però no les dades.
 
+## Obrir fitxers de GeoGebra
+Els fitxers `.ggb` s'obren també amb Ctrl+O. Primer un quadre diu què no s'ha pogut importar, si hi ha res. Després s'obre un assistent amb la resta:
+- **Sense funcions**, el de figures. Els elements es poden editar.
+- **Amb funcions**, el de gràfiques, amb 3 funcions com a màxim. Els punts, les rectes i les figures van als mateixos eixos. Al pas Geometria es poden eliminar, però no canviar.
+
+L'escala proposada és «la finestra de GeoGebra», la part del pla que es veia en desar; es pot canviar. D'un lliscador se'n fa servir el valor actual.
+
+Només s'importa el que és visible d'una vista gràfica, la que té més objectes. No s'importen els objectes 3D, els llocs geomètrics, els botons, les caselles ni els angles de més de 180 graus. Tampoc les funcions que són el resultat d'una ordre, les trigonomètriques inverses ni `log(x)` sense base: escriu `ln(x)` o `log(10, x)` a GeoGebra. Compara sempre el resultat amb l'original.
+
+## Revisar la llegibilitat
+El tauler «Revisió de la llegibilitat», a sota de la vista, busca el que es pot confondre al tacte. Es calcula de nou després de cada canvi. Dona una puntuació de 0 a 100 i una llista de troballes: errors, avisos i suggeriments, amb el seu lloc i una proposta.
+
+1. **Recorre les troballes** amb F2 i Maj+F2. La vista les assenyala.
+2. **Aplica la proposta** amb Retorn o amb «Aplicar la proposta». Segons el cas, esborra alguna cosa, amplia, simplifica, canvia les trames o obre el tauler o el diàleg on es resol.
+3. **Desfés-la** amb Ctrl+Z si no et convenç.
+
+En imprimir i en exportar es llegeix la puntuació. «Revisar la llegibilitat» tanca el diàleg sense imprimir ni exportar i torna a les troballes.
+
+A les finestres de gràfiques, figures i gràfics estadístics només s'apliquen els esborraments i el repartiment en diversos fulls. La resta es decideix a l'assistent, en crear el dibuix.
+
+### Perfil de lector
+El perfil diu quant s'exigeix. És el mateix a totes les finestres i es recorda.
+
+| Què es mira | Principiant | Intermedi | Expert |
+|---|---|---|---|
+| Punts buits entre dues línies, com a mínim | 3 | 2 | 2 |
+| Angle entre dues línies, com a mínim | 30 graus | 20 graus | 15 graus |
+| Mida d'un element, com a mínim | 8 mm | 6 mm | 5 mm |
+| Trames diferents, com a màxim | 3 | 4 | 5 |
+| Claus, com a màxim | 8 | 15 | 26 |
+| Elements, com a màxim | 15 | 30 | 50 |
+
+També s'assenyalen els fragments d'1 o 2 punts, les zones saturades de punts i els punts a la vora de la pàgina. Els valors encara no s'han ajustat amb lectors: una puntuació alta no substitueix la prova al tacte.
+
+## Repartir un dibuix en diversos fulls
+Si un dibuix té massa detall per a un full, Ctrl+H (al menú Visualització) l'amplia i el reparteix en diversos. Serveix amb imatges soltes, SVG, gràfiques, figures i gràfics estadístics, però no amb les imatges d'un document ni als lots.
+
+1. **Tria com repartir**: per nombre de fulls, fins a 3 files i 3 columnes, o per escala, del 100 al 300 % de la mida en un full.
+2. **Tria la superposició**, de 0 a 15 mm: la franja que es repeteix en dos fulls veïns per enganxar-los.
+3. **Tria els afegits**: les marques d'unió, el número de cada full i el full guia, que porta el dibuix complet reduït.
+4. **Llegeix el resum i accepta.** Repartir esborra els punts editats a mà, i el programa demana confirmació: fes-ho abans d'editar.
+
+A la vista, Ctrl+AvPàg i Ctrl+RePàg passen d'un full a l'altre. Els talls esquiven les claus, els símbols i els rètols; si no és possible, el programa avisa. Per tornar a un sol full, tria 1 fila i 1 columna.
+
+En imprimir o exportar surten, en aquest ordre, la llegenda o el text, les instruccions de muntatge, la guia i els fulls, d'esquerra a dreta i de dalt a baix.
+
+![Diàleg Repartir en diversos fulls. La llista Repartir segons (el nombre de fulls), els camps Files de fulls (2), Columnes de fulls (2), Escala, desactivat, i Superposició per enganxar (10 mm), i les caselles Marques d'unió, Número a cada full i Full guia amb el dibuix complet, totes tres marcades. A sota, el resum: 4 fulls en 2 files i 2 columnes, més guia i instruccions, i la mida que pot tenir el dibuix. A baix, els botons per acceptar i cancel·lar.](manual/capturas/ca/hojas.png)
+
+### Muntar els fulls
+1. Ordena'ls. La cantonada en forma de L marca la part superior esquerra de cada full i porta a dins el seu número.
+2. Retalla el marge esquerre dels fulls que en tenen un altre a l'esquerra, i el superior dels que en tenen un altre a dalt.
+3. Enganxa cada vora retallada damunt del full veí, de manera que coincideixin les marques d'unió: traços curts, perpendiculars a la vora que comparteixen.
+
+El muntatge encara no s'ha comprovat en paper: prova abans amb 2 fulls.
+
 ## Veure el dibuix en una línia braille
 Ctrl+L obre una finestra amb el dibuix en braille de 8 punts, per llegir-lo a la línia braille sense imprimir. Funciona amb imatges, gràfiques i la imatge d'un document oberta a l'editor. Cada cel·la mostra 2 columnes i 4 files de punts.
 
@@ -387,6 +452,7 @@ Les traduccions les fa liblouis. Revisa sempre un text abans de lliurar-lo.
 | `.bra` | Braille espanyol. La codificació no s'ha comprovat amb un fitxer real: prova-ho abans de fer-lo servir |
 | `.txt` | Braille Unicode (⠁⠃⠉). Només al tractament de textos |
 | `.pdf` | Còpia en tinta, per a qui hi veu. Es fa amb Ctrl+Maj+E o en un lot |
+| `.pdf` per a paper microcapsulat | Dibuix en línies negres per al paper que s'infla amb la calor: mira «Paper microcapsulat» |
 
 En `.brf` i `.bra` les imatges es dibuixen amb cel·les de text i perden detall. Per imprimir una imatge a la Index, fes servir `.ibe` o Ctrl+P. Un `.txt` en braille Unicode no es pot tornar a obrir com a braille.
 
@@ -408,6 +474,24 @@ Les línies de braille canviades a mà i els fitxers `.brf` o `.bra` sense passa
 3. Tria «Mida real» i imprimeix el PDF al 100 %, sense ajustar a la pàgina.
 
 Sense aquestes mesures la còpia pot quedar desplaçada. La superposició encara no s'ha comprovat en paper.
+
+## Paper microcapsulat
+El paper microcapsulat s'infla amb la calor on hi ha tinta negra. «Exportar per a paper microcapsulat», al menú Fitxer, desa un PDF amb el dibuix en línies negres contínues, no en punts, i els textos en braille. Serveix amb imatges, documents, gràfiques, figures, gràfics estadístics i dibuixos en diversos fulls. També és un format dels lots.
+
+| Opció | Què fa |
+|---|---|
+| Paper del PDF | A4 o A3. El dibuix va a mida real: si no hi cap, el programa demana un paper més gran |
+| Gruix de les línies | De 0,5 a 2 mm. Es proposa 1 mm |
+| Text dels rètols de la imatge | En braille dins del gràfic, o en una llegenda a part amb claus. El rètol que no cap a dins porta la seva clau i va a la llegenda |
+| Text en tinta en gris molt clar | Afegeix els textos per a qui hi veu. Es poden inflar una mica |
+
+![Diàleg Exportar per a paper microcapsulat. La llista Paper del PDF (A4), el camp Gruix de les línies (1), la llista Text dels rètols de la imatge (En braille, dins del gràfic) i la casella Text en tinta en gris molt clar, sense marcar. A sota, el recordatori d'imprimir al 100 % amb tòner o tinta amb carboni. A baix, els botons per acceptar i cancel·lar.](manual/capturas/ca/microcapsulado.png)
+
+1. Imprimeix el PDF al 100 %, sense ajustar-lo a la pàgina.
+2. Fes servir tòner o tinta amb carboni: les impressores làser solen servir i moltes d'injecció, no.
+3. Passa el full pel forn, segons les instruccions del seu fabricant.
+
+Els gruixos i les trames encara no s'han comprovat en paper. L'ordre `prueba-microcapsulado` crea un full per comparar-los.
 
 ## Doble cara i numeració de pàgines
 Les dues caselles són al diàleg d'imprimir, i també en exportar un `.ibe` que tingui text. El resum diu quants fulls sortiran.
@@ -464,6 +548,9 @@ Les traduccions al català, basc i gallec estan pendents de revisió per parlant
 | Ctrl+Maj+M | Figura nova |
 | Ctrl+Alt+M | Gràfic estadístic nou |
 | Ctrl+L | Veure en línia braille |
+| F2, Maj+F2 | Troballa següent o anterior de la revisió |
+| Ctrl+H | Repartir en diversos fulls |
+| Ctrl+AvPàg, Ctrl+RePàg | Full següent o anterior |
 | Ctrl+Q | Sortir |
 | F1 | Obrir el manual |
 | Ctrl+Z | Desfer |
@@ -481,15 +568,17 @@ Les traduccions al català, basc i gallec estan pendents de revisió per parlant
 | F6 | Tauler següent |
 | Maj+F6 | Tauler anterior |
 
-La pàgina de calibratge és al menú Fitxer. Esborrar punts aïllats i els modes del ratolí són al menú Edició. Els colors, la lletra i l'indicador de focus es canvien a Accessibilitat, Aparença.
+La pàgina de calibratge i l'exportació per a paper microcapsulat són al menú Fitxer. Esborrar punts aïllats i els modes del ratolí són al menú Edició. Els colors, la lletra i l'indicador de focus es canvien a Accessibilitat, Aparença.
 
-### Als taulers de rètols i regions
+### Als taulers de rètols, regions, elements importats i revisió
 | Tecles | Acció |
 |---|---|
-| F2 a la llista de rètols | Corregir el text |
+| Retorn a la llista de rètols | Corregir el text |
 | Supr a la llista de rètols | Esborrar el rètol |
-| F2 a la llista de regions | Canviar el nom |
+| Retorn a la llista de regions | Canviar el nom |
 | Supr a la llista de regions | Treure la trama |
+| Espai a la llista d'elements importats | Mostrar o amagar |
+| Retorn a la llista de troballes | Aplicar la proposta |
 
 ### A la finestra de la línia braille
 | Tecles | Acció |
@@ -527,6 +616,10 @@ La pàgina de calibratge és al menú Fitxer. Esborrar punts aïllats i els mode
 | Maj+F9 | Sentir l'escombratge de totes les funcions |
 | Esc | Aturar el so |
 | Ctrl+L | Veure en línia braille |
+| F2, Maj+F2 | Troballa següent o anterior de la revisió |
+| Ctrl+H | Repartir en diversos fulls |
+| Ctrl+AvPàg, Ctrl+RePàg | Full següent o anterior |
+| F6 | Canviar entre el dibuix i la revisió |
 | Ctrl+F8, Ctrl+F7, Ctrl+F9 | Apropar, allunyar i ajustar la vista |
 | Ctrl+W | Tancar la finestra |
 
@@ -541,6 +634,10 @@ També serveixen les dreceres d'edició i de lletra de la finestra principal.
 | Ctrl+Maj+E | Exportar la còpia en tinta |
 | Ctrl+P | Imprimir el text i el dibuix |
 | Ctrl+L | Veure en línia braille |
+| F2, Maj+F2 | Troballa següent o anterior de la revisió |
+| Ctrl+H | Repartir en diversos fulls |
+| Ctrl+AvPàg, Ctrl+RePàg | Full següent o anterior |
+| F6 | Canviar entre el dibuix i la revisió |
 | F8, F7, F9 | Apropar, allunyar i ajustar la vista |
 | Ctrl+W | Tancar la finestra |
 
@@ -614,7 +711,7 @@ El diàleg d'imprimir té «Model d'impressora». Cada cua del Windows recorda e
 
 Les gràfiques i els dibuixos van sempre en fulls solts. El plegat en Z i el quadernet no s'han provat en cap model. El `.ibe` exportat i l'ordre `imprimir` fan servir fulls solts.
 
-![Diàleg d'imprimir. A dalt, el resum: impressora Everest-D V5, paper A4 vertical i 2 pàgines en 2 fulls. A sota, les caselles Doble cara i Numerar pàgines, les llistes Model d'impressora (Everest-D V5), Enquadernació del text (Fulls solts) i Envia per (fitxer .prn), el camp Fitxer i els botons per enviar i cancel·lar.](manual/capturas/ca/imprimir.png)
+![Diàleg d'imprimir. A dalt, el resum: llegibilitat 70, amb 2 errors, impressora Everest-D V5, paper A4 vertical i 2 pàgines en 2 fulls. A sota, el botó Revisar la llegibilitat, les caselles Doble cara i Numerar pàgines, les llistes Model d'impressora (Everest-D V5), Enquadernació del text (Fulls solts) i Envia per (fitxer .prn), el camp Fitxer i els botons per enviar i cancel·lar.](manual/capturas/ca/imprimir.png)
 
 ## Calibratge
 Fes-lo la primera vegada i cada vegada que canviïs de paper.
@@ -650,26 +747,30 @@ El programa explica què ha passat i què pots fer. Els detalls tècnics queden 
 A la carpeta del programa (les ordres i les seves opcions són en castellà):
 ```powershell
 .\imabraille-consola.exe convertir dibujo.png --preajuste dibujo --papel A4 --distancia 2.0 --salida dibujo.prn
+.\imabraille-consola.exe convertir mapa.svg --papel A3 --distancia 2.5 --salida mapa.prn
 .\imabraille-consola.exe convertir apunts.docx --tabla catalan --papel A4 --salida apunts.ibe
 .\imabraille-consola.exe lote "C:\Apunts" --formato ibe --salida "C:\Apunts\braille"
 .\imabraille-consola.exe lote "C:\Apunts" --formato pdf --salida "C:\Apunts\tinta"
+.\imabraille-consola.exe lote "C:\Apunts" --formato micro --salida "C:\Apunts\micro"
 .\imabraille-consola.exe grafica "x^3-3x" --rango -3 3 -5 5 --salida cubica.ibe --tinta cubica.png
 .\imabraille-consola.exe grafica "x^2 si x<0" "x+1 si x>=0" --salida trossos.ibe
 .\imabraille-consola.exe calibrar --papel A4 --distancia 2.0 --salida calibratge.prn
 .\imabraille-consola.exe prueba-mixta --salida mixta.ibe
 .\imabraille-consola.exe prueba-claves --salida claus.ibe
 .\imabraille-consola.exe prueba-doble-cara --salida doble.ibe
+.\imabraille-consola.exe prueba-hojas --salida fulls.ibe
+.\imabraille-consola.exe prueba-microcapsulado --salida micro.pdf
 .\imabraille-consola.exe impresoras
 .\imabraille-consola.exe imprimir dibujo.prn --cola "Nom de la impressora"
 ```
 A `grafica`, cada tram va entre cometes amb la seva condició: `x<0`, `x>=2` o `0<=x<2`. Sense `--rango`, la finestra es tria sola.
 
-A `lote`, `--subcarpetas` inclou les subcarpetes. Ctrl+C el cancel·la. El codi de sortida és 0 si tot ha anat bé, 1 si ha fallat algun fitxer i 2 si s'ha cancel·lat o no ha pogut començar.
+A `lote`, `--subcarpetas` inclou les subcarpetes. Els `.ggb` només es converteixen amb `lote`, no amb `convertir`. Ctrl+C el cancel·la. El codi de sortida és 0 si tot ha anat bé, 1 si ha fallat algun fitxer i 2 si s'ha cancel·lat o no ha pogut començar.
 
 L'extensió de `--salida` tria el format d'un document o d'una gràfica: `.ibe`, `.brf` o `.bra`. Les taules són `espanol`, `contraido`, `catalan`, `euskera` i `gallego`. `imprimir` demana confirmació abans d'enviar. L'ajuda de cada ordre es demana amb `--help`.
 
 ## Llicències
-ImaBraille tradueix amb liblouis 3.40.0, biblioteca lliure amb llicència LGPL 2.1 o posterior. El so fa servir sounddevice i PortAudio, i el reconeixement de text fa servir pywinrt, tots tres amb llicència MIT. Els fulls de càlcul es llegeixen amb openpyxl, amb llicència MIT, i la còpia en tinta fa servir reportlab, amb llicència BSD. Els avisos i les llicències són a la carpeta `licencias`.
+ImaBraille tradueix amb liblouis 3.40.0, biblioteca lliure amb llicència LGPL 2.1 o posterior. El so fa servir sounddevice i PortAudio, i el reconeixement de text fa servir pywinrt, tots tres amb llicència MIT. Els fulls de càlcul es llegeixen amb openpyxl i els dibuixos SVG, amb svgelements, tots dos amb llicència MIT. La còpia en tinta i el PDF per a paper microcapsulat fan servir reportlab, amb llicència BSD. Els avisos i les llicències són a la carpeta `licencias`.
 
 ## Glossari
 Els termes que fa servir el programa en els quatre idiomes. Les columnes de basc i gallec són propostes pendents de revisió.

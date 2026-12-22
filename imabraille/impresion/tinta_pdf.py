@@ -31,7 +31,7 @@ from imabraille.nucleo.documento_braille import (
     PaginaTexto,
     comprobar_documento,
 )
-from imabraille.nucleo.imagen import decodificar_imagen, encajar
+from imabraille.nucleo.imagen import Encaje, decodificar_imagen, encajar
 from imabraille.nucleo.pagina import FORMATOS, Pagina
 from imabraille.nucleo.serializacion import escribir_seguro
 
@@ -106,6 +106,12 @@ def _lineas_con_texto(hoja: PaginaTexto) -> list[tuple[LineaBraille, str]]:
     return list(zip(hoja.lineas, textos, strict=True))
 
 
+def texto_para_helvetica(texto: str) -> str:
+    """En un renglón y sin la ele con punto de liblouis ni letras descompuestas, que no tiene."""
+    texto = unicodedata.normalize("NFC", texto).replace("ŀ", "l·").replace("Ŀ", "L·")
+    return " ".join(texto.split())
+
+
 class _Hoja:
     """Dibuja una página. (`_x0`, `_y0`) es el centro del primer punto de la hoja braille."""
 
@@ -151,14 +157,15 @@ class _Hoja:
     def grafica(self, hoja: PaginaGrafica) -> None:
         """Imagen atenuada, si se pide, puntos y rótulos en su sitio."""
         imagen = decodificar_imagen(hoja.imagen, "imagen original") if hoja.imagen else None
+        encaje = None if imagen is None else hoja.encaje or encajar(
+            imagen.shape[1], imagen.shape[0], self._pagina)
         if imagen is not None and self._ajustes.imagen:
-            self._imagen(imagen)
+            self._imagen(imagen, encaje)
         for fila, columna in np.argwhere(hoja.malla.matriz).tolist():
             x, y = hoja.malla.punto_a_mm(fila, columna)
             self._punto(self._x0 + x, self._y0 + y)
         if imagen is None:
             return
-        encaje = encajar(imagen.shape[1], imagen.shape[0], self._pagina)
         for rotulo in hoja.rotulos:
             x, y = encaje.a_mm(*rotulo.rectangulo.centro)
             base = _BASE_CON_CLAVE_MM if rotulo.clave else _BASE_SIN_CLAVE_MM
@@ -174,9 +181,7 @@ class _Hoja:
 
     def _escribir(self, texto: str, x: float, base: float, centrado: bool = False) -> None:
         """Escribe sin salir de la hoja. En espejo, el texto acaba donde empieza el braille."""
-        # Helvetica no tiene la ele con punto que da liblouis en catalán, ni letras descompuestas.
-        texto = unicodedata.normalize("NFC", texto).replace("ŀ", "l·").replace("Ŀ", "L·")
-        texto = " ".join(texto.split())
+        texto = texto_para_helvetica(texto)
         lienzo, ancho = self._lienzo, self._lienzo.stringWidth(texto, _LETRA, _LETRA_MM)
         izquierda = self._x(x)
         if centrado:
@@ -188,8 +193,7 @@ class _Hoja:
         lienzo.setFont(_LETRA, _LETRA_MM)
         lienzo.drawString(izquierda, max(self._pagina.alto_mm - base, _LETRA_MM / 4), texto)
 
-    def _imagen(self, imagen: np.ndarray) -> None:
-        encaje = encajar(imagen.shape[1], imagen.shape[0], self._pagina)
+    def _imagen(self, imagen: np.ndarray, encaje: Encaje) -> None:
         if self._ajustes.espejo:
             imagen = imagen[:, ::-1]
         clara = np.rint(imagen * (1 - _ATENUACION) + 255 * _ATENUACION).astype(np.uint8)

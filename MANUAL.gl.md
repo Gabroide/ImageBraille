@@ -7,17 +7,17 @@ ImaBraille converte as liñas dunha imaxe en puntos braille e imprímeos nunha I
 ## Abrir o programa
 Abre `ImaBraille.exe`. Debe estar no seu cartafol, xunto a `_internal`: non movas o ficheiro solto.
 
-Cunha imaxe, a xanela ten cinco paneis: opcións, liñas, rótulos, rexións e vista. Pasa dun a outro con F6 e Maiús+F6. A barra de estado mostra cada aviso.
+Cunha imaxe, a xanela ten seis paneis: opcións, liñas, rótulos, rexións, vista e revisión de lexibilidade. Pasa dun a outro con F6 e Maiús+F6. A barra de estado mostra cada aviso.
 
-![Xanela principal cunha imaxe aberta. Á esquerda, o panel de opcións: papel A4 vertical, marxe de 10 mm, distancia de 2 mm, preaxuste Debuxo de liñas e opcións de detección. No centro, o panel de liñas con 4 liñas activadas e, debaixo, o de rótulos co rótulo a: CASA. Á dereita, o panel de rexións con 3 rexións e a vista de puntos co debuxo dunha casa. A barra de estado di que a detección rematou.](manual/capturas/gl/principal.png)
+![Xanela principal cunha imaxe aberta. Á esquerda, o panel de opcións: papel A4 vertical, marxe de 10 mm, distancia de 2 mm, preaxuste Debuxo de liñas e opcións de detección. No centro, o panel de liñas con 4 liñas activadas e, debaixo, o de rótulos co rótulo a: CASA. Á dereita, o panel de rexións con 3 rexións e a vista de puntos co debuxo dunha casa; debaixo da vista, o panel de revisión di: Lexibilidade 70, 2 erros. A barra de estado di que a detección rematou.](manual/capturas/gl/principal.png)
 
 ## Uso paso a paso
-1. **Abre unha imaxe** con Ctrl+O (PNG, JPG, BMP, TIFF ou WebP). Funcionan mellor os debuxos de liñas escuras sobre fondo claro.
+1. **Abre unha imaxe** con Ctrl+O (PNG, JPG, BMP, TIFF ou WebP). Tamén abre debuxos `.svg` e ficheiros `.ggb` de GeoGebra: mira as súas seccións. Funcionan mellor os debuxos de liñas escuras sobre fondo claro.
 2. **Escolle o papel** no panel de opcións: tamaño, orientación, marxe e distancia entre puntos. Faino antes de editar: cambialo despois borra os puntos editados a man, e o programa pide confirmación.
 3. **Escolle un preaxuste**. O cálculo comeza só tras cada cambio. A barra de estado avisa ao rematar.
 4. **Revisa as liñas** no panel de liñas. Cada fila di número, orientación, lonxitude, cor e se está activada; se non o está, di por que. Con Espazo activas ou desactivas a liña escollida. O que decidas a man manda sobre os filtros; «Quitar axustes manuais» anúlao.
 5. **Revisa os rótulos e as rexións**, se os hai: mira as dúas seccións seguintes.
-6. **Edita os puntos** na vista: move o cursor coas frechas e pon ou quita puntos con Espazo.
+6. **Edita os puntos** na vista: move o cursor coas frechas e pon ou quita puntos con Espazo. Con F2 percórrese o que se pode ler mal: mira «Revisar a lexibilidade».
 7. **Garda o proxecto** con Ctrl+S. Conserva a imaxe, as opcións, os rótulos, as tramas e a edición, pero non o historial de desfacer.
 8. **Imprime** con Ctrl+P. Le o resumo, escolle por onde enviar, as copias e os impactos, e preme Enviar. Con Ctrl+Maiús+X expórtase sen imprimir: mira «Formatos de exportación».
 
@@ -26,7 +26,7 @@ Ao abrir unha imaxe, o programa busca o texto que contén co recoñecemento de t
 
 O recoñecemento equivócase: **revisa sempre a lista** do panel de rótulos. Cada fila di a clave, o texto, onde está, a confianza e se se omite do debuxo. A confianza é unha estimación do programa.
 
-- **Corrixir o texto**: F2.
+- **Corrixir o texto**: Intro.
 - **Borrar un rótulo**: Supr. O que haxa na súa zona volve detectarse como liñas. Serve para quitar os falsos.
 - **Engadir un que falta**: na vista, leva o cursor ao seu sitio ou selecciona a zona con Maiús e as frechas. Despois preme «Engadir na posición marcada».
 - **Debuxar como liñas**: o rótulo debúxase con puntos, sen clave nin lenda.
@@ -55,7 +55,7 @@ Unha rexión é unha zona pechada polas liñas do debuxo, como un país nun mapa
 
 1. Escolle unha rexión na lista: a vista resáltaa.
 2. Escolle a súa trama. Supr quítaa.
-3. Cambia o nome con F2. Se hai un rótulo dentro, a rexión xa leva o seu texto; co nome baleiro vólvese a el.
+3. Cambia o nome con Intro. Se hai un rótulo dentro, a rexión xa leva o seu texto; co nome baleiro vólvese a el.
 
 «Asignar tramas automaticamente» dá unha trama ás rexións que non a teñen, distinta da das súas veciñas, e deixa sen ela as pequenas.
 
@@ -71,6 +71,16 @@ A trama deixa unha marxe baleira xunto ás liñas e ás claves, para que se siga
 O programa avisa se dúas rexións veciñas levan a mesma trama, se hai máis de 5 distintas ou se unha rexión é demasiado pequena. Se unha zona non aparece na lista, o seu contorno está aberto: actívao no panel de liñas ou proba outro preaxuste.
 
 Os rótulos e as tramas só funcionan con imaxes soltas, non coas dun documento nin coa orde `convertir`.
+
+## Abrir debuxos SVG
+Un SVG garda liñas, non píxeles. O programa usa as do ficheiro, sen detectalas. Ábrese con Ctrl+O, como unha imaxe: os seus textos pasan a ser rótulos.
+
+Aparece un panel máis, o de elementos importados, cos avisos, as capas e as liñas de cada unha:
+- **Agochar ou mostrar** unha capa ou unha liña: Espazo. Agochar unha capa non quita os seus textos: bórraos no panel de rótulos.
+- **«Poñer as tramas dos recheos»** dá unha trama a cada cor de recheo; o branco queda sen trama. Substitúe os nomes e as tramas que xa teñan as rexións, e o programa pide confirmación.
+- **«Tamaño real»** debuxa o SVG coas súas medidas. Só serve se o ficheiro as dá en milímetros, centímetros, polgadas ou puntos e se cabe no papel. Cambialo borra os puntos editados a man.
+
+Os avisos din o que cambia. As liñas descontinuas debúxanse continuas. Os recortes, as máscaras, os filtros e as puntas de frecha ignóranse, e tamén o que queda fóra da folla. Nas imaxes incluídas dentro do ficheiro detéctanse as liñas como en calquera outra; as ligadas non se cargan.
 
 ## Cargar un documento
 Serven `.docx`, `.odt`, `.pdf` (tamén escaneados), `.txt` e `.html`. Os `.doc` e `.rtf` gárdanse antes como `.docx`.
@@ -117,14 +127,14 @@ Se usas o código fonte, instala ademais o paquete con `pip install -e ".[ocr]"`
 
 1. Preme «Escoller cartafol» ou «Escoller ficheiros». «Incluír subcartafoles» busca tamén dentro deles. A lista mostra o que se converterá.
 2. Comproba o cartafol de saída. Proponse `braille`, dentro do cartafol escollido.
-3. Escolle o papel, o preaxuste, a táboa braille dos documentos e o formato: `.ibe`, `.brf`, `.bra` ou `.pdf`, que é a copia en tinta.
+3. Escolle o papel, o preaxuste, a táboa braille dos documentos e o formato: `.ibe`, `.brf`, `.bra` ou un dos dous `.pdf`: a copia en tinta ou o PDF para papel microcapsulado, que usa as últimas opcións do seu diálogo.
 4. Preme Comezar. O programa di cada ficheiro que remata. Cancelar ou Esc paran o lote e conservan o xa convertido.
 5. Ao rematar, le o resultado. Desde aí ábrese o cartafol de saída, vese o informe e imprímese todo.
 
 - **Se un ficheiro falla**, o lote segue co seguinte. O informe, `informe_lote.txt`, di a causa e os avisos de cada un.
 - **Nunca se substitúe un ficheiro**: se o nome xa existe, o novo leva un número.
 - **Todo se garda nun só cartafol**, tamén o que estaba en subcartafoles.
-- **Non se buscan rótulos nin se poñen tramas.** Para iso, abre a imaxe solta.
+- **Non se buscan rótulos nin se poñen tramas.** Para iso, abre a imaxe solta. Os textos dun SVG si levan clave e lenda.
 - **Para ter o braille e a copia en tinta**, fai dous lotes: un en `.ibe` e outro en `.pdf`.
 
 ![Diálogo Converter por lotes. Á esquerda, os botóns para escoller o cartafol e os ficheiros, a caixa Incluír subcartafoles, a lista de ficheiros que se converterán, aínda baleira, e o cartafol de saída. Á dereita, papel, orientación, marxe, distancia, preaxuste, táboa braille dos documentos, formato de saída (.ibe), progreso e resultado. Abaixo, Comezar e Cancelar.](manual/capturas/gl/lotes.png)
@@ -355,6 +365,61 @@ Terceiro;8;13
 
 O gráfico ábrese na súa propia xanela, co editor de puntos. Dun gardado pódense cambiar os puntos, pero non os datos.
 
+## Abrir ficheiros de GeoGebra
+Os ficheiros `.ggb` ábrense tamén con Ctrl+O. Primeiro un cadro di que non se puido importar, se hai algo. Despois ábrese un asistente co demais:
+- **Sen funcións**, o de figuras. Os elementos pódense editar.
+- **Con funcións**, o de gráficas, con 3 funcións como máximo. Os puntos, as rectas e as figuras van nos mesmos eixes. No paso Xeometría pódense eliminar, pero non cambiar.
+
+A escala proposta é «a xanela de GeoGebra», a parte do plano que se vía ao gardar; pódese cambiar. Dun esvarador úsase o seu valor actual.
+
+Só se importa o visible dunha vista gráfica, a que ten máis obxectos. Non se importan os obxectos 3D, os lugares xeométricos, os botóns, as caixas de verificación nin os ángulos de máis de 180 graos. Tampouco as funcións que son o resultado dun comando, as trigonométricas inversas nin `log(x)` sen base: escribe `ln(x)` ou `log(10, x)` en GeoGebra. Compara sempre o resultado co orixinal.
+
+## Revisar a lexibilidade
+O panel «Revisión de lexibilidade», debaixo da vista, busca o que se pode confundir ao tacto. Calcúlase de novo tras cada cambio. Dá unha puntuación de 0 a 100 e unha lista de achados: erros, avisos e suxestións, co seu sitio e unha proposta.
+
+1. **Percorre os achados** con F2 e Maiús+F2. A vista sinala cada un.
+2. **Aplica a proposta** con Intro ou con «Aplicar a proposta». Segundo o caso, borra algo, amplía, simplifica, cambia as tramas ou abre o panel ou o diálogo onde se resolve.
+3. **Desfaina** con Ctrl+Z se non te convence.
+
+Ao imprimir e ao exportar lese a puntuación. «Revisar a lexibilidade» pecha o diálogo sen imprimir nin exportar e volve aos achados.
+
+Nas xanelas de gráficas, figuras e gráficos estatísticos só se aplican os borrados e a repartición en varias follas. O demais decídese no seu asistente, ao crear o debuxo.
+
+### Perfil de lector
+O perfil di canto se esixe. É o mesmo en todas as xanelas e lémbrase.
+
+| Que se mira | Principiante | Intermedio | Experto |
+|---|---|---|---|
+| Puntos baleiros entre dúas liñas, como mínimo | 3 | 2 | 2 |
+| Ángulo entre dúas liñas, como mínimo | 30 graos | 20 graos | 15 graos |
+| Tamaño dun elemento, como mínimo | 8 mm | 6 mm | 5 mm |
+| Tramas distintas, como máximo | 3 | 4 | 5 |
+| Claves, como máximo | 8 | 15 | 26 |
+| Elementos, como máximo | 15 | 30 | 50 |
+
+Tamén se sinalan os fragmentos de 1 ou 2 puntos, as zonas saturadas de puntos e os puntos no bordo da páxina. Os valores aínda non se axustaron con lectores: unha puntuación alta non substitúe a proba ao tacto.
+
+## Repartir un debuxo en varias follas
+Se un debuxo ten demasiado detalle para unha folla, Ctrl+H (no menú Ver) amplíao e repárteo en varias. Serve con imaxes soltas, SVG, gráficas, figuras e gráficos estatísticos, pero non coas imaxes dun documento nin nos lotes.
+
+1. **Escolle como repartir**: por número de follas, ata 3 filas e 3 columnas, ou por escala, do 100 ao 300 % do tamaño nunha folla.
+2. **Escolle a superposición**, de 0 a 15 mm: a franxa que se repite en dúas follas veciñas para pegalas.
+3. **Escolle os engadidos**: as marcas de unión, o número de cada folla e a folla guía, que leva o debuxo completo reducido.
+4. **Le o resumo e acepta.** Repartir borra os puntos editados a man, e o programa pide confirmación: faino antes de editar.
+
+Na vista, Ctrl+AvPáx e Ctrl+RePáx pasan dunha folla a outra. Os cortes esquivan as claves, os símbolos e os rótulos; se non é posible, o programa avisa. Para volver a unha soa folla, escolle 1 fila e 1 columna.
+
+Ao imprimir ou exportar saen, nesta orde, a lenda ou o texto, as instrucións de montaxe, a guía e as follas, de esquerda a dereita e de arriba abaixo.
+
+![Diálogo Repartir en varias follas. A lista Repartir segundo (o número de follas), os campos Filas de follas (2), Columnas de follas (2), Escala, desactivado, e Superposición para pegar (10 mm), e as caixas Marcas de unión, Número en cada folla e Folla guía co debuxo completo, as tres marcadas. Debaixo, o resumo: 4 follas en 2 filas e 2 columnas, máis guía e instrucións, e o tamaño que pode ter o debuxo. Abaixo, Aceptar e Cancelar.](manual/capturas/gl/hojas.png)
+
+### Montar as follas
+1. Ordénaas. A esquina en forma de L marca a parte superior esquerda de cada folla e leva dentro o seu número.
+2. Recorta a marxe esquerda das follas que teñen outra á súa esquerda, e a superior das que teñen outra arriba.
+3. Pega cada bordo recortado enriba da folla veciña, de xeito que coincidan as marcas de unión: trazos curtos, perpendiculares ao bordo que comparten.
+
+A montaxe aínda non se comprobou en papel: proba antes con 2 follas.
+
 ## Ver o debuxo nunha liña braille
 Ctrl+L abre unha xanela co debuxo en braille de 8 puntos, para lelo na liña braille sen imprimir. Funciona con imaxes, gráficas e a imaxe dun documento aberta no editor. Cada cela mostra 2 columnas e 4 filas de puntos.
 
@@ -387,6 +452,7 @@ As traducións faias liblouis. Revisa sempre un texto antes de entregalo.
 | `.bra` | Braille español. A codificación non se comprobou cun ficheiro real: próbao antes de usalo |
 | `.txt` | Braille Unicode (⠁⠃⠉). Só no tratamento de textos |
 | `.pdf` | Copia en tinta, para quen ve. Faise con Ctrl+Maiús+E ou nun lote |
+| `.pdf` para papel microcapsulado | Debuxo en liñas negras para o papel que se incha coa calor: mira «Papel microcapsulado» |
 
 En `.brf` e `.bra` as imaxes debúxanse con celas de texto e perden detalle. Para imprimir unha imaxe na Index, usa `.ibe` ou Ctrl+P. Un `.txt` en braille Unicode non se pode volver abrir como braille.
 
@@ -408,6 +474,24 @@ As liñas de braille cambiadas a man e os ficheiros `.brf` ou `.bra` sen pasar a
 3. Escolle «Tamaño real» e imprime o PDF ao 100 %, sen axustar á páxina.
 
 Sen esas medidas a copia pode quedar desprazada. A superposición aínda non se comprobou en papel.
+
+## Papel microcapsulado
+O papel microcapsulado ínchase coa calor onde hai tinta negra. «Exportar para papel microcapsulado», no menú Ficheiro, garda un PDF co debuxo en liñas negras continuas, non en puntos, e os textos en braille. Serve con imaxes, documentos, gráficas, figuras, gráficos estatísticos e debuxos en varias follas. Tamén é un formato dos lotes.
+
+| Opción | Que fai |
+|---|---|
+| Papel do PDF | A4 ou A3. O debuxo vai a tamaño real: se non cabe, o programa pide un papel maior |
+| Grosor das liñas | De 0,5 a 2 mm. Proponse 1 mm |
+| Texto dos rótulos da imaxe | En braille dentro do gráfico, ou nunha lenda á parte con claves. O rótulo que non cabe dentro leva a súa clave e vai na lenda |
+| Texto en tinta en gris moi claro | Engade os textos para quen ve. Poden incharse algo |
+
+![Diálogo Exportar para papel microcapsulado. A lista Papel do PDF (A4), o campo Grosor das liñas (1), a lista Texto dos rótulos da imaxe (En braille, dentro do gráfico) e a caixa Texto en tinta en gris moi claro, sen marcar. Debaixo, o recordatorio de imprimir ao 100 % con tóner ou tinta con carbono. Abaixo, Aceptar e Cancelar.](manual/capturas/gl/microcapsulado.png)
+
+1. Imprime o PDF ao 100 %, sen axustalo á páxina.
+2. Usa tóner ou tinta con carbono: as impresoras láser adoitan servir e moitas de inxección, non.
+3. Pasa a folla polo forno, segundo as instrucións do seu fabricante.
+
+Os grosores e as tramas aínda non se comprobaron en papel. A orde `prueba-microcapsulado` crea unha folla para comparalos.
 
 ## Dobre cara e numeración de páxinas
 As dúas caixas están no diálogo de imprimir, e tamén ao exportar un `.ibe` que teña texto. O resumo di cantas follas sairán.
@@ -464,6 +548,9 @@ As traducións ao catalán, éuscaro e galego están pendentes de revisión por 
 | Ctrl+Maiús+M | Nova figura |
 | Ctrl+Alt+M | Novo gráfico estatístico |
 | Ctrl+L | Ver en liña braille |
+| F2, Maiús+F2 | Achado seguinte ou anterior da revisión |
+| Ctrl+H | Repartir en varias follas |
+| Ctrl+AvPáx, Ctrl+RePáx | Folla seguinte ou anterior |
 | Ctrl+Q | Saír |
 | F1 | Abrir o manual |
 | Ctrl+Z | Desfacer |
@@ -481,15 +568,17 @@ As traducións ao catalán, éuscaro e galego están pendentes de revisión por 
 | F6 | Panel seguinte |
 | Maiús+F6 | Panel anterior |
 
-A páxina de calibración está no menú Ficheiro. Borrar puntos illados e os modos do rato están no menú Edición. As cores, a letra e o indicador de foco cámbianse en Accesibilidade, Aparencia.
+A páxina de calibración e a exportación para papel microcapsulado están no menú Ficheiro. Borrar puntos illados e os modos do rato están no menú Edición. As cores, a letra e o indicador de foco cámbianse en Accesibilidade, Aparencia.
 
-### Nos paneis de rótulos e rexións
+### Nos paneis de rótulos, rexións, elementos importados e revisión
 | Teclas | Acción |
 |---|---|
-| F2 na lista de rótulos | Corrixir o texto |
+| Intro na lista de rótulos | Corrixir o texto |
 | Supr na lista de rótulos | Borrar o rótulo |
-| F2 na lista de rexións | Cambiar o nome |
+| Intro na lista de rexións | Cambiar o nome |
 | Supr na lista de rexións | Quitar a trama |
+| Espazo na lista de elementos importados | Mostrar ou agochar |
+| Intro na lista de achados | Aplicar a proposta |
 
 ### Na xanela da liña braille
 | Teclas | Acción |
@@ -527,6 +616,10 @@ A páxina de calibración está no menú Ficheiro. Borrar puntos illados e os mo
 | Maiús+F9 | Oír o varrido de todas as funcións |
 | Esc | Parar o son |
 | Ctrl+L | Ver en liña braille |
+| F2, Maiús+F2 | Achado seguinte ou anterior da revisión |
+| Ctrl+H | Repartir en varias follas |
+| Ctrl+AvPáx, Ctrl+RePáx | Folla seguinte ou anterior |
+| F6 | Cambiar entre o debuxo e a revisión |
 | Ctrl+F8, Ctrl+F7, Ctrl+F9 | Achegar, afastar e axustar a vista |
 | Ctrl+W | Pechar a xanela |
 
@@ -541,6 +634,10 @@ Serven tamén os atallos de edición e letra da xanela principal.
 | Ctrl+Maiús+E | Exportar a copia en tinta |
 | Ctrl+P | Imprimir o texto e o debuxo |
 | Ctrl+L | Ver en liña braille |
+| F2, Maiús+F2 | Achado seguinte ou anterior da revisión |
+| Ctrl+H | Repartir en varias follas |
+| Ctrl+AvPáx, Ctrl+RePáx | Folla seguinte ou anterior |
+| F6 | Cambiar entre o debuxo e a revisión |
 | F8, F7, F9 | Achegar, afastar e axustar a vista |
 | Ctrl+W | Pechar a xanela |
 
@@ -614,7 +711,7 @@ O diálogo de imprimir ten «Modelo de impresora». Cada cola de Windows lembra 
 
 As gráficas e os debuxos van sempre en follas soltas. O pregado en Z e o caderno non se probaron en ningún modelo. O `.ibe` exportado e a orde `imprimir` usan follas soltas.
 
-![Diálogo de imprimir. Arriba, o resumo: impresora Everest-D V5, papel A4 vertical e 2 páxinas en 2 follas. Debaixo, as caixas Dobre cara e Numerar páxinas, as listas Modelo de impresora (Everest-D V5), Encadernación do texto (Follas soltas) e Enviar por (ficheiro .prn), o campo Ficheiro e os botóns Enviar e Cancelar.](manual/capturas/gl/imprimir.png)
+![Diálogo de imprimir. Arriba, o resumo: lexibilidade 70, con 2 erros, impresora Everest-D V5, papel A4 vertical e 2 páxinas en 2 follas. Debaixo, o botón Revisar a lexibilidade, as caixas Dobre cara e Numerar páxinas, as listas Modelo de impresora (Everest-D V5), Encadernación do texto (Follas soltas) e Enviar por (ficheiro .prn), o campo Ficheiro e os botóns Enviar e Cancelar.](manual/capturas/gl/imprimir.png)
 
 ## Calibración
 Faina a primeira vez e cada vez que cambies de papel.
@@ -650,26 +747,30 @@ O programa explica que pasou e que podes facer. Os detalles técnicos quedan en 
 No cartafol do programa (as ordes e as súas opcións están en castelán):
 ```powershell
 .\imabraille-consola.exe convertir dibujo.png --preajuste dibujo --papel A4 --distancia 2.0 --salida debuxo.prn
+.\imabraille-consola.exe convertir mapa.svg --papel A3 --distancia 2.5 --salida mapa.prn
 .\imabraille-consola.exe convertir apuntamentos.docx --tabla gallego --papel A4 --salida apuntamentos.ibe
 .\imabraille-consola.exe lote "C:\Apuntamentos" --formato ibe --salida "C:\Apuntamentos\braille"
 .\imabraille-consola.exe lote "C:\Apuntamentos" --formato pdf --salida "C:\Apuntamentos\tinta"
+.\imabraille-consola.exe lote "C:\Apuntamentos" --formato micro --salida "C:\Apuntamentos\micro"
 .\imabraille-consola.exe grafica "x^3-3x" --rango -3 3 -5 5 --salida cubica.ibe --tinta cubica.png
 .\imabraille-consola.exe grafica "x^2 si x<0" "x+1 si x>=0" --salida anacos.ibe
 .\imabraille-consola.exe calibrar --papel A4 --distancia 2.0 --salida calibracion.prn
 .\imabraille-consola.exe prueba-mixta --salida mixta.ibe
 .\imabraille-consola.exe prueba-claves --salida claves.ibe
 .\imabraille-consola.exe prueba-doble-cara --salida dobre.ibe
+.\imabraille-consola.exe prueba-hojas --salida follas.ibe
+.\imabraille-consola.exe prueba-microcapsulado --salida micro.pdf
 .\imabraille-consola.exe impresoras
 .\imabraille-consola.exe imprimir debuxo.prn --cola "Nome da impresora"
 ```
 En `grafica`, cada tramo vai entre comiñas coa súa condición: `x<0`, `x>=2` ou `0<=x<2`. Sen `--rango`, a xanela escóllese soa.
 
-En `lote`, `--subcarpetas` inclúe os subcartafoles. Ctrl+C cancélao. O código de saída é 0 se todo foi ben, 1 se fallou algún ficheiro e 2 se se cancelou ou non puido comezar.
+En `lote`, `--subcarpetas` inclúe os subcartafoles. Os `.ggb` só se converten con `lote`, non con `convertir`. Ctrl+C cancélao. O código de saída é 0 se todo foi ben, 1 se fallou algún ficheiro e 2 se se cancelou ou non puido comezar.
 
 A extensión de `--salida` escolle o formato dun documento ou dunha gráfica: `.ibe`, `.brf` ou `.bra`. As táboas son `espanol`, `contraido`, `catalan`, `euskera` e `gallego`. `imprimir` pide confirmación antes de enviar. A axuda de cada orde pídese con `--help`.
 
 ## Licenzas
-ImaBraille traduce con liblouis 3.40.0, biblioteca libre con licenza LGPL 2.1 ou posterior. O son usa sounddevice e PortAudio, e o recoñecemento de texto usa pywinrt, os tres con licenza MIT. As follas de cálculo lense con openpyxl, con licenza MIT, e a copia en tinta usa reportlab, con licenza BSD. Os avisos e as licenzas están no cartafol `licencias`.
+ImaBraille traduce con liblouis 3.40.0, biblioteca libre con licenza LGPL 2.1 ou posterior. O son usa sounddevice e PortAudio, e o recoñecemento de texto usa pywinrt, os tres con licenza MIT. As follas de cálculo lense con openpyxl e os debuxos SVG, con svgelements, os dous con licenza MIT. A copia en tinta e o PDF para papel microcapsulado usan reportlab, con licenza BSD. Os avisos e as licenzas están no cartafol `licencias`.
 
 ## Glosario
 Os termos que usa o programa nos catro idiomas. As columnas de éuscaro e galego son propostas pendentes de revisión.

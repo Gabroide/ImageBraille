@@ -1,4 +1,4 @@
-"""Diálogos comunes para elegir archivos y explicar sus errores."""
+"""Diálogos comunes: elegir archivos, explicar sus errores y confirmar que se pierden ediciones."""
 
 from collections.abc import Sequence
 from pathlib import Path
@@ -7,6 +7,7 @@ import wx
 
 from imabraille.i18n import _, traducir
 from imabraille.impresion.exportadores import Formato, completar_ruta
+from imabraille.nucleo.edicion import CapaEdicion
 from imabraille.nucleo.errores import explicar_archivo
 from imabraille.nucleo.proyecto import EXTENSION
 
@@ -51,6 +52,15 @@ def elegir_exportacion(
     ) != wx.YES:
         return None
     return ruta, formato
+
+
+def confirmar_perder_edicion(padre: wx.Window, edicion: CapaEdicion) -> bool:
+    """Pregunta, si hay puntos editados a mano, antes de un cambio que los borra."""
+    if not (edicion.borrados or edicion.anadidos):
+        return True
+    return wx.MessageBox(
+        _("Cambiar el papel, la distancia o el tamaño borra los puntos editados a mano. ¿Continuar?"),
+        _("Confirmar"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING, padre) == wx.YES
 
 
 def mostrar_error(padre: wx.Window, titulo: str, error: Exception) -> None:

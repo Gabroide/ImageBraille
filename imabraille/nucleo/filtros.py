@@ -40,6 +40,8 @@ class OpcionesFiltro:
     colores: frozenset[Color] = field(default_factory=lambda: frozenset(Color))
     situacion: Situacion = Situacion.TODAS
     tolerancia_mm: float = 0.0
+    # Son del dibujo y no de las opciones: las guarda el proyecto, no la configuración.
+    capas_ocultas: frozenset[str] = field(default=frozenset(), metadata={"guardar": False})
 
     def __post_init__(self) -> None:
         if self.longitud_min_mm < 0 or self.tolerancia_mm < 0:
@@ -122,6 +124,8 @@ def motivo_descarte(
     manual = (manuales or {}).get(linea.identificador)
     if manual is not None:
         return None if manual else M_("Desactivada a mano")
+    if linea.capa in opciones.capas_ocultas:
+        return M_("Capa oculta")
     if linea.longitud_px * escala < opciones.longitud_min_mm:
         return M_("Más corta de {minimo:g} mm", minimo=opciones.longitud_min_mm)
     if opciones.grosor_min_px is not None and linea.grosor_px < opciones.grosor_min_px:

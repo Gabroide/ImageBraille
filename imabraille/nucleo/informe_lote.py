@@ -5,6 +5,7 @@ from pathlib import Path
 
 from imabraille.i18n import MN_, M_, Mensaje, unir
 from imabraille.nucleo.documento_braille import PaginaBraille, PaginaGrafica, tramos
+from imabraille.nucleo.legibilidad.resumen import Legibilidad, reunir
 
 
 def _coma(segundos: float) -> str:
@@ -13,7 +14,10 @@ def _coma(segundos: float) -> str:
 
 @dataclass(frozen=True)
 class ResultadoArchivo:
-    """Lo que ha pasado con un archivo. Si ha fallado, `error` dice por qué."""
+    """Lo que ha pasado con un archivo. Si ha fallado, `error` dice por qué.
+
+    `legibilidad` es la de sus gráficos, o None si solo tiene texto.
+    """
 
     origen: Path
     segundos: float
@@ -21,6 +25,7 @@ class ResultadoArchivo:
     paginas: tuple[PaginaBraille, ...] = ()
     avisos: tuple[str, ...] = ()
     error: str = ""
+    legibilidad: Legibilidad | None = None
 
     @property
     def puntos(self) -> int:
@@ -38,6 +43,7 @@ class ResultadoArchivo:
                 M_("Guardado en: {ruta}", ruta=self.salida),
                 M_("Páginas: {n}", n=len(self.paginas)),
                 M_("Puntos en los gráficos: {n}", n=self.puntos),
+                *([] if self.legibilidad is None else [self.legibilidad.texto()]),
                 M_("Avisos: {n}", n=len(self.avisos)) if self.avisos else M_("Avisos: ninguno"),
                 *(unir(("  ", aviso), "") for aviso in self.avisos),
                 tiempo,
@@ -107,6 +113,11 @@ class InformeLote:
         """Avisos de los archivos convertidos, con su nombre delante."""
         return [
             unir((r.origen.name, aviso), ": ") for r in self.resultados for aviso in r.avisos]
+
+    @property
+    def legibilidad(self) -> Legibilidad | None:
+        """La de los gráficos de todos los archivos."""
+        return reunir(r.legibilidad for r in self.resultados)
 
     def trabajos(self) -> int:
         """Trabajos de impresora que hacen falta para imprimir todas las páginas."""

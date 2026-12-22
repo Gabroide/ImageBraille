@@ -1,0 +1,14 @@
+{
+  "principiante": {
+    "densidad_max": 45, "separacion_min": 3, "angulo_min": 30, "tamano_min_mm": 8,
+    "tramas_max": 3, "claves_max": 8, "elementos_max": 15
+  },
+  "intermedio": {
+    "densidad_max": 55, "separacion_min": 2, "angulo_min": 20, "tamano_min_mm": 6,
+    "tramas_max": 4, "claves_max": 15, "elementos_max": 30
+  },
+  "experto": {
+    "densidad_max": 65, "separacion_min": 2, "angulo_min": 15, "tamano_min_mm": 5,
+    "tramas_max": 5, "claves_max": 26, "elementos_max": 50
+  }
+}

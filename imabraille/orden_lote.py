@@ -7,14 +7,17 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
-from imabraille.impresion.exportadores import FORMATOS_LOTE
+from imabraille.impresion.exportadores import FORMATOS_LOTE, Formato
 from imabraille.nucleo.filtros import buscar_preajuste
 from imabraille.nucleo.informe_lote import Avance
 from imabraille.nucleo.lotes import Lote, OpcionesLote, buscar_archivos, ejecutar
 from imabraille.nucleo.pagina import DISTANCIAS_MM, FORMATOS, Pagina
 from imabraille.orden_grafica import TABLAS
 
-_FORMATOS = {formato.extension.lstrip("."): formato for formato in FORMATOS_LOTE}
+_MICRO = "micro"  # su extensión también es `.pdf`
+_FORMATOS = {
+    _MICRO if formato is Formato.MICROCAPSULADO else formato.extension.lstrip("."): formato
+    for formato in FORMATOS_LOTE}
 
 
 def anadir_lote(ordenes: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
@@ -35,7 +38,8 @@ def anadir_lote(ordenes: "argparse._SubParsersAction[argparse.ArgumentParser]") 
     lote.add_argument(
         "--tabla", choices=TABLAS, default="espanol", help="tabla braille de los documentos")
     lote.add_argument(
-        "--formato", choices=_FORMATOS, default="ibe", help="pdf es la copia en tinta")
+        "--formato", choices=_FORMATOS, default="ibe",
+        help="pdf es la copia en tinta y micro, el PDF para papel microcapsulado")
     lote.add_argument("--salida", type=Path, required=True, help="carpeta de salida")
 
 

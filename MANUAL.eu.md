@@ -7,17 +7,17 @@ ImaBraille-k irudi baten lerroak braille puntu bihurtzen ditu eta Index Everest-
 ## Programa ireki
 Ireki `ImaBraille.exe`. Bere karpetan egon behar du, `_internal` karpetaren ondoan: ez mugitu fitxategia bakarrik.
 
-Irudi batekin, leihoak bost panel ditu: aukerak, lerroak, etiketak, eskualdeak eta ikuspegia. Batetik bestera pasatzeko, F6 eta Maius+F6. Egoera-barrak ohar bakoitza erakusten du.
+Irudi batekin, leihoak sei panel ditu: aukerak, lerroak, etiketak, eskualdeak, ikuspegia eta irakurgarritasunaren berrikuspena. Batetik bestera pasatzeko, F6 eta Maius+F6. Egoera-barrak ohar bakoitza erakusten du.
 
-![Leiho nagusia irudi bat irekita duela. Ezkerrean, aukeren panela: A4 paper bertikala, 10 mm-ko marjina, 2 mm-ko distantzia, Lerro-marrazkia aurrezarpena eta detekzio-aukerak. Erdian, lerroen panela 4 lerro aktibatuta dituela eta, azpian, etiketena, a etiketarekin: CASA. Eskuinean, eskualdeen panela 3 eskualderekin eta puntuen ikuspegia etxe baten marrazkiarekin. Egoera-barrak dio: Detekzioa amaituta.](manual/capturas/eu/principal.png)
+![Leiho nagusia irudi bat irekita duela. Ezkerrean, aukeren panela: A4 paper bertikala, 10 mm-ko marjina, 2 mm-ko distantzia, Lerro-marrazkia aurrezarpena eta detekzio-aukerak. Erdian, lerroen panela 4 lerro aktibatuta dituela eta, azpian, etiketena, a etiketarekin: CASA. Eskuinean, eskualdeen panela 3 eskualderekin eta puntuen ikuspegia etxe baten marrazkiarekin; ikuspegiaren azpian, berrikuspen-panelak dio: Irakurgarritasuna 70, 2 errore. Egoera-barrak dio: Detekzioa amaituta.](manual/capturas/eu/principal.png)
 
 ## Erabilera urratsez urrats
-1. **Ireki irudi bat** Ctrl+O teklekin (PNG, JPG, BMP, TIFF edo WebP). Hobeto dabiltza atzealde argiaren gaineko lerro ilunetako marrazkiak.
+1. **Ireki irudi bat** Ctrl+O teklekin (PNG, JPG, BMP, TIFF edo WebP). `.svg` marrazkiak eta GeoGebraren `.ggb` fitxategiak ere irekitzen ditu: ikusi haien atalak. Hobeto dabiltza atzealde argiaren gaineko lerro ilunetako marrazkiak.
 2. **Aukeratu papera** aukeren panelean: tamaina, orientazioa, marjina eta puntuen arteko distantzia. Egin editatu aurretik: gero aldatzeak eskuz editatutako puntuak ezabatzen ditu, eta programak berrespena eskatzen du.
 3. **Aukeratu aurrezarpen bat**. Kalkulua bakarrik hasten da aldaketa bakoitzaren ondoren. Egoera-barrak amaitzean ohartarazten du.
 4. **Berrikusi lerroak** lerroen panelean. Errenkada bakoitzak zenbakia, orientazioa, luzera, kolorea eta aktibatuta dagoen esaten du; ez badago, zergatik esaten du. Zuriunearekin aukeratutako lerroa aktibatu edo desaktibatzen da. Eskuz erabakitakoak iragazkien gainetik agintzen du; «Kendu eskuzko doikuntzak» aukerak deuseztatzen du.
 5. **Berrikusi etiketak eta eskualdeak**, badaude: ikusi hurrengo bi atalak.
-6. **Editatu puntuak** ikuspegian: mugitu kurtsorea geziekin eta jarri edo kendu puntuak Zuriunearekin.
+6. **Editatu puntuak** ikuspegian: mugitu kurtsorea geziekin eta jarri edo kendu puntuak Zuriunearekin. F2 teklak gaizki irakur daitekeena banan-banan erakusten du: ikusi «Irakurgarritasuna berrikusi».
 7. **Gorde proiektua** Ctrl+S teklekin. Irudia, aukerak, etiketak, testurak eta edizioa gordetzen ditu, baina ez desegiteko historia.
 8. **Inprimatu** Ctrl+P teklekin. Irakurri laburpena, aukeratu nondik bidali, kopiak eta kolpeak, eta sakatu Bidali. Ctrl+Maius+X teklekin inprimatu gabe esportatzen da: ikusi «Esportazio-formatuak».
 
@@ -26,7 +26,7 @@ Irudi bat irekitzean, programak bertan dagoen testua bilatzen du Windows-en test
 
 Ezagutzak hutsak egiten ditu: **berrikusi beti zerrenda** etiketen panelean. Errenkada bakoitzak gakoa, testua, non dagoen, konfiantza eta marrazkitik kentzen den esaten du. Konfiantza programaren estimazio bat da.
 
-- **Testua zuzendu**: F2.
+- **Testua zuzendu**: Sartu.
 - **Etiketa bat ezabatu**: Supr. Haren eremuan dagoena lerro gisa detektatzen da berriro. Faltsuak kentzeko balio du.
 - **Falta den bat gehitu**: ikuspegian, eraman kurtsorea bere lekura edo hautatu eremua Maius eta geziekin. Ondoren, sakatu «Gehitu markatutako posizioan».
 - **Lerro gisa marraztu**: etiketa puntuekin marrazten da, gakorik eta legendarik gabe.
@@ -55,7 +55,7 @@ Eskualdea marrazkiaren lerroek ixten duten eremu bat da, mapa bateko herrialde b
 
 1. Aukeratu eskualde bat zerrendan: ikuspegiak nabarmentzen du.
 2. Aukeratu bere testura. Supr teklak kentzen du.
-3. Aldatu izena F2 teklarekin. Barruan etiketa bat badago, eskualdeak bere testua darama jada; izena hutsik utzita, hartara itzultzen da.
+3. Aldatu izena Sartu teklarekin. Barruan etiketa bat badago, eskualdeak bere testua darama jada; izena hutsik utzita, hartara itzultzen da.
 
 «Esleitu testurak automatikoki» aukerak testurarik ez duten eskualdeei testura bat ematen die, auzokideenaren desberdina, eta txikiak testurarik gabe uzten ditu.
 
@@ -71,6 +71,16 @@ Testurak marjina huts bat uzten du lerroen eta gakoen ondoan, nabaritzen jarrai 
 Programak ohartarazten du bi eskualde auzokidek testura bera badaramate, 5 baino gehiago desberdin badaude edo eskualde bat txikiegia bada. Eremu bat zerrendan agertzen ez bada, haren ingerada irekita dago: aktibatu lerroen panelean edo probatu beste aurrezarpen bat.
 
 Etiketek eta testurek irudi solteekin bakarrik funtzionatzen dute, ez dokumentu batekoekin ezta `convertir` aginduarekin ere.
+
+## SVG marrazkiak ireki
+SVG batek lerroak gordetzen ditu, ez pixelak. Programak fitxategiko lerroak erabiltzen ditu, detektatu gabe. Ctrl+O teklekin irekitzen da, irudi bat bezala: bere testuak etiketa bihurtzen dira.
+
+Panel bat gehiago agertzen da, inportatutako elementuena, oharrekin, geruzekin eta bakoitzaren lerroekin:
+- **Geruza edo lerro bat ezkutatu edo erakutsi**: Zuriunea. Geruza bat ezkutatzeak ez ditu bere testuak kentzen: ezabatu etiketen panelean.
+- **«Jarri betegarrien testurak»** aukerak testura bat ematen dio betegarri-kolore bakoitzari; zuria testurarik gabe geratzen da. Eskualdeek jada dituzten izenak eta testurak ordezten ditu, eta programak berrespena eskatzen du.
+- **«Benetako tamaina»** aukerak SVGa bere neurriekin marrazten du. Fitxategiak neurriak milimetrotan, zentimetrotan, hazbetetan edo puntutan ematen baditu eta paperean sartzen bada bakarrik balio du. Aldatzeak eskuz editatutako puntuak ezabatzen ditu.
+
+Oharrek zer aldatzen den esaten dute. Lerro etenak jarraitu gisa marrazten dira. Ebaketak, maskarak, iragazkiak eta gezi-puntak baztertzen dira, baita orritik kanpo geratzen dena ere. Fitxategiaren barruko irudietan lerroak beste edozein iruditan bezala detektatzen dira; estekatutakoak ez dira kargatzen.
 
 ## Dokumentu bat kargatu
 Balio dute `.docx`, `.odt`, `.pdf` (eskaneatuak ere), `.txt` eta `.html` fitxategiek. `.doc` eta `.rtf` fitxategiak lehenago `.docx` gisa gorde behar dira.
@@ -117,14 +127,14 @@ Iturburu-kodea erabiltzen bada, instalatu paketea ere `pip install -e ".[ocr]"` 
 
 1. Sakatu «Aukeratu karpeta» edo «Aukeratu fitxategiak». «Sartu azpikarpetak» aukerak horien barruan ere bilatzen du. Zerrendak bihurtuko dena erakusten du.
 2. Egiaztatu irteerako karpeta. `braille` proposatzen da, aukeratutako karpetaren barruan.
-3. Aukeratu papera, aurrezarpena, dokumentuen braille taula eta formatua: `.ibe`, `.brf`, `.bra` edo `.pdf`, tintazko kopia dena.
+3. Aukeratu papera, aurrezarpena, dokumentuen braille taula eta formatua: `.ibe`, `.brf`, `.bra` edo bi `.pdf` formatuetako bat: tintazko kopia edo paper mikrokapsulaturako PDFa, bere elkarrizketa-koadroko azken aukerak erabiltzen dituena.
 4. Sakatu Hasi. Programak amaitzen den fitxategi bakoitza esaten du. Utzi botoiak edo Esc teklak sorta gelditzen dute eta jada bihurtutakoa gordetzen dute.
 5. Amaitzean, irakurri emaitza. Hortik irteerako karpeta irekitzen da, txostena ikusten da eta dena inprimatzen da.
 
 - **Fitxategi batek huts egiten badu**, sortak hurrengoarekin jarraitzen du. Txostenak, `informe_lote.txt`, bakoitzaren arrazoia eta oharrak esaten ditu.
 - **Ez da inoiz fitxategirik ordezten**: izena badago jada, berriak zenbaki bat darama.
 - **Dena karpeta bakar batean gordetzen da**, baita azpikarpetetan zegoena ere.
-- **Ez da etiketarik bilatzen ezta testurarik jartzen ere.** Horretarako, ireki irudia bakarrik.
+- **Ez da etiketarik bilatzen ezta testurarik jartzen ere.** Horretarako, ireki irudia bakarrik. SVG bateko testuek bai, gakoa eta legenda daramate.
 - **Braillea eta tintazko kopia izateko**, egin bi sorta: bat `.ibe` formatuan eta bestea `.pdf` formatuan.
 
 ![Bihurtu sortaka elkarrizketa-koadroa. Ezkerrean, karpeta eta fitxategiak aukeratzeko botoiak, Sartu azpikarpetak kontrol-laukia, bihurtuko diren fitxategien zerrenda, oraindik hutsik, eta irteerako karpeta. Eskuinean, papera, orientazioa, marjina, distantzia, aurrezarpena, dokumentuen braille taula, irteera-formatua (.ibe), aurrerapena eta emaitza. Behean, Hasi eta Utzi.](manual/capturas/eu/lotes.png)
@@ -355,6 +365,61 @@ Hirugarrena;8;13
 
 Grafikoa bere leihoan irekitzen da, puntu-editorearekin. Gordetako batean puntuak alda daitezke, baina ez datuak.
 
+## GeoGebraren fitxategiak ireki
+`.ggb` fitxategiak ere Ctrl+O teklekin irekitzen dira. Lehenik koadro batek zer ezin izan den inportatu esaten du, ezer badago. Gero laguntzaile bat irekitzen da gainerakoarekin:
+- **Funtziorik gabe**, figurena. Elementuak edita daitezke.
+- **Funtzioekin**, grafikoena, gehienez 3 funtziorekin. Puntuak, zuzenak eta figurak ardatz berberetan doaz. Geometria urratsean ezaba daitezke, baina ez aldatu.
+
+Proposatutako eskala «GeoGebraren leihoa» da, gordetzean ikusten zen planoaren zatia; alda daiteke. Graduatzaile baten uneko balioa erabiltzen da.
+
+Ikuspegi grafiko bakar batean ikusgai dagoena baino ez da inportatzen: objektu gehien dituena. Ez dira inportatzen 3D objektuak, leku geometrikoak, botoiak, kontrol-laukiak eta 180 gradutik gorako angeluak. Ezta komando baten emaitza diren funtzioak, alderantzizko trigonometrikoak eta oinarririk gabeko `log(x)` ere: idatzi `ln(x)` edo `log(10, x)` GeoGebran. Alderatu beti emaitza jatorrizkoarekin.
+
+## Irakurgarritasuna berrikusi
+«Irakurgarritasunaren berrikuspena» panelak, ikuspegiaren azpian, ukimenez nahas daitekeena bilatzen du. Aldaketa bakoitzaren ondoren berriro kalkulatzen da. 0tik 100era bitarteko puntuazioa eta aurkikuntzen zerrenda ematen ditu: erroreak, abisuak eta iradokizunak, bere lekuarekin eta proposamen batekin.
+
+1. **Ibili aurkikuntzetan** F2 eta Maius+F2 teklekin. Ikuspegiak bakoitza seinalatzen du.
+2. **Aplikatu proposamena** Sartu teklarekin edo «Aplikatu proposamena» botoiarekin. Kasuaren arabera, zerbait ezabatzen du, handitzen du, sinplifikatzen du, testurak aldatzen ditu edo konpontzeko panela edo elkarrizketa-koadroa irekitzen du.
+3. **Desegin** Ctrl+Z teklekin, konbentzitzen ez bazaitu.
+
+Inprimatzean eta esportatzean puntuazioa irakurtzen da. «Berrikusi irakurgarritasuna» botoiak elkarrizketa-koadroa ixten du inprimatu eta esportatu gabe, eta aurkikuntzetara itzultzen da.
+
+Grafikoen, figuren eta grafiko estatistikoen leihoetan ezabatzeak eta hainbat orritan banatzea baino ez dira aplikatzen. Gainerakoa laguntzailean erabakitzen da, marrazkia sortzean.
+
+### Irakurlearen profila
+Profilak zenbat eskatzen den esaten du. Berbera da leiho guztietan eta gogoratzen da.
+
+| Zer begiratzen den | Hasiberria | Tartekoa | Aditua |
+|---|---|---|---|
+| Bi lerroren arteko puntu hutsak, gutxienez | 3 | 2 | 2 |
+| Bi lerroren arteko angelua, gutxienez | 30 gradu | 20 gradu | 15 gradu |
+| Elementu baten tamaina, gutxienez | 8 mm | 6 mm | 5 mm |
+| Testura desberdinak, gehienez | 3 | 4 | 5 |
+| Gakoak, gehienez | 8 | 15 | 26 |
+| Elementuak, gehienez | 15 | 30 | 50 |
+
+1 edo 2 puntuko zatiak, puntuz betetako eremuak eta orrialdearen ertzeko puntuak ere seinalatzen dira. Balioak oraindik ez dira irakurleekin doitu: puntuazio altu batek ez du ukimen-proba ordezten.
+
+## Marrazki bat hainbat orritan banatu
+Marrazki batek orri baterako xehetasun gehiegi badu, Ctrl+H teklek (Ikusi menuan) handitu eta hainbat orritan banatzen dute. Irudi solteekin, SVGekin, grafikoekin, figurekin eta grafiko estatistikoekin balio du, baina ez dokumentu bateko irudiekin, ezta sortetan ere.
+
+1. **Aukeratu nola banatu**: orri kopuruaren arabera, gehienez 3 errenkada eta 3 zutabe, edo eskalaren arabera, orri bakarreko tamainaren % 100etik % 300era.
+2. **Aukeratu gainjartzea**, 0 eta 15 mm artean: ondoko bi orritan errepikatzen den zerrenda, itsasteko.
+3. **Aukeratu gehigarriak**: lotura-markak, orri bakoitzaren zenbakia eta gida-orria, marrazki osoa txikituta daramana.
+4. **Irakurri laburpena eta onartu.** Banatzeak eskuz editatutako puntuak ezabatzen ditu, eta programak berrespena eskatzen du: egin editatu aurretik.
+
+Ikuspegian, Ctrl+OrriBehera eta Ctrl+OrriGora teklekin orri batetik bestera pasatzen da. Ebakiek gakoak, ikurrak eta etiketak saihesten dituzte; ezinezkoa bada, programak ohartarazten du. Orri bakarrera itzultzeko, aukeratu errenkada 1 eta zutabe 1.
+
+Inprimatzean edo esportatzean, ordena honetan ateratzen dira: legenda edo testua, muntatzeko argibideak, gida eta orriak, ezkerretik eskuinera eta goitik behera.
+
+![Banatu hainbat orritan elkarrizketa-koadroa. Banatzeko irizpidea zerrenda (orri kopurua), Orrien errenkadak (2), Orrien zutabeak (2), Eskala, desaktibatuta, eta Gainjartzea itsasteko (10 mm) eremuak, eta Lotura-markak, Zenbakia orri bakoitzean eta Gida-orria marrazki osoarekin kontrol-laukiak, hirurak markatuta. Azpian, laburpena: 4 orri, 2 errenkada eta 2 zutabe, gehi gida eta jarraibideak, eta marrazkiak izan dezakeen tamaina. Behean, Ados eta Utzi.](manual/capturas/eu/hojas.png)
+
+### Orriak muntatu
+1. Ordenatu orriak. L formako izkinak orri bakoitzaren goiko ezkerreko aldea adierazten du, eta barruan bere zenbakia darama.
+2. Moztu ezkerreko marjina ezkerrean beste orri bat duten orriei, eta goikoa goian beste bat dutenei.
+3. Itsatsi moztutako ertz bakoitza ondoko orriaren gainean, lotura-markak bat etor daitezen: marra laburrak dira, partekatzen duten ertzarekiko perpendikularrak.
+
+Muntaketa oraindik ez da paperean egiaztatu: probatu lehenago 2 orrirekin.
+
 ## Marrazkia braille lerro batean ikusi
 Ctrl+L teklek 8 puntuko braillezko marrazkia duen leiho bat irekitzen dute, braille lerroan inprimatu gabe irakurtzeko. Irudiekin, grafikoekin eta editorean irekitako dokumentu baten irudiarekin funtzionatzen du. Gelaxka bakoitzak 2 zutabe eta 4 errenkada puntu erakusten ditu.
 
@@ -387,6 +452,7 @@ Itzulpenak liblouis-ek egiten ditu. Berrikusi beti testu bat entregatu aurretik.
 | `.bra` | Espainiako braillea. Kodeketa ez da benetako fitxategi batekin egiaztatu: probatu erabili aurretik |
 | `.txt` | Unicode braillea (⠁⠃⠉). Testu-tratamenduan bakarrik |
 | `.pdf` | Tintazko kopia, ikusten duenarentzat. Ctrl+Maius+E teklekin edo sorta batean egiten da |
+| `.pdf` paper mikrokapsulaturako | Marrazkia lerro beltzetan, beroarekin puzten den paperarentzat: ikusi «Paper mikrokapsulatua» |
 
 `.brf` eta `.bra` formatuetan irudiak testu-gelaxkekin marrazten dira eta xehetasuna galtzen dute. Irudi bat Index-ean inprimatzeko, erabili `.ibe` edo Ctrl+P. Unicode braillezko `.txt` bat ezin da berriro braille gisa ireki.
 
@@ -408,6 +474,24 @@ Eskuz aldatutako braille lerroak eta testura pasatu gabeko `.brf` edo `.bra` fit
 3. Aukeratu «Benetako tamaina» eta inprimatu PDF-a %100ean, orrialdera doitu gabe.
 
 Neurri horiek gabe kopia lekuz aldatuta gera daiteke. Gainjartzea oraindik ez da paperean egiaztatu.
+
+## Paper mikrokapsulatua
+Paper mikrokapsulatua beroarekin puzten da tinta beltza dagoen lekuan. «Esportatu paper mikrokapsulaturako» aukerak, Fitxategia menuan, PDF bat gordetzen du: marrazkia lerro beltz jarraituetan, ez puntutan, eta testuak braillez. Irudiekin, dokumentuekin, grafikoekin, figurekin, grafiko estatistikoekin eta hainbat orritako marrazkiekin balio du. Sorten formatu bat ere bada.
+
+| Aukera | Zer egiten duen |
+|---|---|
+| PDFaren papera | A4 edo A3. Marrazkia benetako tamainan doa: ez bada sartzen, programak paper handiagoa eskatzen du |
+| Lerroen lodiera | 0,5 eta 2 mm artean. 1 mm proposatzen da |
+| Irudiko etiketen testua | Braillez grafikoaren barruan, edo aparteko legenda batean, gakoekin. Barruan sartzen ez den etiketak bere gakoa darama eta legendan doa |
+| Tintazko testua gris oso argian | Testuak gehitzen ditu ikusten duenarentzat. Apur bat puztu daitezke |
+
+![Esportatu paper mikrokapsulaturako elkarrizketa-koadroa. PDFaren papera zerrenda (A4), Lerroen lodiera eremua (1), Irudiko etiketen testua zerrenda (Braillez, grafikoaren barruan) eta Tintazko testua gris oso argian kontrol-laukia, markatu gabe. Azpian, % 100ean eta tonerrarekin edo karbonodun tintarekin inprimatzeko oharra. Behean, Ados eta Utzi.](manual/capturas/eu/microcapsulado.png)
+
+1. Inprimatu PDFa % 100ean, orrira doitu gabe.
+2. Erabili tonerra edo karbonodun tinta: laser inprimagailuek balio izan ohi dute, eta tinta-zorrotadako askok, ez.
+3. Pasatu orria labetik, fabrikatzailearen argibideen arabera.
+
+Lodierak eta testurak oraindik ez dira paperean egiaztatu. `prueba-microcapsulado` aginduak orri bat sortzen du horiek alderatzeko.
 
 ## Bi aldeetan eta orrialdeen zenbakitzea
 Bi kontrol-laukiak inprimatzeko elkarrizketa-koadroan daude, eta testua duen `.ibe` bat esportatzean ere bai. Laburpenak zenbat orri aterako diren esaten du.
@@ -464,6 +548,9 @@ Katalanerako, euskararako eta galizierarako itzulpenak jatorrizko hiztunek berri
 | Ctrl+Maius+M | Figura berria |
 | Ctrl+Alt+M | Grafiko estatistiko berria |
 | Ctrl+L | Ikusi braille lerroan |
+| F2, Maius+F2 | Berrikuspenaren hurrengo edo aurreko aurkikuntza |
+| Ctrl+H | Banatu hainbat orritan |
+| Ctrl+OrriBehera, Ctrl+OrriGora | Hurrengo edo aurreko orria |
 | Ctrl+Q | Irten |
 | F1 | Ireki eskuliburua |
 | Ctrl+Z | Desegin |
@@ -481,15 +568,17 @@ Katalanerako, euskararako eta galizierarako itzulpenak jatorrizko hiztunek berri
 | F6 | Hurrengo panela |
 | Maius+F6 | Aurreko panela |
 
-Kalibrazio-orrialdea Fitxategia menuan dago. Puntu isolatuak ezabatzea eta saguaren moduak Edizioa menuan daude. Koloreak, letra eta fokuaren adierazlea Irisgarritasuna, Itxura atalean aldatzen dira.
+Kalibrazio-orrialdea eta paper mikrokapsulaturako esportazioa Fitxategia menuan daude. Puntu isolatuak ezabatzea eta saguaren moduak Edizioa menuan daude. Koloreak, letra eta fokuaren adierazlea Irisgarritasuna, Itxura atalean aldatzen dira.
 
-### Etiketen eta eskualdeen paneletan
+### Etiketen, eskualdeen, inportatutako elementuen eta berrikuspenaren paneletan
 | Teklak | Ekintza |
 |---|---|
-| F2 etiketen zerrendan | Zuzendu testua |
+| Sartu etiketen zerrendan | Zuzendu testua |
 | Supr etiketen zerrendan | Ezabatu etiketa |
-| F2 eskualdeen zerrendan | Aldatu izena |
+| Sartu eskualdeen zerrendan | Aldatu izena |
 | Supr eskualdeen zerrendan | Kendu testura |
+| Zuriunea inportatutako elementuen zerrendan | Erakutsi edo ezkutatu |
+| Sartu aurkikuntzen zerrendan | Aplikatu proposamena |
 
 ### Braille lerroaren leihoan
 | Teklak | Ekintza |
@@ -527,6 +616,10 @@ Kalibrazio-orrialdea Fitxategia menuan dago. Puntu isolatuak ezabatzea eta sagua
 | Maius+F9 | Entzun funtzio guztien ekorketa |
 | Esc | Gelditu soinua |
 | Ctrl+L | Ikusi braille lerroan |
+| F2, Maius+F2 | Berrikuspenaren hurrengo edo aurreko aurkikuntza |
+| Ctrl+H | Banatu hainbat orritan |
+| Ctrl+OrriBehera, Ctrl+OrriGora | Hurrengo edo aurreko orria |
+| F6 | Aldatu marrazkiaren eta berrikuspenaren artean |
 | Ctrl+F8, Ctrl+F7, Ctrl+F9 | Hurbildu, urrundu eta doitu ikuspegia |
 | Ctrl+W | Itxi leihoa |
 
@@ -541,6 +634,10 @@ Leiho nagusiko edizio- eta letra-lasterbideek ere balio dute.
 | Ctrl+Maius+E | Esportatu tintazko kopia |
 | Ctrl+P | Inprimatu testua eta marrazkia |
 | Ctrl+L | Ikusi braille lerroan |
+| F2, Maius+F2 | Berrikuspenaren hurrengo edo aurreko aurkikuntza |
+| Ctrl+H | Banatu hainbat orritan |
+| Ctrl+OrriBehera, Ctrl+OrriGora | Hurrengo edo aurreko orria |
+| F6 | Aldatu marrazkiaren eta berrikuspenaren artean |
 | F8, F7, F9 | Hurbildu, urrundu eta doitu ikuspegia |
 | Ctrl+W | Itxi leihoa |
 
@@ -614,7 +711,7 @@ Inprimatzeko elkarrizketa-koadroak «Inprimagailuaren eredua» du. Windows-eko i
 
 Grafikoak eta marrazkiak beti orri solteetan doaz. Z tolestura eta koadernoa ez dira inongo eredutan probatu. Esportatutako `.ibe` fitxategiak eta `imprimir` aginduak orri solteak erabiltzen dituzte.
 
-![Inprimatzeko elkarrizketa-koadroa. Goian, laburpena: Everest-D V5 inprimagailua, A4 paper bertikala eta 2 orrialde 2 orritan. Azpian, Bi aldeetan eta Orrialdeak zenbakitu kontrol-laukiak, Inprimagailuaren eredua (Everest-D V5), Testuaren koadernaketa (Orri solteak) eta Bidaltzeko bidea (.prn fitxategia) zerrendak, Fitxategia eremua eta Bidali eta Utzi botoiak.](manual/capturas/eu/imprimir.png)
+![Inprimatzeko elkarrizketa-koadroa. Goian, laburpena: irakurgarritasuna 70, 2 errorerekin, Everest-D V5 inprimagailua, A4 paper bertikala eta 2 orrialde 2 orritan. Azpian, Berrikusi irakurgarritasuna botoia, Bi aldeetan eta Orrialdeak zenbakitu kontrol-laukiak, Inprimagailuaren eredua (Everest-D V5), Testuaren koadernaketa (Orri solteak) eta Bidaltzeko bidea (.prn fitxategia) zerrendak, Fitxategia eremua eta Bidali eta Utzi botoiak.](manual/capturas/eu/imprimir.png)
 
 ## Kalibrazioa
 Egin lehen aldian eta papera aldatzen den bakoitzean.
@@ -650,26 +747,30 @@ Programak azaltzen du zer gertatu den eta zer egin daitekeen. Xehetasun teknikoa
 Programaren karpetan (aginduak eta haien aukerak gaztelaniaz daude):
 ```powershell
 .\imabraille-consola.exe convertir dibujo.png --preajuste dibujo --papel A4 --distancia 2.0 --salida marrazkia.prn
+.\imabraille-consola.exe convertir mapa.svg --papel A3 --distancia 2.5 --salida mapa.prn
 .\imabraille-consola.exe convertir apunteak.docx --tabla euskera --papel A4 --salida apunteak.ibe
 .\imabraille-consola.exe lote "C:\Apunteak" --formato ibe --salida "C:\Apunteak\braille"
 .\imabraille-consola.exe lote "C:\Apunteak" --formato pdf --salida "C:\Apunteak\tinta"
+.\imabraille-consola.exe lote "C:\Apunteak" --formato micro --salida "C:\Apunteak\micro"
 .\imabraille-consola.exe grafica "x^3-3x" --rango -3 3 -5 5 --salida kubikoa.ibe --tinta kubikoa.png
 .\imabraille-consola.exe grafica "x^2 si x<0" "x+1 si x>=0" --salida zatika.ibe
 .\imabraille-consola.exe calibrar --papel A4 --distancia 2.0 --salida kalibrazioa.prn
 .\imabraille-consola.exe prueba-mixta --salida mixta.ibe
 .\imabraille-consola.exe prueba-claves --salida gakoak.ibe
 .\imabraille-consola.exe prueba-doble-cara --salida bikoitza.ibe
+.\imabraille-consola.exe prueba-hojas --salida orriak.ibe
+.\imabraille-consola.exe prueba-microcapsulado --salida micro.pdf
 .\imabraille-consola.exe impresoras
 .\imabraille-consola.exe imprimir marrazkia.prn --cola "Inprimagailuaren izena"
 ```
 `grafica` aginduan, tarte bakoitza komatxo artean doa bere baldintzarekin: `x<0`, `x>=2` edo `0<=x<2`. `--rango` gabe, leihoa bakarrik aukeratzen da.
 
-`lote` aginduan, `--subcarpetas` aukerak azpikarpetak sartzen ditu. Ctrl+C teklek bertan behera uzten dute. Irteera-kodea 0 da dena ondo joan bada, 1 fitxategiren batek huts egin badu eta 2 bertan behera utzi bada edo ezin izan bada hasi.
+`lote` aginduan, `--subcarpetas` aukerak azpikarpetak sartzen ditu. `.ggb` fitxategiak `lote` aginduarekin bakarrik bihurtzen dira, ez `convertir` aginduarekin. Ctrl+C teklek bertan behera uzten dute. Irteera-kodea 0 da dena ondo joan bada, 1 fitxategiren batek huts egin badu eta 2 bertan behera utzi bada edo ezin izan bada hasi.
 
 `--salida` aukeraren luzapenak dokumentu edo grafiko baten formatua aukeratzen du: `.ibe`, `.brf` edo `.bra`. Taulak `espanol`, `contraido`, `catalan`, `euskera` eta `gallego` dira. `imprimir` aginduak berrespena eskatzen du bidali aurretik. Agindu bakoitzaren laguntza `--help` aukerarekin eskatzen da.
 
 ## Lizentziak
-ImaBraille-k liblouis 3.40.0 erabiltzen du itzultzeko, LGPL 2.1 edo ondorengo lizentzia duen liburutegi librea. Soinuak sounddevice eta PortAudio erabiltzen ditu, eta testu-ezagutzak pywinrt, hirurak MIT lizentziarekin. Kalkulu-orriak openpyxl-ekin irakurtzen dira, MIT lizentziarekin, eta tintazko kopiak reportlab erabiltzen du, BSD lizentziarekin. Oharrak eta lizentziak `licencias` karpetan daude.
+ImaBraille-k liblouis 3.40.0 erabiltzen du itzultzeko, LGPL 2.1 edo ondorengo lizentzia duen liburutegi librea. Soinuak sounddevice eta PortAudio erabiltzen ditu, eta testu-ezagutzak pywinrt, hirurak MIT lizentziarekin. Kalkulu-orriak openpyxl-ekin irakurtzen dira eta SVG marrazkiak svgelements-ekin, biak MIT lizentziarekin. Tintazko kopiak eta paper mikrokapsulaturako PDFak reportlab erabiltzen dute, BSD lizentziarekin. Oharrak eta lizentziak `licencias` karpetan daude.
 
 ## Glosarioa
 Programak lau hizkuntzetan erabiltzen dituen terminoak. Euskarazko eta galizierazko zutabeak berrikusteke dauden proposamenak dira.

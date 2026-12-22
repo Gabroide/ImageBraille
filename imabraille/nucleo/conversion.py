@@ -13,15 +13,18 @@ from imabraille.nucleo.pagina import Pagina
 
 # Tolerancia de simplificación en distancias entre puntos de la malla.
 TOLERANCIA_MALLA = 0.5
-# Radio, en puntos, alrededor de un contacto entre líneas donde no se avisa.
-RADIO_CONTACTO = 3
+# Puntos vacíos que debe haber entre dos líneas.
+SEPARACION_MIN = 2
+# Alrededor de un contacto entre líneas no se avisa: hasta tantas veces la separación, que es
+# lo que tardan en apartarse dos líneas a 30 grados.
+ALCANCE_CONTACTO = 1.75
 
 Punto = tuple[int, int]
 
 
 @dataclass(frozen=True)
 class Aviso:
-    """Zona donde dos líneas distintas quedan separadas por un solo punto vacío."""
+    """Zona donde dos líneas distintas quedan separadas por muy pocos puntos vacíos."""
 
     lineas: tuple[str, str]
     fila: int
@@ -124,24 +127,25 @@ def _anadir_sin_escalon(recorrido: list[Punto], punto: Punto) -> None:
 
 
 def separaciones(
-    recorridos: dict[str, list[Punto]], filas: int, columnas: int
+    recorridos: dict[str, list[Punto]], filas: int, columnas: int, minimo: int = SEPARACION_MIN
 ) -> list[Aviso]:
-    """Zonas con un solo punto vacío entre dos líneas, lejos de donde se tocan."""
-    cajas = {i: _caja(r) for i, r in recorridos.items() if r}
-    ids = list(cajas)
+    """Zonas con menos de `minimo` puntos vacíos entre dos líneas, lejos de donde se tocan."""
+    ids = [i for i, recorrido in recorridos.items() if recorrido]
+    if not ids:
+        return []
+    cajas = np.array([_caja(recorridos[i]) for i in ids])
     avisos: list[Aviso] = []
-    margen = 2 + RADIO_CONTACTO
+    margen = minimo + int(ALCANCE_CONTACTO * minimo)
     for n, uno in enumerate(ids):
-        for otro in ids[n + 1:]:
-            f0, c0 = np.maximum(cajas[uno][:2], cajas[otro][:2]) - margen
-            f1, c1 = np.minimum(cajas[uno][2:], cajas[otro][2:]) + margen
-            if f0 > f1 or c0 > c1:
-                continue
-            f0, c0 = max(int(f0), 0), max(int(c0), 0)
-            f1, c1 = min(int(f1), filas - 1), min(int(c1), columnas - 1)
+        desde = np.maximum(cajas[n, :2], cajas[n + 1:, :2]) - margen
+        hasta = np.minimum(cajas[n, 2:], cajas[n + 1:, 2:]) + margen
+        for k in np.flatnonzero((desde <= hasta).all(axis=1)).tolist():
+            otro = ids[n + 1 + k]
+            f0, c0 = max(int(desde[k, 0]), 0), max(int(desde[k, 1]), 0)
+            f1, c1 = min(int(hasta[k, 0]), filas - 1), min(int(hasta[k, 1]), columnas - 1)
             a = _mascara(recorridos[uno], f0, c0, f1, c1)
             b = _mascara(recorridos[otro], f0, c0, f1, c1)
-            avisos += _zonas(a, b, (uno, otro), f0, c0)
+            avisos += _zonas(a, b, (uno, otro), f0, c0, minimo)
     return avisos
 
 
@@ -163,10 +167,11 @@ def _dilatar(mascara: np.ndarray, radio: int) -> np.ndarray:
 
 
 def _zonas(
-    a: np.ndarray, b: np.ndarray, par: tuple[str, str], f0: int, c0: int
+    a: np.ndarray, b: np.ndarray, par: tuple[str, str], f0: int, c0: int, minimo: int
 ) -> list[Aviso]:
     contacto = b & _dilatar(a, 1)
-    cerca = b & _dilatar(a, 2) & (1 - _dilatar(a, 1)) & (1 - _dilatar(contacto, RADIO_CONTACTO))
+    junto_al_contacto = _dilatar(contacto, int(ALCANCE_CONTACTO * minimo))
+    cerca = b & _dilatar(a, minimo) & (1 - _dilatar(a, 1)) & (1 - junto_al_contacto)
     cantidad, etiquetas = cv2.connectedComponents(_dilatar(cerca, 1), connectivity=8)
     avisos = []
     for etiqueta in range(1, cantidad):

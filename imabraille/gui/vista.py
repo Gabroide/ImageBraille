@@ -6,10 +6,16 @@ import numpy as np
 import wx
 
 from imabraille.gui.apariencia import contraste_alto, paleta_sistema
+from imabraille.gui.marcas_vista import (
+    mapa_escalado, marcar_cortes, marcar_cursor, marcar_hallazgo, marcar_linea,
+    marcar_poligonos, marcar_puntos, marcar_rectangulo, marcar_seleccion,
+)
 from imabraille.i18n import _
 from imabraille.nucleo.apariencia import Apariencia, Paleta, imagen_de_fondo
 from imabraille.nucleo.conversion import Conversion
+from imabraille.nucleo.hojas.division import Division
 from imabraille.nucleo.imagen import Encaje
+from imabraille.nucleo.legibilidad.reglas import Zona
 from imabraille.nucleo.linea import Linea
 from imabraille.nucleo.malla import MallaPuntos
 from imabraille.nucleo.regiones.modelo import Region
@@ -41,6 +47,8 @@ class Vista(wx.ScrolledWindow):
         self._resaltada: Linea | None = None
         self._zona: Rectangulo | None = None  # rótulo resaltado
         self._region: Region | None = None  # región resaltada
+        self._hallazgo: Zona | None = None  # zona de la malla que señala la revisión
+        self.division: Division | None = None  # si se reparte en varias hojas
         # Cursor y selección del editor (fila, columna); los fija gui.editor.
         self._cursor: tuple[int, int] | None = None
         self.seleccion: tuple[tuple[int, int], tuple[int, int]] | None = None
@@ -79,6 +87,7 @@ class Vista(wx.ScrolledWindow):
 
     def _quitar_puntos(self) -> None:
         self._malla = self._conversion = self._resaltada = self._zona = self._region = None
+        self.division = None
         self.al_cambiar()
 
     def _preparar_imagen(self) -> None:
@@ -91,8 +100,11 @@ class Vista(wx.ScrolledWindow):
         alto, ancho = rgb.shape[:2]
         self._imagen, self._mapa = wx.Image(ancho, alto, rgb.tobytes()), None
 
-    def poner_resultado(self, malla: MallaPuntos, conversion: Conversion, encaje: Encaje) -> None:
+    def poner_resultado(
+        self, malla: MallaPuntos, conversion: Conversion, encaje: Encaje, division: Division | None
+    ) -> None:
         self._malla, self._conversion, self._encaje = malla, conversion, encaje
+        self.division = division
         self.al_cambiar()
         self.Refresh()
 
@@ -104,18 +116,23 @@ class Vista(wx.ScrolledWindow):
         """Rodea una zona de la imagen y, si se pide, desplaza la vista hasta ella."""
         self._zona = zona
         if desplazar and zona is not None and self._malla is not None:
-            punto = self._malla.mm_a_punto(*self._encaje.a_mm(*zona.centro))
-            if punto is not None:
-                self.mostrar_punto(*punto)
+            self._mostrar_mm(*self._encaje.a_mm(*zona.centro))
         self.Refresh()
 
     def resaltar_region(self, region: Region | None, desplazar: bool) -> None:
         """Marca el contorno de una región y, si se pide, desplaza la vista hasta ella."""
         self._region = region
         if desplazar and region is not None and self._malla is not None:
-            punto = self._malla.mm_a_punto(*region.centro)
-            if punto is not None:
-                self.mostrar_punto(*punto)
+            self._mostrar_mm(*region.centro)
+        self.Refresh()
+
+    def _mostrar_mm(self, x: float, y: float) -> None:
+        punto = self._malla.mm_a_punto(x, y)
+        if punto is not None:
+            self.mostrar_punto(*punto)
+
+    def resaltar_hallazgo(self, zona: Zona | None) -> None:
+        self._hallazgo = zona
         self.Refresh()
 
     def zona_marcada(self) -> Rectangulo | None:
@@ -165,10 +182,7 @@ class Vista(wx.ScrolledWindow):
         if self._malla is None or self._encaje is None:
             return None
         logica = self.CalcUnscrolledPosition(wx.Point(x, y))
-        encaje = self._encaje
-        x_mm = logica.x / self.zoom * encaje.mm_por_px + encaje.desplazamiento_x_mm
-        y_mm = logica.y / self.zoom * encaje.mm_por_px + encaje.desplazamiento_y_mm
-        return self._malla.mm_a_punto(x_mm, y_mm)
+        return self._malla.mm_a_punto(*self._encaje.a_mm(logica.x / self.zoom, logica.y / self.zoom))
 
     def mostrar_punto(self, fila: int, columna: int) -> None:
         """Desplaza la vista lo justo para que se vea el punto."""
@@ -188,9 +202,8 @@ class Vista(wx.ScrolledWindow):
         self.Refresh()
 
     def _a_pantalla(self, x_mm: float, y_mm: float) -> tuple[float, float]:
-        encaje, escala = self._encaje, self.zoom / self._encaje.mm_por_px
-        return ((x_mm - encaje.desplazamiento_x_mm) * escala,
-                (y_mm - encaje.desplazamiento_y_mm) * escala)
+        x, y = self._encaje.a_px(x_mm, y_mm)
+        return x * self.zoom, y * self.zoom
 
     def _pintar(self, _evento: wx.PaintEvent) -> None:
         dc = wx.AutoBufferedPaintDC(self)
@@ -202,21 +215,20 @@ class Vista(wx.ScrolledWindow):
             return
         if self.ver_imagen:
             if self._mapa is None:
-                escalada = self._imagen.Scale(
-                    max(1, round(self._imagen.Width * self.zoom)),
-                    max(1, round(self._imagen.Height * self.zoom)),
-                    wx.IMAGE_QUALITY_HIGH,
-                )
-                self._mapa = wx.Bitmap(escalada)
+                self._mapa = mapa_escalado(self._imagen, self.zoom)
             dc.DrawBitmap(self._mapa, 0, 0)
         if self.ver_puntos and self._malla is not None:
             self._pintar_puntos(dc, wx.Colour(self._paleta.puntos), fondo)
+        if self.division is not None:
+            self._pintar_cortes(dc, fondo)
         if self._resaltada is not None:
             self._pintar_resaltada(dc, fondo)
         if self._zona is not None:
             self._pintar_zona(dc, fondo)
         if self._region is not None:
             self._pintar_region(dc, fondo)
+        if self._hallazgo is not None and self._malla is not None:
+            self._pintar_hallazgo(dc, fondo)
         if self._malla is not None:
             self._pintar_cursor(dc, fondo)
 
@@ -237,38 +249,38 @@ class Vista(wx.ScrolledWindow):
     def _pintar_resaltada(self, dc: wx.DC, fondo: wx.Colour) -> None:
         color = wx.Colour(self._paleta.resaltado)
         linea = self._resaltada
-        trazo = [wx.Point(round(x * self.zoom), round(y * self.zoom)) for x, y in linea.puntos]
-        if len(trazo) > 1:
-            # Reborde del color de fondo para que se distinga sobre cualquier imagen.
-            for lapiz in (wx.Pen(fondo, 6), wx.Pen(color, 4, wx.PENSTYLE_SHORT_DASH)):
-                dc.SetPen(lapiz)
-                dc.DrawLines(trazo)
+        marcar_linea(dc, fondo, color, [(x * self.zoom, y * self.zoom) for x, y in linea.puntos])
         if self._conversion is None or self._malla is None:
             return
-        radio = self._radio() * 1.8
-        dc.SetPen(wx.Pen(color, 3))
-        dc.SetBrush(wx.TRANSPARENT_BRUSH)
-        for (fila, columna), lineas in self._conversion.origen.items():
-            if linea.identificador in lineas and self._malla.tiene(fila, columna):
-                x, y = self._a_pantalla(*self._malla.punto_a_mm(fila, columna))
-                dc.DrawRectangle(round(x - radio), round(y - radio), round(2 * radio), round(2 * radio))
+        marcar_puntos(dc, color, self._radio() * 1.8, [
+            self._a_pantalla(*self._malla.punto_a_mm(*punto))
+            for punto, lineas in self._conversion.origen.items()
+            if linea.identificador in lineas and self._malla.tiene(*punto)])
 
     def _pintar_zona(self, dc: wx.DC, fondo: wx.Colour) -> None:
         zona, margen = self._zona, 4
-        dc.SetBrush(wx.TRANSPARENT_BRUSH)
-        for lapiz in (wx.Pen(fondo, 6), wx.Pen(wx.Colour(self._paleta.resaltado), 4, wx.PENSTYLE_SHORT_DASH)):
-            dc.SetPen(lapiz)
-            dc.DrawRectangle(
-                round(zona.x * self.zoom) - margen, round(zona.y * self.zoom) - margen,
-                round(zona.ancho * self.zoom) + 2 * margen, round(zona.alto * self.zoom) + 2 * margen)
+        marcar_rectangulo(
+            dc, fondo, wx.Colour(self._paleta.resaltado), zona.x * self.zoom - margen,
+            zona.y * self.zoom - margen, zona.ancho * self.zoom + 2 * margen,
+            zona.alto * self.zoom + 2 * margen)
 
     def _pintar_region(self, dc: wx.DC, fondo: wx.Colour) -> None:
-        dc.SetBrush(wx.TRANSPARENT_BRUSH)
-        for lapiz in (wx.Pen(fondo, 6), wx.Pen(wx.Colour(self._paleta.resaltado), 4, wx.PENSTYLE_SHORT_DASH)):
-            dc.SetPen(lapiz)
-            for poligono in (self._region.exterior, *self._region.huecos):
-                vertices = [self._a_pantalla(x, y) for x, y in poligono]
-                dc.DrawPolygon([wx.Point(round(x), round(y)) for x, y in vertices])
+        marcar_poligonos(dc, fondo, wx.Colour(self._paleta.resaltado), [
+            [self._a_pantalla(x, y) for x, y in poligono]
+            for poligono in (self._region.exterior, *self._region.huecos)])
+
+    def _pintar_hallazgo(self, dc: wx.DC, fondo: wx.Colour) -> None:
+        zona, margen = self._hallazgo, self._radio() * 3
+        x0, y0 = self._a_pantalla(*self._malla.punto_a_mm(zona.fila0, zona.columna0))
+        x1, y1 = self._a_pantalla(*self._malla.punto_a_mm(zona.fila1, zona.columna1))
+        marcar_hallazgo(
+            dc, fondo, wx.Colour(self._paleta.resaltado),
+            x0 - margen, y0 - margen, x1 + margen, y1 + margen)
+
+    def _pintar_cortes(self, dc: wx.DC, fondo: wx.Colour) -> None:
+        paso = self._malla.pagina.distancia_mm
+        marcar_cortes(dc, fondo, wx.Colour(self._paleta.seleccion), self.division, lambda f, c: (
+            self._a_pantalla((c - 0.5) * paso, (f - 0.5) * paso)))
 
     def _pintar_cursor(self, dc: wx.DC, fondo: wx.Colour) -> None:
         """Selección con trazo discontinuo; cursor como cuadrado doble con cruz,
@@ -278,22 +290,10 @@ class Vista(wx.ScrolledWindow):
             (f0, c0), (f1, c1) = self.seleccion
             x0, y0 = self._a_pantalla(*self._malla.punto_a_mm(min(f0, f1), min(c0, c1)))
             x1, y1 = self._a_pantalla(*self._malla.punto_a_mm(max(f0, f1), max(c0, c1)))
-            dc.SetBrush(wx.TRANSPARENT_BRUSH)
-            color = wx.Colour(self._paleta.seleccion)
-            for lapiz in (wx.Pen(fondo, 4), wx.Pen(color, 2, wx.PENSTYLE_LONG_DASH)):
-                dc.SetPen(lapiz)
-                dc.DrawRectangle(
-                    round(x0 - mitad), round(y0 - mitad),
-                    round(x1 - x0 + 2 * mitad), round(y1 - y0 + 2 * mitad))
+            marcar_seleccion(
+                dc, fondo, wx.Colour(self._paleta.seleccion), x0 - mitad, y0 - mitad,
+                x1 - x0 + 2 * mitad, y1 - y0 + 2 * mitad)
         if self.cursor is None:
             return
         x, y = self._a_pantalla(*self._malla.punto_a_mm(*self.cursor))
-        dc.SetBrush(wx.TRANSPARENT_BRUSH)
-        for color, grosor, lado in ((fondo, 5, mitad), (wx.Colour(self._paleta.cursor), 2, mitad)):
-            dc.SetPen(wx.Pen(color, grosor))
-            dc.DrawRectangle(round(x - lado), round(y - lado), round(2 * lado), round(2 * lado))
-        largo = round(mitad * 2)
-        dc.DrawLine(round(x) - largo, round(y), round(x - mitad), round(y))
-        dc.DrawLine(round(x + mitad), round(y), round(x) + largo, round(y))
-        dc.DrawLine(round(x), round(y) - largo, round(x), round(y - mitad))
-        dc.DrawLine(round(x), round(y + mitad), round(x), round(y) + largo)
+        marcar_cursor(dc, fondo, wx.Colour(self._paleta.cursor), x, y, mitad)

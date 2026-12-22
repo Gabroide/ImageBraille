@@ -9,6 +9,7 @@ from imabraille.nucleo.edicion import comprobar_puntos
 from imabraille.nucleo.funciones.definicion import GENERAL, ErrorDatos
 from imabraille.nucleo.funciones.expresiones import leer_numero
 from imabraille.nucleo.funciones.operaciones import ErrorExpresion
+from imabraille.nucleo.hojas.ajustes import AjustesHojas, pagina_del_dibujo
 from imabraille.nucleo.pagina import Pagina
 
 from .datos import Datos, ErrorEstadistica
@@ -76,11 +77,13 @@ class EstadoEstadistica:
     tabla: Tabla
     borrados: frozenset[tuple[int, int]] = frozenset()
     anadidos: frozenset[tuple[int, int]] = frozenset()
+    hojas: AjustesHojas | None = None  # si se reparte en varias
 
     def __post_init__(self) -> None:
         self.datos()
         self.grafico.leer_opciones()
-        comprobar_puntos(self.borrados | self.anadidos, self.pagina)
+        comprobar_puntos(
+            self.borrados | self.anadidos, pagina_del_dibujo(self.pagina, self.hojas))
 
     def datos(self) -> Datos:
         """Los datos con las series elegidas. Las que no tienen nombre conservan su número."""
@@ -106,7 +109,9 @@ class GraficoTerminado:
 def terminar_grafico(estado: EstadoEstadistica) -> GraficoTerminado:
     """Dibuja el gráfico. Lanza `ErrorDatos` si no se puede con esos datos en esa página."""
     try:
-        dibujo = dibujar_grafico(estado.datos(), estado.grafico.leer_opciones(), estado.pagina)
+        dibujo = dibujar_grafico(
+            estado.datos(), estado.grafico.leer_opciones(),
+            pagina_del_dibujo(estado.pagina, estado.hojas))
     except ErrorEstadistica as error:
         raise ErrorDatos({INTERVALOS: unir((error, "."), "")}) from error
     except OverflowError as error:

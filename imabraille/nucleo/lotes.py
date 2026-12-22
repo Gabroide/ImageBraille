@@ -9,7 +9,9 @@ from time import perf_counter
 
 from imabraille.i18n import CASTELLANO, MN_, M_, Contenido, unir
 from imabraille.impresion.exportadores import Formato, exportar
+from imabraille.impresion.microcapsulado import OpcionesMicrocapsulado, generar_microcapsulado
 from imabraille.impresion.tinta_pdf import OpcionesTinta, avisos_tinta
+from imabraille.nucleo.ajustes_microcapsulado import AjustesMicrocapsulado
 from imabraille.nucleo.ajustes_tinta import AjustesTinta
 from imabraille.nucleo.braille.tablas import Tabla
 from imabraille.nucleo.braille.traductor import ErrorTraduccion
@@ -18,12 +20,19 @@ from imabraille.nucleo.conversion_documento import ConversorDocumento, EstadoDoc
 from imabraille.nucleo.documento_braille import PaginaBraille, PaginaGrafica
 from imabraille.nucleo.errores import anotar, explicar_archivo
 from imabraille.nucleo.filtros import PREAJUSTES
-from imabraille.nucleo.imagen import EXTENSIONES_IMAGEN
+from imabraille.nucleo.imagen import EXTENSIONES_IMAGEN, codificar_png
+from imabraille.nucleo.importacion.geogebra import EXTENSION_GEOGEBRA, importar_geogebra
+from imabraille.nucleo.importacion.geogebra_paginas import paginas_de
+from imabraille.nucleo.importacion.modelo import EXTENSIONES_VECTORIALES
 from imabraille.nucleo.informe_lote import Avance, InformeLote, ResultadoArchivo
 from imabraille.nucleo.lectura.carga import EXTENSIONES, cargar
+from imabraille.nucleo.legibilidad.perfiles import PERFIL_PREDETERMINADO, PERFILES
+from imabraille.nucleo.legibilidad.resumen import resumir
 from imabraille.nucleo.pagina import Pagina
 from imabraille.nucleo.proceso import Proceso
+from imabraille.nucleo.rotulos.leyenda import paginas_con_leyenda
 
+ADMITIDAS = (*EXTENSIONES_IMAGEN, *EXTENSIONES_VECTORIALES, EXTENSION_GEOGEBRA, *EXTENSIONES)
 NOMBRE_INFORME = "informe_lote"
 # Los informes de otros lotes son `.txt`, pero no son documentos que convertir.
 _ES_INFORME = re.compile(rf"{NOMBRE_INFORME}( \(\d+\))?\.txt", re.IGNORECASE)
@@ -44,6 +53,8 @@ class OpcionesLote:
     formato: Formato = Formato.IBE
     impactos: int = 1
     tinta: AjustesTinta = AjustesTinta()
+    perfil: str = PERFIL_PREDETERMINADO  # de lector, para la revisión de legibilidad
+    microcapsulado: AjustesMicrocapsulado = AjustesMicrocapsulado()
 
 
 @dataclass(frozen=True)
@@ -59,11 +70,10 @@ def buscar_archivos(carpeta: Path, subcarpetas: bool = False) -> tuple[Path, ...
     """Imágenes y documentos de la carpeta, por orden alfabético. Lanza `ErrorLote`."""
     if not carpeta.is_dir():
         raise ErrorLote(M_("No existe la carpeta «{carpeta}». Compruebe la ruta.", carpeta=carpeta))
-    admitidas = (*EXTENSIONES_IMAGEN, *EXTENSIONES)
     try:
         encontrados = [
             ruta for ruta in (carpeta.rglob("*") if subcarpetas else carpeta.iterdir())
-            if ruta.suffix.lower() in admitidas and ruta.is_file()
+            if ruta.suffix.lower() in ADMITIDAS and ruta.is_file()
             and not ruta.name.startswith(_TEMPORAL_OFFICE) and not _ES_INFORME.fullmatch(ruta.name)]
     except OSError as error:
         raise ErrorLote(M_(
@@ -115,12 +125,14 @@ def _convertir_archivo(origen: Path, lote: Lote, comprobar: Comprobar) -> Result
     inicio, opciones = perf_counter(), lote.opciones
     try:
         comprobar()
-        convertir = _documento if origen.suffix.lower() in EXTENSIONES else _imagen
+        extension = origen.suffix.lower()
+        convertir = _documento if extension in EXTENSIONES else _imagen
+        if extension == EXTENSION_GEOGEBRA:
+            convertir = _geogebra
         paginas, avisos = convertir(origen, opciones, comprobar)
-        datos = exportar(
-            paginas, opciones.pagina, opciones.formato, opciones.impactos, opciones.tinta)
-        if opciones.formato is Formato.PDF:
-            avisos += avisos_tinta(paginas, OpcionesTinta(opciones.pagina, opciones.tinta))
+        datos, propios = _escribir(paginas, opciones)
+        avisos += propios
+        legibilidad = resumir(paginas, PERFILES[opciones.perfil])
         comprobar()
         salida = _guardar(lote.salida, origen.stem, opciones.formato.extension, datos)
     except Cancelado:
@@ -136,19 +148,36 @@ def _convertir_archivo(origen: Path, lote: Lote, comprobar: Comprobar) -> Result
         # Sin las imágenes originales: las de todo el lote ocuparían mucha memoria.
         paginas = tuple(
             replace(h, imagen=b"") if isinstance(h, PaginaGrafica) else h for h in paginas)
-        return ResultadoArchivo(origen, perf_counter() - inicio, salida, paginas, avisos)
+        return ResultadoArchivo(
+            origen, perf_counter() - inicio, salida, paginas, avisos, legibilidad=legibilidad)
     # El informe ya da la ruta; en los anuncios, entera sería muy larga de oír.
     mensaje = unir((mensaje,)).sustituir(str(origen), origen.name)
     return ResultadoArchivo(origen, perf_counter() - inicio, error=mensaje)
+
+
+def _escribir(
+    paginas: tuple[PaginaBraille, ...], opciones: OpcionesLote
+) -> tuple[bytes, tuple[str, ...]]:
+    """Contenido del archivo y avisos propios de su formato."""
+    pagina, formato = opciones.pagina, opciones.formato
+    if formato is Formato.MICROCAPSULADO:
+        return generar_microcapsulado(paginas, OpcionesMicrocapsulado(
+            pagina, tabla=opciones.tabla, ajustes=opciones.microcapsulado))
+    datos = exportar(paginas, pagina, formato, opciones.impactos, opciones.tinta)
+    if formato is Formato.PDF:
+        return datos, avisos_tinta(paginas, OpcionesTinta(pagina, opciones.tinta))
+    return datos, ()
 
 
 def _imagen(
     origen: Path, opciones: OpcionesLote, comprobar: Comprobar
 ) -> tuple[tuple[PaginaBraille, ...], tuple[str, ...]]:
     preajuste = PREAJUSTES[opciones.preajuste]
-    resultado = Proceso.desde_archivo(origen, opciones.pagina, comprobar).ejecutar(
-        preajuste.preproceso, preajuste.filtro)
+    proceso = Proceso.desde_archivo(origen, opciones.pagina, comprobar)
+    resultado = proceso.ejecutar(preajuste.preproceso, preajuste.filtro)
     avisos = []
+    if proceso.importacion is not None:
+        avisos += [*proceso.importacion.avisos, *resultado.avisos_claves]
     if not resultado.malla.contar():
         avisos.append(
             M_("No tiene ningún punto y su página saldrá en blanco. Pruebe otro preajuste."))
@@ -156,8 +185,23 @@ def _imagen(
         avisos.append(MN_(
             "Tiene líneas demasiado juntas en {n} sitio.",
             "Tiene líneas demasiado juntas en {n} sitios.", len(resultado.conversion.avisos)))
-    original = origen.read_bytes() if opciones.formato is Formato.PDF else b""
-    return (PaginaGrafica(resultado.malla, original),), tuple(avisos)
+    original = b""
+    if opciones.formato is Formato.PDF:
+        original = (
+            origen.read_bytes() if proceso.importacion is None else codificar_png(proceso.imagen))
+    # Una imagen no lleva rótulos en los lotes; los textos de un dibujo sí, y piden su leyenda.
+    paginas = paginas_con_leyenda(
+        resultado.malla, proceso.rotulos, f"Leyenda de {origen.stem}", opciones.tabla,
+        imagen=original, origen=resultado.origen)
+    return tuple(paginas), tuple(avisos)
+
+
+def _geogebra(
+    origen: Path, opciones: OpcionesLote, comprobar: Comprobar
+) -> tuple[tuple[PaginaBraille, ...], tuple[str, ...]]:
+    importacion = importar_geogebra(origen)
+    comprobar()
+    return paginas_de(importacion, opciones.pagina, opciones.tabla)
 
 
 def _documento(

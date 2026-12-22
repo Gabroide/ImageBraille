@@ -47,7 +47,7 @@ def componer_grafico(
     bloques = [Bloque(traductor.a_braille(frase, tabla), estilo, frase) for frase, estilo in frases]
     pagina = grafico.pagina
     hojas = maquetar(bloques, pagina.caracteres_por_linea, pagina.lineas_por_pagina)
-    return [*hojas, *([PaginaGrafica(grafico.malla)] if grafico.malla is not None else [])]
+    return [*hojas, *([PaginaGrafica(grafico.malla, origen=grafico.origen)] if grafico.malla is not None else [])]
 
 
 def titulo_de(grafico: GraficoTactil, idioma: Contenido) -> str:

@@ -9,7 +9,7 @@ from sympy import Expr, elliptic_e, pi
 from imabraille.nucleo.funciones.numeros import Valor
 
 from .elementos import (
-    Angulo, Circular, Elemento, Elipse, Lineal, Poligono, TipoCircular, TipoLinea,
+    Angulo, Circular, Conica, Elemento, Elipse, Lineal, Poligono, TipoCircular, TipoConica,
 )
 from .exactos import a_valor, es_cero, reducir
 
@@ -27,6 +27,7 @@ class Medida(Enum):
     ARCO = "longitud_arco"
     SEMIEJE_A = "semieje_a"
     SEMIEJE_B = "semieje_b"
+    FOCAL = "focal"
     PERIMETRO = "perimetro"
     AREA = "area"
 
@@ -41,8 +42,8 @@ class Propiedad:
 
 
 def propiedades(elemento: Elemento) -> tuple[Propiedad, ...]:
-    """Las del elemento. Un punto, una recta y una semirrecta no tienen."""
-    if isinstance(elemento, Lineal) and elemento.tipo is TipoLinea.SEGMENTO:
+    """Las del elemento. Un punto, un rótulo, una recta y una semirrecta no tienen."""
+    if isinstance(elemento, Lineal) and not elemento.infinita:
         medidas = [(Medida.LONGITUD, elemento.largo)]
     elif isinstance(elemento, Poligono):
         return _de_poligono(elemento)
@@ -53,6 +54,11 @@ def propiedades(elemento: Elemento) -> tuple[Propiedad, ...]:
         medidas = [
             (Medida.SEMIEJE_A, a), (Medida.SEMIEJE_B, b), (Medida.PERIMETRO, _contorno(a, b)),
             (Medida.AREA, reducir(pi * a * b))]
+    elif isinstance(elemento, Conica):
+        medidas = [(Medida.FOCAL, elemento.semieje_a)]
+        if elemento.tipo is TipoConica.HIPERBOLA:
+            medidas = [
+                (Medida.SEMIEJE_A, elemento.semieje_a), (Medida.SEMIEJE_B, elemento.semieje_b)]
     elif isinstance(elemento, Angulo):
         medidas = [(Medida.AMPLITUD, elemento.grados)]
     else:

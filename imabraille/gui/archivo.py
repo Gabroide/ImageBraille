@@ -10,6 +10,7 @@ from imabraille.gui.dialogos_archivo import TIPOS_PROYECTO, elegir_ruta, mostrar
 from imabraille.gui.estadistica.ventana_estadistica import abrir_grafico
 from imabraille.gui.geometria.ventana_figura import abrir_figura
 from imabraille.gui.graficas.apertura import abrir_grafica
+from imabraille.gui.importar_geogebra import abrir_geogebra
 from imabraille.gui.revision_ocr import reconocer_escaneadas
 from imabraille.gui.sonido import reproductor
 from imabraille.i18n import _, traducir
@@ -26,7 +27,9 @@ from imabraille.nucleo.conversion_documento import EstadoDocumento, imagenes_de
 from imabraille.nucleo.estadistica.estado import EstadoEstadistica
 from imabraille.nucleo.funciones.estado import EstadoGrafica
 from imabraille.nucleo.geometria.estado import EstadoFigura
-from imabraille.nucleo.imagen import EXTENSIONES_IMAGEN, decodificar_imagen
+from imabraille.nucleo.imagen import EXTENSIONES_IMAGEN, codificar_png
+from imabraille.nucleo.importacion.geogebra import EXTENSION_GEOGEBRA
+from imabraille.nucleo.importacion.modelo import EXTENSIONES_VECTORIALES
 from imabraille.nucleo.lectura.carga import EXTENSIONES
 from imabraille.nucleo.lectura.carga import cargar as cargar_documento
 from imabraille.nucleo.lectura.modelo import Documento
@@ -44,7 +47,8 @@ from imabraille.nucleo.rotulos.modelo import Rotulo
 if TYPE_CHECKING:
     from imabraille.gui.ventana import Ventana
 
-_PATRON_IMAGEN = ";".join(f"*{e}" for e in EXTENSIONES_IMAGEN)
+_PATRON_IMAGEN = ";".join(
+    f"*{e}" for e in (*EXTENSIONES_IMAGEN, *EXTENSIONES_VECTORIALES, EXTENSION_GEOGEBRA))
 _TIPOS_IMAGEN = _("Imágenes ({patron})|{patron}|Todos los archivos (*.*)|*.*").format(
     patron=_PATRON_IMAGEN)
 _PATRON = ";".join(f"*{e}" for e in EXTENSIONES)
@@ -69,6 +73,8 @@ class Archivo:
         configuracion = cargar_configuracion(ruta_configuracion())
         self._ventana.salida.opciones = configuracion.impresion
         self._ventana.salida.tinta = configuracion.tinta
+        self._ventana.salida.microcapsulado = configuracion.microcapsulado
+        self._ventana.salida.poner_perfil(configuracion.perfil)
         self._ventana.apariencia.poner(configuracion.apariencia)
         self._ventana.formulas = configuracion.formulas
         self._ventana.rotulos.poner_opciones(configuracion.rotulos)
@@ -91,7 +97,7 @@ class Archivo:
                 opciones.pagina(), opciones.preproceso(), opciones.filtro(), self._ventana.salida.opciones,
                 self._ventana.apariencia.actual, self._ventana.formulas, self._ventana.rotulos.opciones(),
                 reproductor.opciones, self.celdas_linea, self._ventana.salida.tinta,
-                self.idiomas)
+                self.idiomas, self._ventana.salida.perfil, self._ventana.salida.microcapsulado)
             guardar_configuracion(configuracion, ruta_configuracion())
         except (OSError, ValueError) as error:
             mostrar_error(self._ventana, _("No se pueden recordar las opciones"), error)
@@ -104,11 +110,11 @@ class Archivo:
             return ventana.documento.estado()
         edicion = ventana.proceso.edicion
         return EstadoProyecto(
-            self._nombre, ventana.proceso.pagina, ventana.opciones.preproceso(),
+            self._nombre, ventana.proceso.hoja, ventana.opciones.preproceso(),
             ventana.opciones.filtro(), dict(ventana.lineas.manuales),
             edicion.borrados, edicion.anadidos, ventana.proceso.rotulos,
-            ventana.proceso.elecciones,
-        )
+            ventana.proceso.elecciones, ventana.importados.capas_ocultas,
+            ventana.proceso.tamano_real, ventana.proceso.ampliacion, ventana.proceso.hojas)
 
     def _hay_trabajo(self) -> bool:
         return self._ventana.proceso is not None or self._ventana.documento.abierto
@@ -144,10 +150,13 @@ class Archivo:
         ruta = elegir_ruta(self._ventana, _("Abrir imagen"), _TIPOS_IMAGEN)
         if ruta is None:
             return
+        if ruta.suffix.lower() == EXTENSION_GEOGEBRA:  # en su ventana, como los proyectos de gráfica
+            abrir_geogebra(self._ventana, ruta)
+            return
         try:
             datos = ruta.read_bytes()
-            proceso = Proceso(
-                decodificar_imagen(datos, ruta), self._ventana.pagina, self._ventana.rotulos.reconocedor())
+            proceso = Proceso.desde_datos(
+                datos, ruta, self._ventana.pagina, self._ventana.rotulos.reconocedor())
         except (OSError, ValueError) as error:
             mostrar_error(self._ventana, _("No se puede abrir la imagen"), error)
             return
@@ -203,15 +212,15 @@ class Archivo:
         except ValueError as error:
             mostrar_error(self._ventana, _("No se puede abrir el proyecto"), error)
             return
-        self._mostrar(proceso, estado.nombre_imagen, proyecto.datos_imagen, ruta, estado.manuales)
+        self._mostrar(proceso, estado.nombre_imagen, proyecto.datos_imagen, ruta, estado.manuales, estado.capas_ocultas)
 
     def _mostrar(
         self, proceso: Proceso, nombre: str, datos: bytes, ruta: Path | None,
-        manuales: dict[str, bool],
+        manuales: dict[str, bool], capas_ocultas: frozenset[str] = frozenset(),
     ) -> None:
         self._nombre, self._datos, self._ruta = nombre, datos, ruta
         self._ventana.documento.cerrar()
-        self._ventana.mostrar_proceso(proceso, manuales)
+        self._ventana.mostrar_proceso(proceso, manuales, capas_ocultas)
         self._recordar_inicio()
 
     def _mostrar_documento(
@@ -249,8 +258,13 @@ class Archivo:
 
     @property
     def imagen_original(self) -> bytes:
-        """Archivo de la imagen que se ve en el editor, también si es de un documento."""
-        documento = self._ventana.documento
+        """Archivo de la imagen que se ve en el editor, también si es de un documento.
+
+        De un dibujo importado, su vista previa.
+        """
+        documento, proceso = self._ventana.documento, self._ventana.proceso
+        if proceso.importacion is not None:
+            return codificar_png(proceso.imagen)
         if documento.editando is None:
             return self._datos
         return imagenes_de(documento.contenido)[documento.editando].datos

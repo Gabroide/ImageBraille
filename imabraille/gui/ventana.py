@@ -10,17 +10,20 @@ import wx.lib.scrolledpanel as desplazable
 from imabraille.gui.apariencia import GestorApariencia
 from imabraille.gui.archivo import Archivo
 from imabraille.gui.dialogo_apariencia import elegir_apariencia
-from imabraille.gui.dialogo_idioma import traducir_controles_wx
+from imabraille.gui.dialogos_archivo import confirmar_perder_edicion
 from imabraille.gui.documento import TrabajoDocumento
 from imabraille.gui.editor import Editor
-from imabraille.gui.errores import mostrar_inesperado, vigilar_errores
+from imabraille.gui.hojas import cambiar_papel, division_de, repartir_imagen
 from imabraille.gui.menus import menus_principales, poner_menus
+from imabraille.gui.panel_importados import PanelImportados
 from imabraille.gui.panel_lineas import PanelLineas, consejo_sin_lineas, texto_totales
 from imabraille.gui.panel_opciones import PanelOpciones
 from imabraille.gui.panel_regiones import PanelRegiones
 from imabraille.gui.panel_rotulos import PanelRotulos
+from imabraille.gui.revision_imagen import RevisorImagen
 from imabraille.gui.salida import Salida
 from imabraille.gui.tarea import Tarea
+from imabraille.gui.teclas import cambiar_panel
 from imabraille.gui.ventana_dibujo import VentanaDibujo
 from imabraille.gui.ventana_texto import VentanaTexto
 from imabraille.gui.vista import Vista
@@ -59,20 +62,26 @@ class Ventana(wx.Frame):
         # Se desplaza si con letra grande los paneles no caben.
         fondo = self._fondo = desplazable.ScrolledPanel(self)
         self.opciones = PanelOpciones(fondo, self._al_cambiar_opciones)
-        self.lineas = PanelLineas(fondo, self.recalcular, self._al_elegir_linea)
+        self.lineas = PanelLineas(fondo, self.recalcular, self.resaltar_linea)
         self.rotulos = PanelRotulos(fondo, self)
         self.regiones = PanelRegiones(fondo, self)
+        self.importados = PanelImportados(fondo, self)
+        self.importados.Hide()
         self.vista = Vista(fondo)
         self.vista.SetMinSize((300, 200))
         self.editor = Editor(self.vista, lambda: (self.proceso, self.resultado), self._al_editar, self.estado)
+        self.revision = RevisorImagen(fondo, self.editor, self)
         disposicion = wx.BoxSizer(wx.HORIZONTAL)
         disposicion.Add(self.opciones, 0, wx.EXPAND | wx.ALL, 4)
+        for paneles in ((self.lineas, self.rotulos), (self.regiones, self.importados)):
+            columna = wx.BoxSizer(wx.VERTICAL)
+            for panel in paneles:
+                columna.Add(panel, 1, wx.EXPAND)
+            disposicion.Add(columna, 0, wx.EXPAND | wx.ALL, 4)
         columna = wx.BoxSizer(wx.VERTICAL)
-        for panel in (self.lineas, self.rotulos):
-            columna.Add(panel, 1, wx.EXPAND)
-        disposicion.Add(columna, 0, wx.EXPAND | wx.ALL, 4)
-        disposicion.Add(self.regiones, 0, wx.EXPAND | wx.ALL, 4)
-        disposicion.Add(self.vista, 1, wx.EXPAND | wx.ALL, 4)
+        columna.Add(self.vista, 1, wx.EXPAND)
+        columna.Add(self.revision.panel, 0, wx.EXPAND)
+        disposicion.Add(columna, 1, wx.EXPAND | wx.ALL, 4)
         fondo.SetSizer(disposicion)
         fondo.SetupScrolling()
         principal = wx.BoxSizer(wx.VERTICAL)
@@ -116,11 +125,14 @@ class Ventana(wx.Frame):
         self.Layout()
 
     # Imagen y opciones nuevas.
-    def mostrar_proceso(self, proceso: Proceso, manuales: dict[str, bool]) -> None:
+    def mostrar_proceso(
+        self, proceso: Proceso, manuales: dict[str, bool], capas_ocultas: frozenset[str] = frozenset()
+    ) -> None:
         """Empieza a trabajar con otra imagen y sus líneas elegidas a mano."""
+        self.importados.capas_ocultas = capas_ocultas
         self.lineas.vaciar()
         self.lineas.manuales.update(manuales)
-        self._poner_proceso(proceso)
+        self.poner_proceso(proceso)
         self._casillas["imagen"].Check(self.vista.ver_imagen)
         self._casillas["puntos"].Check(self.vista.ver_puntos)
         self.recalcular()
@@ -143,22 +155,28 @@ class Ventana(wx.Frame):
         self.al_dia = False
         self.vista.vaciar()
         self.lineas.vaciar()
-        self.rotulos.empezar()
-        self.regiones.empezar()
+        self._empezar_paneles()
 
-    def _poner_proceso(self, proceso: Proceso) -> None:
+    def _empezar_paneles(self) -> None:
+        for panel in (self.rotulos, self.regiones, self.importados, self.revision):
+            panel.empezar()
+
+    def poner_proceso(self, proceso: Proceso) -> None:
+        """Cambia el proceso sin tocar las opciones ni las líneas elegidas, y sin calcular."""
         self.proceso, self.resultado = proceso, None
         self.vista.poner_imagen(proceso.imagen, proceso.encaje)
-        self.rotulos.empezar()
-        self.regiones.empezar()
+        self._empezar_paneles()
 
-    def _confirmar_perder_edicion(self) -> bool:
-        edicion = None if self.proceso is None else self.proceso.edicion
-        if edicion is None or not (edicion.borrados or edicion.anadidos):
-            return True
-        return wx.MessageBox(
-            _("Cambiar el papel o la distancia borra los puntos editados a mano. ¿Continuar?"),
-            _("Confirmar"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING, self) == wx.YES
+    def cambiar_tamano(self, real: bool) -> bool:
+        """Dibujo importado a tamaño real o ajustado a la página. False si el usuario no quiere."""
+        if not confirmar_perder_edicion(self, self.proceso.edicion):
+            return False
+        self.poner_proceso(self.proceso.con_pagina(self.pagina, real))
+        self.recalcular()
+        return True
+
+    def repartir(self) -> None:
+        repartir_imagen(self)
 
     # Opciones y cálculo.
     def _al_cambiar_opciones(self, cambia_pagina: bool) -> None:
@@ -170,12 +188,12 @@ class Ventana(wx.Frame):
                 return
             if pagina == self.pagina:
                 return
-            if not self._confirmar_perder_edicion():
+            if self.proceso is not None and not confirmar_perder_edicion(self, self.proceso.edicion):
                 self.opciones.papel.poner(self.pagina)
                 return
             self.pagina = pagina
             if self.proceso is not None:
-                self._poner_proceso(self.proceso.con_pagina(pagina))
+                cambiar_papel(self, pagina)
         self.recalcular()
 
     def recalcular(self) -> None:
@@ -185,7 +203,7 @@ class Ventana(wx.Frame):
         self.al_dia = False
         self.tarea.cancelar()
         try:
-            preproceso, filtro = self.opciones.preproceso(), self.opciones.filtro()
+            preproceso, filtro = self.opciones.preproceso(), self.importados.con_capas(self.opciones.filtro())
         except ValueError as error:
             self.estado(_("Opciones no válidas: {error}").format(error=traducir(error)))
             return
@@ -213,6 +231,7 @@ class Ventana(wx.Frame):
         self.editor.al_cambiar_resultado()
         self.rotulos.mostrar()
         self.regiones.mostrar(resultado.texturas)
+        self.importados.mostrar(resultado.detectadas, filtro)
         consejo = consejo_sin_lineas(preproceso, filtro, len(resultado.detectadas), len(resultado.conservadas))
         self.estado(consejo or _("Detección terminada."))
         if consejo:
@@ -224,7 +243,7 @@ class Ventana(wx.Frame):
         self.estado(_("No se pudieron detectar las líneas. Pruebe otro modo de detección o una imagen más pequeña."))
         wx.Bell()
 
-    def _al_elegir_linea(self, identificador: str | None) -> None:
+    def resaltar_linea(self, identificador: str | None) -> None:
         detectadas = () if self.resultado is None else self.resultado.detectadas
         self.vista.resaltar(next((x for x in detectadas if x.identificador == identificador), None))
 
@@ -232,7 +251,9 @@ class Ventana(wx.Frame):
     def _al_editar(self, resultado: Resultado) -> None:
         """Muestra un resultado nuevo (calculado o editado a mano) y su resumen."""
         self.resultado = resultado
-        self.vista.poner_resultado(resultado.malla, resultado.conversion, self.proceso.encaje)
+        division = division_de(self.proceso, resultado)
+        self.vista.poner_resultado(resultado.malla, resultado.conversion, self.proceso.encaje, division)
+        self.revision.pedir(resultado)
         self.estado(texto_totales(resultado), 1)
 
     def cambiar_capas(self, _evento: wx.CommandEvent) -> None:
@@ -258,16 +279,12 @@ class Ventana(wx.Frame):
         self._texto.Raise()
 
     def cambiar_panel(self, sentido: int) -> None:
-        enfocado = wx.Window.FindFocus()
         paneles = (
             self.documento.panel.zonas if self.documento.visible
-            else (self.opciones, self.lineas, self.rotulos, self.regiones, self.vista))
-        actual = next((
-            n for n, p in enumerate(paneles)
-            if enfocado is not None and (enfocado is p or p.IsDescendant(enfocado))), 0)
-        panel = paneles[(actual + sentido) % len(paneles)]
-        panel.SetFocus()
-        self.estado(panel.GetName())
+            else [p for p in (
+                self.opciones, self.lineas, self.rotulos, self.regiones, self.importados, self.vista,
+                self.revision.panel) if p.IsShown()])
+        self.estado(cambiar_panel(paneles, sentido).GetName())
 
     def _al_cerrar(self, evento: wx.CloseEvent) -> None:
         if evento.CanVeto() and not (
@@ -277,22 +294,6 @@ class Ventana(wx.Frame):
             evento.Veto()
             return
         self.archivo.guardar_configuracion()
-        self.tarea.cancelar()
-        self.documento.tarea.cancelar()
+        for tarea in (self.tarea, self.documento.tarea, self.revision):
+            tarea.cancelar()
         evento.Skip()
-
-
-def abrir() -> int:
-    """Abre la interfaz gráfica y espera a que se cierre."""
-    aplicacion = wx.App()
-    traducir_controles_wx()
-    vigilar_errores()
-    try:
-        ventana = Ventana(aplicacion)
-    except Exception as error:  # noqa: BLE001 - se anota y se avisa al usuario
-        anotar("No se pudo abrir la ventana", error)
-        mostrar_inesperado()
-        return 1
-    ventana.Show()
-    aplicacion.MainLoop()
-    return 0

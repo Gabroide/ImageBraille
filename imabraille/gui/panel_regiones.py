@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from imabraille.gui.teclas import es_intro
 from imabraille.gui.voz import Aviso
 from imabraille.i18n import _, traducir
 from imabraille.nucleo.regiones.modelo import Region, Trama
@@ -52,7 +53,7 @@ class PanelRegiones(wx.Panel):
             contenedor, choices=[_(t.value).capitalize() if t else _("Ninguna") for t in _TRAMAS])
         caja.Add(self.trama, 0, wx.EXPAND | wx.ALL, 2)
         self._boton(caja, _("Quitar trama (Supr)"), self.quitar)
-        self._boton(caja, _("Cambiar &nombre… (F2)"), self.renombrar)
+        self._boton(caja, _("Cambiar &nombre… (Entrar)"), self.renombrar)
         self._boton(caja, _("Asignar tramas automáticamente"), self.asignar)
         self.aviso = Aviso(contenedor)
         caja.Add(self.aviso, 0, wx.EXPAND | wx.ALL, 2)
@@ -60,6 +61,8 @@ class PanelRegiones(wx.Panel):
 
         self.lista.Bind(wx.EVT_LISTBOX, lambda _e: self._al_elegir())
         self.lista.Bind(wx.EVT_KEY_DOWN, self._tecla)
+        self.lista.Bind(
+            wx.EVT_CHAR_HOOK, lambda e: self.renombrar() if es_intro(e) else e.Skip())
         self.trama.Bind(wx.EVT_CHOICE, lambda _e: self._al_cambiar_trama())
 
     def _boton(
@@ -194,9 +197,7 @@ class PanelRegiones(wx.Panel):
         self.avisar(" ".join(avisos))
 
     def _tecla(self, evento: wx.KeyEvent) -> None:
-        acciones = {wx.WXK_F2: self.renombrar, wx.WXK_DELETE: self.quitar}
-        accion = acciones.get(evento.GetKeyCode())
-        if accion is None or evento.HasAnyModifiers():
-            evento.Skip()
+        if evento.GetKeyCode() == wx.WXK_DELETE and not evento.HasAnyModifiers():
+            self.quitar()
         else:
-            accion()
+            evento.Skip()

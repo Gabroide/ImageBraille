@@ -7,11 +7,11 @@ import numpy as np
 
 from imabraille.i18n import M_
 from imabraille.nucleo.funciones.ventana import (
-    MIN_PUNTOS, ErrorVentana, Escala, Ventana, elegir_paso,
+    MIN_PUNTOS, ErrorVentana, Escala, Ventana, con_misma_escala, elegir_paso,
 )
 from imabraille.nucleo.pagina import Pagina
 
-from .elementos import Elemento, Lineal, TipoLinea
+from .elementos import Elemento, Lineal
 from .exactos import ErrorGeometria
 from .trazado import extension
 
@@ -21,9 +21,12 @@ MM_UN_PUNTO = 10.0  # escala de una figura sin tamaño
 
 
 def encajar(
-    elementos: Sequence[Elemento], ejes: bool, mm_por_unidad: float | None, pagina: Pagina
+    elementos: Sequence[Elemento], ejes: bool, mm_por_unidad: float | None, pagina: Pagina,
+    ventana: Ventana | None = None,
 ) -> Escala:
     """Escala con la figura centrada. Sin `mm_por_unidad`, la mayor que cabe.
+
+    Con `ventana`, la de esa parte del plano, ampliada para que las unidades midan igual.
 
     Con ejes, el origen también debe caber. Lanza `ErrorGeometria` si la figura no cabe.
     """
@@ -34,9 +37,11 @@ def encajar(
     cuantos = np.array([hoja.puntos_x, hoja.puntos_y])
     if cuantos.min() < MIN_PUNTOS:
         raise ErrorGeometria(M_("La página es demasiado pequeña para una figura"))
+    if ventana is not None:
+        return Escala(con_misma_escala(ventana, pagina), pagina)
     paso = pagina.distancia_mm
     if mm_por_unidad is None:
-        siguen = any(isinstance(e, Lineal) and e.tipo is not TipoLinea.SEGMENTO for e in elementos)
+        siguen = any(isinstance(e, Lineal) and e.infinita for e in elementos)
         util = (cuantos - 2 * (HOLGURA_RECTAS if siguen else HOLGURA)) * paso
         con_tamano = mayor > menor
         mm_por_unidad = (

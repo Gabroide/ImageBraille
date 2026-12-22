@@ -8,6 +8,7 @@ import numpy as np
 from imabraille.i18n import M_, N_
 from imabraille.nucleo.claves_graficas import ClaveGrafica
 from imabraille.nucleo.funciones.simbolos import Posicion
+from imabraille.nucleo.legibilidad.origen import MapaOrigen
 from imabraille.nucleo.malla import MallaPuntos
 from imabraille.nucleo.pagina import Pagina
 from imabraille.nucleo.regiones.modelo import Region
@@ -58,7 +59,7 @@ class GraficoTactil:
     los datos que representa el dibujo: con las categorías contadas, sin ceros o con «Otros».
     Las claves siguen el orden de sus categorías y, en las líneas, después el de sus series.
     `polilineas` están en mm de la malla y `simbolos`, en filas y columnas. `para_otros` son
-    las categorías que conviene reunir y `en_otros`, las ya reunidas.
+    las categorías que conviene reunir y `en_otros`, las ya reunidas. `origen` dice de qué es cada punto.
     """
 
     datos: Datos
@@ -75,6 +76,7 @@ class GraficoTactil:
     para_otros: tuple[str, ...]
     en_otros: tuple[str, ...]
     avisos: tuple[str, ...]
+    origen: MapaOrigen = MapaOrigen()
 
 
 def dibujar_grafico(datos: Datos, opciones: OpcionesGrafico, pagina: Pagina) -> GraficoTactil:
@@ -101,7 +103,8 @@ def dibujar_grafico(datos: Datos, opciones: OpcionesGrafico, pagina: Pagina) -> 
     return replace(
         grafico, malla=lienzo.malla, polilineas=tuple(lienzo.polilineas),
         regiones=tuple(lienzo.regiones), simbolos=tuple(lienzo.simbolos),
-        claves=tuple(lienzo.claves), ejes=tuple(lienzo.ejes), avisos=tuple(lienzo.avisos))
+        claves=tuple(lienzo.claves), ejes=tuple(lienzo.ejes), avisos=tuple(lienzo.avisos),
+        origen=lienzo.registro.mapa(lienzo.malla))
 
 
 def _preparar(lienzo: Lienzo, grafico: GraficoTactil) -> GraficoTactil:

@@ -2,7 +2,8 @@
 
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from itertools import combinations
 
 import cv2
 import numpy as np
@@ -88,6 +89,15 @@ def mascara_de(region: Region, malla: MallaPuntos) -> np.ndarray:
     return mascara.astype(bool)
 
 
+def avisos_de_solape(regiones: Sequence[Region], malla: MallaPuntos) -> list[str]:
+    """Regiones con partes comunes, donde se mezclan sus tramas."""
+    mascaras = [(r.nombre, mascara_de(r, malla).astype(np.uint8)) for r in regiones]
+    return [
+        M_("Los rellenos se mezclan donde se solapan: {uno} y {otro}.", uno=uno, otro=otro)
+        for (uno, a), (otro, b) in combinations(mascaras, 2)
+        if cv2.erode(a & b, np.ones((3, 3), np.uint8)).any()]  # no solo un lado común
+
+
 def _dilatar(mascara: np.ndarray, radio: int) -> np.ndarray:
     nucleo = np.ones((2 * radio + 1, 2 * radio + 1), np.uint8)
     return cv2.dilate(mascara.astype(np.uint8), nucleo).astype(bool)
@@ -137,11 +147,19 @@ def _avisos(
                 yield M_(
                     "La región {region} es demasiado pequeña para que se note la trama.",
                     region=cual)
-    distintas = len({r.trama for r in regiones if r.trama is not None})
-    if distintas > TRAMAS_MAX:
-        yield M_(
-            "Hay {distintas} tramas distintas en la página. Con más de {maximo} cuesta "
-            "reconocerlas.", distintas=distintas, maximo=TRAMAS_MAX)
+    cantidad = aviso_de_cantidad(r.trama for r in regiones)
+    if cantidad is not None:
+        yield cantidad
+
+
+def aviso_de_cantidad(tramas: Iterable[Trama | None], maximo: int = TRAMAS_MAX) -> str | None:
+    """Aviso si hay más tramas distintas de las que se reconocen, o None."""
+    distintas = len(set(tramas) - {None})
+    if distintas <= maximo:
+        return None
+    return M_(
+        "Hay {distintas} tramas distintas en la página. Con más de {maximo} cuesta "
+        "reconocerlas.", distintas=distintas, maximo=maximo)
 
 
 def _cual(numero: int, region: Region) -> str:
@@ -151,10 +169,10 @@ def _cual(numero: int, region: Region) -> str:
     return str(numero + 1)
 
 
-def asignar_tramas(texturas: Texturas) -> dict[str, Trama]:
+def asignar_tramas(texturas: Texturas, maximo: int = TRAMAS_MAX) -> dict[str, Trama]:
     """Trama, por identificador, para las regiones que no la tienen y en las que se nota.
 
-    Evita la de sus vecinas y, mientras no pasen de `TRAMAS_MAX`, repetir tramas en la página.
+    Evita la de sus vecinas y, mientras no pasen de `maximo`, repetir tramas en la página.
     """
     actuales = [region.trama for region in texturas.regiones]
     nuevas: dict[str, Trama] = {}
@@ -166,10 +184,22 @@ def asignar_tramas(texturas: Texturas) -> dict[str, Trama]:
         trama = min(
             ORDEN_AUTOMATICO,
             key=lambda t: (
-                t in prohibidas, t not in usos and len(usos) >= TRAMAS_MAX, usos[t],
+                t in prohibidas, t not in usos and len(usos) >= maximo, usos[t],
                 ORDEN_AUTOMATICO.index(t)))
         actuales[numero] = nuevas[region.identificador] = trama
     return nuevas
+
+
+def reasignar_tramas(texturas: Texturas, maximo: int) -> dict[str, Trama]:
+    """Trama nueva, por identificador, para las regiones que no llevan las `maximo` más usadas."""
+    usos = Counter(r.trama for r in texturas.regiones if r.trama is not None)
+    conservadas = {trama for trama, _ in usos.most_common(maximo)}
+    cambian = {
+        r.identificador for r in texturas.regiones
+        if r.trama is not None and r.trama not in conservadas}
+    sin_ellas = replace(texturas, regiones=tuple(
+        replace(r, trama=None) if r.identificador in cambian else r for r in texturas.regiones))
+    return {i: t for i, t in asignar_tramas(sin_ellas, maximo).items() if i in cambian}
 
 
 def leyenda_tramas(regiones: Iterable[Region]) -> list[str]:

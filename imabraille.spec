@@ -15,6 +15,7 @@ analisis = Analysis(
     datas=[
         ("vendor/liblouis", "vendor/liblouis"),
         ("imabraille/impresion/modelos.json", "imabraille/impresion"),
+        ("imabraille/nucleo/legibilidad/perfiles.json", "imabraille/nucleo/legibilidad"),
         *((str(mo), str(mo.parent.relative_to(SPECPATH))) for mo in catalogos),
     ],
     # PortAudio, reportlab, openpyxl y pywinrt los añaden PyInstaller y sus hooks.
@@ -46,7 +47,7 @@ for nombre in ("LEEME.md", "COPYING.LGPL-2.1.txt"):
 portaudio = destino / "licencias" / "portaudio"
 portaudio.mkdir(parents=True, exist_ok=True)
 shutil.copy(Path(SPECPATH) / "vendor" / "portaudio" / "LICENSE.txt", portaudio)
-for paquete in ("sounddevice", "winrt-runtime", "reportlab", "openpyxl", "et_xmlfile"):
+for paquete in ("sounddevice", "winrt-runtime", "reportlab", "openpyxl", "et_xmlfile", "svgelements"):
     textos = [f for f in files(paquete) if f.name.upper().startswith(("LICENSE", "LICENCE"))]
     if not textos:
         raise SystemExit(f"Falta la licencia de {paquete}.")

@@ -8,7 +8,7 @@ from typing import Any
 
 import wx
 
-from imabraille.gui.caras import ControlesCaras
+from imabraille.gui.caras import ID_REVISAR, ControlesCaras, boton_revisar
 from imabraille.gui.errores import texto_inesperado
 from imabraille.gui.modelo_impresora import ControlesModelo
 from imabraille.gui.resumen_impresion import texto_resumen
@@ -25,6 +25,7 @@ from imabraille.impresion.index_v5 import generar_trabajos
 from imabraille.nucleo.configuracion import OpcionesImpresion, TipoCanal
 from imabraille.nucleo.documento_braille import PaginaBraille
 from imabraille.nucleo.errores import anotar
+from imabraille.nucleo.legibilidad.resumen import Legibilidad
 from imabraille.nucleo.pagina import Pagina
 
 TIPOS_PRN = _("Trabajo de impresora (*.prn)|*.prn")
@@ -66,7 +67,10 @@ def canales_de_trabajos(canal: Canal, trabajos: int) -> list[Canal]:
 
 
 class DialogoImprimir(wx.Dialog):
-    """Termina con `wx.ID_OK` si el trabajo se entregó; `opciones` guarda lo elegido."""
+    """Termina con `wx.ID_OK` si el trabajo se entregó; `opciones` guarda lo elegido.
+
+    Con `ID_REVISAR` si, en su lugar, se quieren ver los hallazgos de la revisión.
+    """
 
     def __init__(
         self,
@@ -76,9 +80,11 @@ class DialogoImprimir(wx.Dialog):
         pagina: Pagina,
         avisos: list[str],
         opciones: OpcionesImpresion,
+        legibilidad: Legibilidad | None,
+        con_revisar: bool,
     ) -> None:
         super().__init__(padre, title=_("Imprimir {nombre}").format(nombre=nombre))
-        self.opciones = opciones
+        self.opciones, self._legibilidad = opciones, legibilidad
         self._nombre, self._pagina, self._avisos = nombre, pagina, avisos
         self._enviando = False
         colas: list[str] = []
@@ -92,6 +98,8 @@ class DialogoImprimir(wx.Dialog):
         self.resumen = self._agregar(
             _("&Resumen:"), wx.TextCtrl, size=(460, 130),
             style=wx.TE_MULTILINE | wx.TE_READONLY)
+        if legibilidad is not None and con_revisar:
+            boton_revisar(self, self._caja, self._terminar)
         self.caras = ControlesCaras(
             self, self._caja, documentos, pagina, opciones, self._resumir)
         self.modelo = ControlesModelo(
@@ -147,7 +155,8 @@ class DialogoImprimir(wx.Dialog):
     def _resumir(self) -> None:
         try:
             texto = texto_resumen(
-                self.caras.reparto, self._pagina_elegida(), self._avisos, self.modelo.encuadernacion)
+                self.caras.reparto, self._pagina_elegida(), self._avisos, self.modelo.encuadernacion,
+                self._legibilidad)
         except ValueError as error:
             texto = traducir(error)
         self.resumen.ChangeValue(texto)
@@ -238,8 +247,11 @@ class DialogoImprimir(wx.Dialog):
         wx.MessageBox(texto, _("No se pudo enviar"), wx.OK | wx.ICON_ERROR, self)
 
     def _cancelar(self, _evento: wx.Event) -> None:
+        self._terminar(wx.ID_CANCEL)
+
+    def _terminar(self, codigo: int) -> None:
         """No se cierra a mitad de un envío: el resultado debe poder anunciarse."""
         if self._enviando:
             wx.Bell()
         else:
-            self.EndModal(wx.ID_CANCEL)
+            self.EndModal(codigo)

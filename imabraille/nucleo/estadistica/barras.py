@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from imabraille.i18n import M_
-from imabraille.nucleo.funciones.simbolos import Posicion, poner_eje
+from imabraille.nucleo.funciones.simbolos import Posicion
 from imabraille.nucleo.funciones.ventana import MARGEN
 from imabraille.nucleo.regiones.modelo import OrigenRegion, Region
 from imabraille.nucleo.regiones.tramas import ORDEN_AUTOMATICO, enumerar
@@ -81,8 +81,7 @@ def dibujar_barras(lienzo: Lienzo, datos: Datos, horizontales: bool, enteros: bo
         posicion, inicio = MARGEN, MARGEN + INICIO
     base = eje.lugar(0)
     lienzo.eje_de_valores(eje, posicion, base)
-    poner_eje(
-        malla, not horizontales, base, posicion, 0 if horizontales else malla.columnas - 1, ())
+    lienzo.eje(not horizontales, base, posicion, 0 if horizontales else malla.columnas - 1)
 
     def punto(lado: int, altura: int) -> Posicion:
         return (lado, altura) if horizontales else (altura, lado)
@@ -123,8 +122,8 @@ def dibujar_histograma(lienzo: Lienzo, intervalos: Intervalos) -> None:
         "y", 0.0, float(max(intervalos.cuentas)), malla.filas - 1 - MARGEN, MARGEN, enteros=True)
     base, inicio = eje.lugar(0), MARGEN + INICIO
     lienzo.eje_de_valores(eje, MARGEN, base)
-    poner_eje(
-        malla, True, base, MARGEN, malla.columnas - 1,
+    lienzo.eje(
+        True, base, MARGEN, malla.columnas - 1,
         [(inicio + i * ancho, False) for i in range(cuantos + 1)])
     for i, cuenta in enumerate(intervalos.cuentas):
         _barra(lienzo, eje, cuenta, inicio + i * ancho, ancho, lambda lado, alto: (alto, lado))

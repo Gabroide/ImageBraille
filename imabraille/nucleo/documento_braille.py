@@ -6,6 +6,8 @@ from enum import Enum, auto
 from itertools import groupby
 
 from imabraille.i18n import M_
+from imabraille.nucleo.imagen import Encaje
+from imabraille.nucleo.legibilidad.origen import MapaOrigen
 from imabraille.nucleo.malla import MallaPuntos
 from imabraille.nucleo.pagina import Pagina
 from imabraille.nucleo.rotulos.modelo import Rotulo
@@ -62,11 +64,15 @@ class PaginaGrafica:
     """Página dibujada con los puntos de una malla.
 
     La imagen original, con los bytes de su archivo, y sus rótulos solo salen en la copia en tinta.
+    Sin `encaje`, la imagen ocupa toda la malla. `origen` es el de los puntos antes de editarlos,
+    para la revisión de legibilidad.
     """
 
     malla: MallaPuntos
     imagen: bytes = field(default=b"", compare=False, repr=False)
     rotulos: tuple[Rotulo, ...] = field(default=(), compare=False)
+    encaje: Encaje | None = field(default=None, compare=False)
+    origen: MapaOrigen = field(default=MapaOrigen(), compare=False, repr=False)
 
 
 PaginaBraille = PaginaTexto | PaginaGrafica

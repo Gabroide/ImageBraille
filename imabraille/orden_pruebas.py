@@ -7,10 +7,15 @@ from pathlib import Path
 from imabraille.impresion.canales import CanalArchivo
 from imabraille.impresion.decodificador import decodificar
 from imabraille.impresion.index_v5 import generar_documento, generar_trabajo
+from imabraille.impresion.microcapsulado import OpcionesMicrocapsulado, generar_microcapsulado
 from imabraille.impresion.prueba_claves import prueba_claves
 from imabraille.impresion.prueba_doble_cara import prueba_doble_cara
 from imabraille.impresion.prueba_estilos import TRAMA as TRAMA_ESTILOS
 from imabraille.impresion.prueba_estilos import prueba_estilos
+from imabraille.impresion.prueba_hojas import SOLAPE_MM, prueba_hojas
+from imabraille.impresion.prueba_microcapsulado import (
+    GROSORES_MM, ROTULO, prueba_microcapsulado,
+)
 from imabraille.impresion.prueba_mixta import prueba_texto_mixto
 from imabraille.impresion.prueba_simbolos import prueba_simbolos
 from imabraille.impresion.prueba_tramas import prueba_tramas
@@ -28,10 +33,12 @@ def anadir_pruebas(ordenes: "argparse._SubParsersAction[argparse.ArgumentParser]
         ("prueba-tramas", "genera una prueba con las texturas de las regiones"),
         ("prueba-estilos", "genera una prueba con tres funciones, una asíntota y una región"),
         ("prueba-doble-cara", "genera una prueba con texto numerado a doble cara y un gráfico"),
+        ("prueba-hojas", "genera una prueba con un gráfico repartido en 2 por 2 hojas"),
+        ("prueba-microcapsulado", "genera un PDF de prueba para papel microcapsulado"),
     ):
         orden = ordenes.add_parser(nombre, help=ayuda)
         orden.add_argument("--papel", choices=sorted(FORMATOS), default="A4")
-        orden.add_argument("--salida", type=Path, required=True, help="archivo .ibe")
+        orden.add_argument("--salida", type=Path, required=True, help="archivo .ibe o, en la de microcapsulado, .pdf")
 
 
 def _orden_mixta(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
@@ -119,6 +126,43 @@ def _orden_doble_cara(argumentos: argparse.Namespace, _preguntar: Callable[[str]
     return 0
 
 
+def _orden_hojas(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
+    pagina = Pagina.desde_formato(argumentos.papel, distancia_mm=DISTANCIA_LETRAS_MM)
+    montaje = prueba_hojas(pagina)
+    datos = generar_documento(montaje.paginas, pagina)
+    decodificar(datos).a_paginas(pagina)
+    CanalArchivo(argumentos.salida).enviar(datos, "Prueba de hojas")
+    print(
+        f"Prueba de hojas guardada en {argumentos.salida}: {argumentos.papel}, "
+        f"{len(montaje.paginas)} páginas. Primero, las instrucciones de montaje; después, la hoja "
+        "guía, con el gráfico completo reducido; y al final, las 4 hojas, en 2 filas y 2 columnas, "
+        f"que repiten una franja de {SOLAPE_MM:g} mm. El gráfico es un marco con sus dos "
+        "diagonales y una circunferencia en el centro."
+    )
+    for aviso in montaje.avisos:
+        print(f"Aviso: {aviso}")
+    return 0
+
+
+def _orden_microcapsulado(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
+    pagina = Pagina.desde_formato(argumentos.papel)
+    datos, avisos = generar_microcapsulado(
+        [prueba_microcapsulado(pagina)], OpcionesMicrocapsulado(pagina, argumentos.papel))
+    CanalArchivo(argumentos.salida).enviar(datos, "Prueba de microcapsulado")
+    grosores = ", ".join(f"{grosor:g}".replace(".", ",") for grosor in GROSORES_MM)
+    print(
+        f"Prueba de microcapsulado guardada en {argumentos.salida}: {argumentos.papel}. Imprímala "
+        "al 100 %, con tóner o tinta con carbono. De arriba abajo: tres líneas continuas de "
+        f"{grosores} mm de grosor; cuatro estilos, que son continua, discontinua, punteada y "
+        "asíntota; seis cuadrados con las tramas punteado disperso, punteado denso, rayado "
+        "horizontal, rayado vertical, rayado diagonal y cuadrícula, de tres en tres; los símbolos "
+        f"incluido, excluido y notable; y el rótulo «{ROTULO}» en braille."
+    )
+    for aviso in avisos:
+        print(f"Aviso: {aviso}")
+    return 0
+
+
 ORDENES_PRUEBA = {
     "prueba-mixta": _orden_mixta,
     "prueba-simbolos": _orden_simbolos,
@@ -126,4 +170,6 @@ ORDENES_PRUEBA = {
     "prueba-tramas": _orden_tramas,
     "prueba-estilos": _orden_estilos,
     "prueba-doble-cara": _orden_doble_cara,
+    "prueba-hojas": _orden_hojas,
+    "prueba-microcapsulado": _orden_microcapsulado,
 }

@@ -1,7 +1,7 @@
 """Líneas detectadas en la imagen y sus atributos para los filtros."""
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 
 import cv2
@@ -37,7 +37,10 @@ class Color(Enum):
 
 @dataclass(frozen=True)
 class Linea:
-    """Una línea de la imagen. Puntos (x, y) en píxeles; contraste de 0 a 100."""
+    """Una línea de la imagen. Puntos (x, y) en píxeles; contraste de 0 a 100.
+
+    `capa` es la del dibujo vectorial del que sale; vacía si no tiene.
+    """
 
     identificador: str
     puntos: tuple[tuple[int, int], ...]
@@ -48,6 +51,7 @@ class Linea:
     color: Color
     orientacion: Orientacion
     exterior: bool
+    capa: str = ""
 
 
 def detectar_lineas(
@@ -79,7 +83,7 @@ def detectar_lineas(
     for polilinea in polilineas:
         comprobar()
         lineas.append(_medir(polilinea, imagen, oscuro, fondo, distancias, modo))
-    return _identificadores_unicos(lineas)
+    return identificadores_unicos(lineas)
 
 
 def _medir(
@@ -159,13 +163,19 @@ def _huella(modo: ModoDeteccion, puntos: np.ndarray) -> str:
     return resumen.hexdigest()
 
 
-def _identificadores_unicos(lineas: list[Linea]) -> list[Linea]:
+def identificadores_unicos(lineas: list[Linea]) -> list[Linea]:
+    """Añade «-2», «-3»… a los repetidos, sin coincidir con los que ya existen."""
+    usados = {linea.identificador for linea in lineas}
     vistos: dict[str, int] = {}
     unicas = []
     for linea in lineas:
-        veces = vistos.get(linea.identificador, 0)
-        vistos[linea.identificador] = veces + 1
-        if veces:
-            linea = Linea(**{**linea.__dict__, "identificador": f"{linea.identificador}-{veces + 1}"})
+        original = linea.identificador
+        veces = vistos[original] = vistos.get(original, 0) + 1
+        if veces > 1:
+            while (nuevo := f"{original}-{veces}") in usados:
+                veces += 1
+            vistos[original] = veces
+            usados.add(nuevo)
+            linea = replace(linea, identificador=nuevo)
         unicas.append(linea)
     return unicas

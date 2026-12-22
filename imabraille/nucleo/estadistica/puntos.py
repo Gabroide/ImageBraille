@@ -12,9 +12,10 @@ from imabraille.nucleo.funciones.ejes import EJE_X, EJE_Y
 from imabraille.nucleo.funciones.estilos import PATRONES, aplicar_patron, zona_de_cruces
 from imabraille.nucleo.funciones.modelo import Estilo
 from imabraille.nucleo.funciones.separacion import avisos_curvas
-from imabraille.nucleo.funciones.simbolos import JuegoSimbolos, Posicion, colocar, poner_eje
+from imabraille.nucleo.funciones.simbolos import JuegoSimbolos, Posicion, colocar
 from imabraille.nucleo.funciones.ventana import MARGEN
 from imabraille.nucleo.rotulos.claves import clave
+from imabraille.nucleo.vectorial import TipoSimbolo, TipoTrazo
 
 from .barras import ENTRE_BARRAS, disponibles
 from .datos import Datos
@@ -53,8 +54,8 @@ def dibujar_lineas(lienzo: Lienzo, datos: Datos, enteros: bool) -> None:
     cruce = eje.lugar(eje.cruce)
     ejes = {
         EJE_Y: lienzo.eje_de_valores(eje, MARGEN, cruce),
-        EJE_X: poner_eje(
-            malla, True, cruce, MARGEN, malla.columnas - 1, [(c, False) for c in columnas])}
+        EJE_X: lienzo.eje(
+            True, cruce, MARGEN, malla.columnas - 1, [(c, False) for c in columnas])}
     lugares = [
         [(eje.lugar(v), c) for v, c in zip(serie.valores, columnas)] for serie in datos.series]
     recorridos = _lineas(lienzo, lugares, simbolo.radio + simbolo.margen)
@@ -84,6 +85,10 @@ def _lineas(
             recorrido += segmento(inicio, fin)[1:]
         lienzo.polilineas.append(lienzo.a_mm(suyos))
         lienzo.poner(aplicar_patron(recorrido, PATRONES[estilo], continuo))
+        lienzo.apuntar_linea(recorrido)
+        lienzo.registro.vectores.curva(
+            lienzo.polilineas[-1], recorrido, TipoTrazo[estilo.name], continuo,
+            lienzo.pagina.distancia_mm)
         recorridos.append(recorrido)
     return recorridos
 
@@ -112,6 +117,9 @@ def _simbolos(lienzo: Lienzo, lugares: Sequence[Sequence[Posicion]]) -> None:
             continue
         colocar(lienzo.malla, simbolo, fila, columna)
         lienzo.simbolos.append((fila, columna))
+        lienzo.registro.simbolo(
+            fila, columna, simbolo.radio, lienzo.malla.punto_a_mm(fila, columna),
+            TipoSimbolo.INCLUIDO)
     if tapados:
         lienzo.avisos.append(M_(
             "Datos sin símbolo, por coincidir con el de otra serie o estar junto a él: {cuantos}.",
@@ -138,6 +146,8 @@ def dibujar_dispersion(lienzo: Lienzo, datos: Datos) -> None:
         lienzo.poner(
             (fila - simbolo.radio + int(f), columna - simbolo.radio + int(c))
             for f, c in np.argwhere(simbolo.matriz))
+        lienzo.registro.simbolo(
+            fila, columna, simbolo.radio, malla.punto_a_mm(fila, columna), TipoSimbolo.NOTABLE)
     lienzo.simbolos += lugares
     juntos = _solapados(lugares, 2 * simbolo.radio + 1, malla.filas, malla.columnas)
     if juntos:

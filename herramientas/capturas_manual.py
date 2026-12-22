@@ -42,7 +42,9 @@ COLA_DE_EJEMPLO = "Index Everest-D V5"
 ABRIR_IMAGEN = (0, 0)
 CARGAR_DOCUMENTO = (0, 1)
 LOTES = (0, 8)
-IMPRIMIR = (0, 12)
+MICROCAPSULADO = (0, 11)
+IMPRIMIR = (0, 13)
+HOJAS = (2, 12)
 TEXTOS = (3, 0)
 NUEVA_GRAFICA = (4, 0)
 APARIENCIA = (5, 0)
@@ -205,7 +207,7 @@ def capturar_idioma(exe: Path, idioma: str, carpeta: Path, casa: Path, escaneado
     try:
         pid = proceso.pid
         principal = esperar(lambda: next((h for h in visibles(pid) if win32gui.GetMenu(h)), None))
-        win32gui.MoveWindow(principal, 0, 0, 1280, 860, True)
+        win32gui.MoveWindow(principal, 0, 0, 1460, 1070, True)
         conocidas = set(visibles(pid))
         ordenar(principal, ABRIR_IMAGEN)
         elegir_archivo(pid, conocidas, casa)
@@ -213,6 +215,7 @@ def capturar_idioma(exe: Path, idioma: str, carpeta: Path, casa: Path, escaneado
         capturar(principal, salida / "principal.png")
         for posicion, nombre in ((IDIOMA, "idioma"), (APARIENCIA, "apariencia"),
                                  (IMPRIMIR, "imprimir"), (LOTES, "lotes"),
+                                 (HOJAS, "hojas"), (MICROCAPSULADO, "microcapsulado"),
                                  (NUEVA_GRAFICA, "grafica")):
             dialogo(pid, principal, posicion, salida / f"{nombre}.png")
         conocidas = set(visibles(pid))

@@ -30,6 +30,7 @@ from imabraille.nucleo.rotulos.modelo import Confianza
 PAQUETE = Path(i18n.__file__).parent
 # Textos que no son de la interfaz.
 EXCEPCIONES = {
+    "microcapsulado.py": {"Papel microcapsulado"},  # propiedad del PDF
     "panel_documento.py": {"…"},
     "salida.py": {"Leyenda de "},  # se imprime, en el idioma de las páginas
     "prueba_doble_cara.py": {"Página ", "Línea ", " de la página "},
@@ -44,6 +45,7 @@ EXCEPCIONES_NUCLEO = {
     "conversion_documento.py": {"Figura "},
     "formas.py": {"sí"},  # valor guardado de una casilla
     "docx.py": {r"heading (\d)", r"List \w+ (\d)"},
+    "lotes.py": {"Leyenda de "},  # se imprime, como en `salida.py`
     "notacion.py": {"Con palabras"},
     "ocr.py": {'Add-WindowsCapability -Online -Name "Language.OCR~~~'},
     "operaciones.py": {"raíz"},

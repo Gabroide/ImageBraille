@@ -92,6 +92,9 @@ def dibujar_sectores(lienzo: Lienzo, datos: Datos) -> None:
         claves = circulo.claves()
     lienzo.polilineas += circulo.lineas
     lienzo.poner(p for recorrido in circulo.recorridos for p in recorrido)
+    for recorrido, mm in zip(circulo.recorridos, circulo.lineas):
+        lienzo.apuntar_linea(recorrido)
+        lienzo.registro.vectores.trazo(mm, recorrido)
     lienzo.poner_claves([c or circulo.junto_al_arco(i) for i, c in enumerate(claves)])
     lienzo.avisos += lienzo.rellenar(circulo.regiones).avisos
 

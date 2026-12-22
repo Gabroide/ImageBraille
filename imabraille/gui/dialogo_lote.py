@@ -19,17 +19,15 @@ from imabraille.impresion.exportadores import FORMATOS_LOTE
 from imabraille.nucleo.braille.tablas import Tabla
 from imabraille.nucleo.errores import anotar
 from imabraille.nucleo.filtros import PREAJUSTES
-from imabraille.nucleo.imagen import EXTENSIONES_IMAGEN
 from imabraille.nucleo.informe_lote import Avance, InformeLote
-from imabraille.nucleo.lectura.carga import EXTENSIONES
-from imabraille.nucleo.lotes import ErrorLote, Lote, OpcionesLote, buscar_archivos, ejecutar
+from imabraille.nucleo.lotes import ADMITIDAS, ErrorLote, Lote, OpcionesLote, buscar_archivos, ejecutar
 
 if TYPE_CHECKING:
     from imabraille.gui.ventana import Ventana
 
 CARPETA_SALIDA = "braille"  # la que se propone, dentro de la de los archivos
 _TIPOS = _("Imágenes y documentos ({patron})|{patron}").format(
-    patron=";".join(f"*{e}" for e in (*EXTENSIONES_IMAGEN, *EXTENSIONES)))
+    patron=";".join(f"*{e}" for e in ADMITIDAS))
 
 
 def convertir_lote(principal: "Ventana") -> None:
@@ -218,7 +216,8 @@ class DialogoLote(wx.Dialog):
             opciones = OpcionesLote(
                 self.papel.pagina(self._principal.salida.opciones.modelo), list(PREAJUSTES)[self.preajuste.GetSelection()],
                 list(Tabla)[self.tabla.GetSelection()], FORMATOS_LOTE[self.formato.GetSelection()],
-                self._principal.salida.opciones.impactos, self._principal.salida.tinta)
+                self._principal.salida.opciones.impactos, self._principal.salida.tinta,
+                self._principal.salida.perfil, self._principal.salida.microcapsulado)
         except ValueError as error:
             mostrar_error(self, _("No se puede empezar"), error)
             return
@@ -294,6 +293,7 @@ class DialogoLote(wx.Dialog):
         ) != wx.YES:
             return
         if self._principal.salida.imprimir_paginas(
-            self, "lote", informe.documentos, self._lote.opciones.pagina, informe.avisos
+            self, "lote", informe.documentos, self._lote.opciones.pagina, informe.avisos,
+            informe.legibilidad
         ):
             self._avisar(_("Lote enviado."))

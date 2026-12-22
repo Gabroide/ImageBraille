@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from imabraille.i18n import MN_, M_, unir
-from .elementos import Angulo, Elemento, Lineal, Poligono, Punto, TipoLinea
+from .elementos import Angulo, Elemento, Lineal, Poligono, Punto
 from .propiedades import nombre_lado, nombre_vertice
 from .trazado import en_decimal
 
@@ -38,7 +38,7 @@ def lados_de(elemento: Elemento, nombre: str) -> list[Lado]:
     """Lados rectos del elemento, que en los avisos se llama `nombre`."""
     if isinstance(elemento, Lineal):
         direccion = en_decimal(elemento.fin) - en_decimal(elemento.inicio)
-        mide = float(elemento.largo) if elemento.tipo is TipoLinea.SEGMENTO else None
+        mide = float(elemento.largo) if not elemento.infinita else None
         return [Lado(0, nombre, mide, direccion, elemento.iguales, elemento.paralelo)]
     if not isinstance(elemento, Poligono):
         return []

@@ -6,7 +6,9 @@ import numpy as np
 
 from imabraille.nucleo.funciones.ventana import Escala
 
-from .elementos import Angulo, Circular, Elemento, Elipse, Lineal, Poligono, Punto, TipoLinea
+from .elementos import (
+    Angulo, Circular, Conica, Elemento, Elipse, Lineal, Poligono, Punto, Rotulo, TipoConica,
+)
 from .trazado import RADIO_ANGULO_MM, en_decimal, trazos
 
 ARRIBA = np.array([0.0, -1.0])
@@ -22,10 +24,25 @@ class Lugar:
     hacia: np.ndarray
 
 
+@dataclass(frozen=True)
+class ClaveFigura:
+    """Clave, lo que nombra («vertice», como clave de texto, y «A») y el punto donde está eso."""
+
+    clave: str
+    que: str
+    nombre: str
+    fila: int
+    columna: int
+
+
 def lugares(elemento: Elemento, escala: Escala) -> list[Lugar]:
     """Los que tienen nombre, en el orden en que se dan."""
     if isinstance(elemento, Punto):
         hallados = [Lugar("punto", elemento.nombre, en_mm(elemento, escala), ARRIBA)]
+    elif isinstance(elemento, Rotulo):
+        hallados = [Lugar("rotulo", elemento.texto, en_mm(elemento, escala), 0 * ARRIBA)]
+    elif isinstance(elemento, Conica):
+        hallados = _de_conica(elemento, escala)
     elif isinstance(elemento, Lineal):
         hallados = _de_lineal(elemento, escala)
     elif isinstance(elemento, Poligono):
@@ -37,7 +54,7 @@ def lugares(elemento: Elemento, escala: Escala) -> list[Lugar]:
     return [lugar for lugar in hallados if lugar.nombre]
 
 
-def en_mm(punto: Punto, escala: Escala) -> np.ndarray:
+def en_mm(punto: Punto | Rotulo, escala: Escala) -> np.ndarray:
     """Posición (x, y) en mm de la malla."""
     x, y = en_decimal(punto)
     return escala.a_mm(np.array([x]), np.array([y]))[0]
@@ -47,7 +64,7 @@ def _de_lineal(e: Lineal, escala: Escala) -> list[Lugar]:
     p, q = en_mm(e.inicio, escala), en_mm(e.fin, escala)
     u = _unitario(q - p)
     al_lado = np.array([u[1], -u[0]])  # encima de una línea horizontal
-    if e.tipo is TipoLinea.SEGMENTO:
+    if not e.infinita:
         extremos, donde = (-u, u), (p + q) / 2
     else:  # lejos de los puntos que la definen y de la flecha
         a, b = trazos(e, escala)[0].mm
@@ -83,6 +100,17 @@ def _de_curva(e: Circular | Elipse, escala: Escala) -> list[Lugar]:
     return [
         Lugar("centro", e.centro.nombre, centro, ARRIBA),
         Lugar(que, e.nombre, borde, _unitario(borde - centro))]
+
+
+def _de_conica(e: Conica, escala: Escala) -> list[Lugar]:
+    """La clave de la curva, junto a su vértice, por fuera."""
+    centro, rama = en_mm(e.centro, escala), trazos(e, escala)[0].mm
+    medio = len(rama) // 2
+    fuera = _unitario(2 * rama[medio] - rama[medio - 9] - rama[medio + 9])
+    que = "vertice" if e.tipo is TipoConica.PARABOLA else "centro"
+    return [
+        Lugar(que, e.centro.nombre, centro, ARRIBA),
+        Lugar(e.tipo.value, e.nombre, rama[medio], fuera)]
 
 
 def _de_angulo(e: Angulo, escala: Escala) -> list[Lugar]:

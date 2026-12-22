@@ -28,13 +28,22 @@ def cargar(ruta: str | Path) -> np.ndarray:
     Aplica la orientación EXIF salvo en imágenes con transparencia, que se
     componen sobre blanco. Reduce la imagen si el lado mayor pasa de LADO_MAX_PX.
     """
+    return decodificar_imagen(leer_archivo(ruta), ruta)
+
+
+def leer_archivo(ruta: str | Path) -> bytes:
+    """Contenido del archivo. Lanza `ImagenNoValida` con la causa si no se puede leer."""
     try:
-        contenido = Path(ruta).read_bytes()
+        return Path(ruta).read_bytes()
     except OSError as error:
         raise ImagenNoValida(M_(
             "No se puede leer «{ruta}». {causa}", ruta=ruta, causa=explicar_archivo(error),
         )) from error
-    return decodificar_imagen(contenido, ruta)
+
+
+def codificar_png(imagen: np.ndarray) -> bytes:
+    """Imagen BGR como archivo PNG."""
+    return cv2.imencode(".png", imagen)[1].tobytes()
 
 
 def decodificar_imagen(contenido: bytes, nombre: str | Path) -> np.ndarray:

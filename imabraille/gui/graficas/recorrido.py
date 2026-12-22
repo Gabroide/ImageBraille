@@ -6,18 +6,10 @@ from enum import Enum
 from imabraille.gui.graficas.regiones_elegidas import RegionesElegidas
 from imabraille.i18n import N_, _, interfaz, traducir
 from imabraille.nucleo.funciones.definicion import (
-    GENERAL,
-    DatosLimite,
-    DatosTramo,
-    ErrorDatos,
-    Errores,
-    construir_funcion,
-    texto_tramo,
+    GENERAL, DatosLimite, DatosTramo, ErrorDatos, Errores, construir_funcion, texto_tramo,
 )
 from imabraille.nucleo.funciones.definicion_grafica import (
-    DatosFuncion,
-    construir_grafica,
-    texto_funcion,
+    DatosFuncion, construir_grafica, texto_funcion,
 )
 from imabraille.nucleo.funciones.estudio_grafica import EstudioGrafica
 from imabraille.nucleo.funciones.modelo import MAX_FUNCIONES, Estilo, Funcion, Grafica
@@ -37,6 +29,7 @@ class Paso(Enum):
     ESTUDIO = N_("Estudio")
     REGIONES = N_("Regiones (opcional)")
     REGION = N_("Región")  # los datos de una; cuenta como parte del paso anterior
+    GEOMETRIA = N_("Geometría")  # solo si se ha importado
     VENTANA = N_("Ventana y opciones")
 
 
@@ -62,9 +55,7 @@ class Recorrido:
 
     def titulo(self) -> str:
         """«Paso 2 de 7. Parámetros del tramo 1 de la función b, cuadrática»."""
-        pasos = [
-            p for p in Paso
-            if p is not Paso.REGION and (self.a_trozos or p is not Paso.TRAMOS)]
+        pasos = [p for p in Paso if p not in self._sobran()]
         paso, texto = self.paso, _(self.paso.value)
         if paso is Paso.REGION:
             paso, lista = Paso.REGIONES, self.regiones
@@ -86,6 +77,10 @@ class Recorrido:
             texto += f", {traducir(TIPOS[self.actual.tipo].nombre).lower()}"
         return _("Paso {n} de {total}. {paso}").format(
             n=pasos.index(paso) + 1, total=len(pasos), paso=texto)
+
+    def _sobran(self) -> set[Paso]:
+        """Pasos que no se cuentan."""
+        return {Paso.REGION, Paso.GEOMETRIA} | (set() if self.a_trozos else {Paso.TRAMOS})
 
     @property
     def empezado(self) -> bool:

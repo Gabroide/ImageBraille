@@ -8,7 +8,10 @@ import numpy as np
 from imabraille.nucleo.funciones.simbolos import LARGO_FLECHA, Posicion
 from imabraille.nucleo.funciones.ventana import Escala, Ventana
 
-from .elementos import Angulo, Circular, Elemento, Elipse, Lineal, Poligono, Punto, TipoLinea
+from .conicas import extension_conica, ramas
+from .elementos import (
+    Angulo, Circular, Conica, Elemento, Elipse, Lineal, Poligono, Punto, Rotulo, TipoLinea,
+)
 
 PASO_CURVA_MM = 0.5
 RADIO_ANGULO_MM = 8.0
@@ -47,14 +50,16 @@ def contorno(elemento: Circular | Elipse, muestras: int = MUESTRAS) -> np.ndarra
     return curva
 
 
-def en_decimal(punto: Punto) -> np.ndarray:
+def en_decimal(punto: Punto | Rotulo) -> np.ndarray:
     return np.array([float(punto.x), float(punto.y)])
 
 
 def extension(elemento: Elemento) -> np.ndarray:
     """Puntos del plano que deben caber en la página."""
-    if isinstance(elemento, Punto):
+    if isinstance(elemento, Punto | Rotulo):
         return np.array([en_decimal(elemento)])
+    if isinstance(elemento, Conica):
+        return extension_conica(elemento) + en_decimal(elemento.centro)
     if isinstance(elemento, Lineal):
         return np.array([en_decimal(elemento.inicio), en_decimal(elemento.fin)])
     if isinstance(elemento, Angulo):
@@ -69,11 +74,16 @@ def trazos(elemento: Elemento, escala: Escala) -> list[Trazo]:
     def recto(p: np.ndarray, q: np.ndarray) -> Trazo:
         return Trazo(_a_mm(np.array([p, q]), escala), recto=True)
 
-    if isinstance(elemento, Punto):
+    if isinstance(elemento, Punto | Rotulo):
         return []
+    if isinstance(elemento, Conica):
+        centro, v = en_decimal(elemento.centro), escala.ventana
+        esquinas = np.array([(x, y) for x in (v.x_min, v.x_max) for y in (v.y_min, v.y_max)])
+        lejos = float(np.hypot(*(esquinas - centro).T).max())
+        return [Trazo(_a_mm(rama + centro, escala)) for rama in ramas(elemento, lejos)]
     if isinstance(elemento, Lineal):
         extremos = en_decimal(elemento.inicio), en_decimal(elemento.fin)
-        if elemento.tipo is not TipoLinea.SEGMENTO:
+        if elemento.infinita:
             extremos = _hasta_el_borde(*extremos, elemento.tipo, escala.ventana)
         return [recto(*extremos)]
     if isinstance(elemento, Angulo):
@@ -96,12 +106,17 @@ def _a_mm(puntos: np.ndarray, escala: Escala) -> np.ndarray:
 def _hasta_el_borde(
     p: np.ndarray, q: np.ndarray, tipo: TipoLinea, v: Ventana
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Extremos de la recta en la ventana; la semirrecta empieza en `p`."""
+    """Extremos de la recta en la ventana; la semirrecta empieza en `p`.
+
+    Si no pasa por ella, los puntos dados, que están fuera.
+    """
     desde, hasta = (0.0 if tipo is TipoLinea.SEMIRRECTA else -math.inf), math.inf
     for inicio, paso, menor, mayor in zip(p, q - p, (v.x_min, v.y_min), (v.x_max, v.y_max)):
         if abs(paso) > 1e-12 * max(abs(q - p)):
             a, b = sorted(((menor - inicio) / paso, (mayor - inicio) / paso))
             desde, hasta = max(desde, a), min(hasta, b)
+    if desde >= hasta:
+        return p, q
     return p + desde * (q - p), p + hasta * (q - p)
 
 
@@ -129,6 +144,19 @@ def marcas_de_lado(
         fila, columna = recorrido[primero + i * ENTRE_TRAZOS]
         puntos += [(fila + s * lado[0], columna + s * lado[1]) for s in (-1, 1)]
     return puntos + (punta(recorrido[primero + largo], sentido) if paralelo else [])
+
+
+def vertices_de_punta(puntos: list[Posicion]) -> list[Posicion]:
+    """La línea quebrada que forman los puntos que da `punta`."""
+    (f1, c1), (f2, c2) = puntos[0], puntos[2]
+    return [puntos[-2], (2 * f1 - f2, 2 * c1 - c2), puntos[-1]]
+
+
+def lineas_de_marcas(puntos: list[Posicion], iguales: int) -> list[list[Posicion]]:
+    """Las líneas que forman los puntos que da `marcas_de_lado`."""
+    lineas = [puntos[i:i + 2] for i in range(0, min(2 * iguales, len(puntos)), 2)]
+    flecha = puntos[2 * iguales:]
+    return [*lineas, *([vertices_de_punta(flecha)] if flecha else [])]
 
 
 def _octante(sentido: np.ndarray) -> int:
@@ -160,3 +188,8 @@ def arco_de_angulo(
 
 def _unitario(v: np.ndarray) -> np.ndarray:
     return v / np.hypot(*v)
+
+
+def en_orden(mm: np.ndarray) -> np.ndarray:
+    """El segmento de izquierda a derecha o, si es vertical, de arriba abajo."""
+    return np.array(sorted(np.round(mm, 6).tolist()))

@@ -10,6 +10,9 @@ _EDICION = ("&Deshacer\tCtrl+Z", "&Rehacer\tCtrl+Y", "Borrar &trazo conectado\tC
             "Borrar puntos &aislados", "&Leer entorno de 3 por 3\tCtrl+E")
 _ZOOM = ("&Acercar\t{tecla}F8", "A&lejar\t{tecla}F7", "A&justar a la ventana\t{tecla}F9")
 _LINEA_BRAILLE = "Ver en línea &braille\tCtrl+L"
+_REVISION = ("&Hallazgo siguiente\tF2", "Halla&zgo anterior\tShift+F2")
+_HOJAS = ("&Repartir en varias hojas…\tCtrl+H", "Hoja siguien&te\tCtrl+PgDn",
+          "H&oja anterior\tCtrl+PgUp")
 MENUS = {
     "barra principal": ("&Archivo", "&Edición", "&Ver", "&Texto", "&Matemáticas",
                         "A&ccesibilidad", "Ay&uda"),
@@ -23,10 +26,12 @@ MENUS = {
         "Guardar proyecto &como…\tCtrl+Shift+S", "Conver&tir documento\tF5",
         "Vol&ver al documento (Escape)", "Convertir por &lotes…\tCtrl+B",
         "&Exportar…\tCtrl+Shift+X", "Exportar copia en ti&nta…\tCtrl+Shift+E",
+        "Exportar para papel &microcapsulado…",
         "&Imprimir…\tCtrl+P", "Imprimir página de cali&bración…", "&Salir\tCtrl+Q"),
     "Archivo de la gráfica": (
         "&Guardar proyecto\tCtrl+S", "Guardar proyecto &como…\tCtrl+Shift+S",
         "&Exportar…\tCtrl+Shift+X", "Exportar copia en ti&nta…\tCtrl+Shift+E",
+        "Exportar para papel &microcapsulado…",
         "Exportar en &tinta (PNG)…", "&Imprimir…\tCtrl+P", "Ce&rrar\tCtrl+W"),
     "Archivo de textos": (
         "&Abrir…\tCtrl+O", "&Guardar texto\tCtrl+S", "Guardar texto &como…\tCtrl+Shift+S",
@@ -34,8 +39,9 @@ MENUS = {
         "&Imprimir braille…\tCtrl+P", "Ce&rrar\tCtrl+W"),
     "Edición": _EDICION,
     "Ver principal": (*_ZOOM, "Mostrar &imagen\tCtrl+1", "Mostrar &puntos\tCtrl+2",
-                      _LINEA_BRAILLE, "&Siguiente panel\tF6", "Panel ant&erior\tShift+F6"),
-    "Ver de la gráfica": (*_ZOOM, _LINEA_BRAILLE),
+                      _LINEA_BRAILLE, *_REVISION, *_HOJAS, "&Siguiente panel\tF6", "Panel ant&erior\tShift+F6"),
+    "Ver de la gráfica": (*_ZOOM, _LINEA_BRAILLE, *_REVISION, *_HOJAS,
+                          "Cambiar entre el dib&ujo y la revisión\tF6"),
     "Ayuda": ("&Manual\tF1", "&Acerca de ImaBraille"),
     "Matemáticas": ("&Nueva gráfica…\tCtrl+M", "Nueva &figura…\tCtrl+Shift+M",
                     "Nuevo gráfico &estadístico…\tCtrl+Alt+M"),

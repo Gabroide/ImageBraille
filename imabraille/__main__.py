@@ -123,9 +123,8 @@ def _orden_convertir(argumentos: argparse.Namespace, _preguntar: Callable[[str],
     pagina = Pagina.desde_formato(argumentos.papel, distancia_mm=argumentos.distancia)
     if argumentos.origen.suffix.lower() in EXTENSIONES:
         return _convertir_documento(argumentos, preajuste, pagina)
-    resultado = Proceso.desde_archivo(argumentos.origen, pagina).ejecutar(
-        preajuste.preproceso, preajuste.filtro
-    )
+    proceso = Proceso.desde_archivo(argumentos.origen, pagina)
+    resultado = proceso.ejecutar(preajuste.preproceso, preajuste.filtro)
     datos = generar_trabajo(resultado.malla, pagina)
     decodificar(datos).a_malla(pagina)
     CanalArchivo(argumentos.salida).enviar(datos, argumentos.origen.stem)
@@ -138,6 +137,11 @@ def _orden_convertir(argumentos: argparse.Namespace, _preguntar: Callable[[str],
         f"detectadas, {len(resultado.conservadas)} conservadas, "
         f"{resultado.malla.contar()} puntos en {argumentos.papel} a {argumentos.distancia:g} mm."
     )
+    if proceso.importacion is not None:
+        for rotulo in proceso.rotulos:
+            print(f"Clave {rotulo.clave}: {rotulo.texto}")
+        for aviso in (*proceso.importacion.avisos, *resultado.avisos_claves):
+            print(f"Aviso: {aviso}")
     for aviso in resultado.conversion.avisos:
         print(
             f"Aviso: líneas {aviso.lineas[0]} y {aviso.lineas[1]} a un solo punto de distancia "
@@ -224,7 +228,7 @@ def main(
     opciones = crear_analizador().parse_args(argumentos)
     iniciar_registro(ruta_registro())
     if opciones.orden is None:
-        from imabraille.gui.ventana import abrir
+        from imabraille.gui.aplicacion import abrir
 
         return abrir()
     try:

@@ -1,5 +1,7 @@
 """Último paso del asistente: parte del plano que se dibuja, marcas y opciones de la gráfica."""
 
+from collections.abc import Callable
+
 import wx
 
 from imabraille.gui.graficas.controles import Campo, PanelPaso
@@ -12,10 +14,13 @@ from imabraille.nucleo.funciones.definicion import (
 from imabraille.gui.graficas.recorrido import Recorrido
 from imabraille.i18n import _, traducir, unir
 from imabraille.nucleo.braille.tablas import Tabla
+from imabraille.nucleo.braille.traductor import ErrorTraduccion
 from imabraille.nucleo.funciones.estado import EstadoGrafica, GraficaTerminada, terminar
 from imabraille.nucleo.funciones.estudio_grafica import EstudioGrafica
 from imabraille.nucleo.funciones.grafica import OpcionesGrafica
 from imabraille.nucleo.funciones.ventana import ErrorVentana
+from imabraille.nucleo.geometria.definicion import DatosElemento
+from imabraille.nucleo.importacion.geogebra import ImportacionGeogebra
 from imabraille.nucleo.pagina import Pagina
 
 
@@ -28,6 +33,8 @@ class PanelVentana(PanelPaso):
         super().__init__(padre, recorrido)
         self._pagina = pagina
         self._propuesta_para: EstudioGrafica | None = None
+        self._importada: ImportacionGeogebra | None = None
+        self._elementos: Callable[[], tuple[DatosElemento, ...]] = tuple
         self.campos = {
             nombre: Campo(
                 self, (_("{campo} (vacío, automático):") if nombre.startswith("paso")
@@ -46,9 +53,18 @@ class PanelVentana(PanelPaso):
         self.caja.Add(self.propuesta, 0, wx.ALL, 8)
         self.propuesta.Bind(wx.EVT_BUTTON, self._volver_a_la_propuesta)
 
+    def poner_importada(
+        self, importacion: ImportacionGeogebra, elementos: Callable[[], tuple[DatosElemento, ...]]
+    ) -> None:
+        """Propone la ventana de un archivo y dibuja también esos elementos."""
+        self._importada, self._elementos = importacion, elementos
+
     def entrar(self) -> wx.Window:
         if self._propuesta_para is not self.recorrido.estudio():
             self._proponer()
+            if self._importada is not None and self._importada.ventana is not None:
+                self._poner_ventana(self._importada.ventana)
+                self.misma_escala.SetValue(self._importada.misma_escala)
         return self.campos["x_min"].texto
 
     def campos_con_clave(self) -> dict[str, Campo]:
@@ -56,14 +72,17 @@ class PanelVentana(PanelPaso):
 
     def _proponer(self) -> None:
         estudio = self.recorrido.estudio()
-        for nombre, texto in vars(DatosVentana.desde(estudio.ventana)).items():
-            self.campos[nombre].poner(texto)
+        self._poner_ventana(DatosVentana.desde(estudio.ventana))
         opciones = OpcionesGrafica()
         self.misma_escala.SetValue(opciones.misma_escala)
         self.puntos.SetValue(opciones.puntos_notables)
         self.cuadricula.SetValue(opciones.cuadricula)
         self.asintotas.SetValue(opciones.asintotas)
         self._propuesta_para = estudio
+
+    def _poner_ventana(self, ventana: DatosVentana) -> None:
+        for nombre, texto in vars(ventana).items():
+            self.campos[nombre].poner(texto)
 
     def _volver_a_la_propuesta(self, _evento: wx.CommandEvent) -> None:
         self._proponer()
@@ -89,7 +108,8 @@ class PanelVentana(PanelPaso):
         try:
             estado = EstadoGrafica(
                 tuple(self.recorrido.funciones), tuple(self.recorrido.regiones.lista),
-                self._pagina, self._datos(), opciones, list(Tabla)[self.tabla.GetSelection()])
+                self._pagina, self._datos(), opciones, list(Tabla)[self.tabla.GetSelection()],
+                elementos=self._elementos())
             return terminar(estado, self.recorrido.estudio().estudios)
-        except ErrorVentana as error:
+        except (ErrorVentana, ErrorTraduccion) as error:
             raise ErrorDatos({GENERAL: unir((error, "."), "")}) from error

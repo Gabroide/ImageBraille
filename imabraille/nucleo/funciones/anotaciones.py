@@ -8,6 +8,7 @@ import numpy as np
 from imabraille.i18n import M_
 from imabraille.nucleo.braille.traductor import ErrorTraduccion
 from imabraille.nucleo.claves_graficas import ClaveGrafica, ClavesDibujadas, dibujar_claves
+from imabraille.nucleo.legibilidad.origen import Registro
 from imabraille.nucleo.malla import MallaPuntos
 from imabraille.nucleo.regiones.tramas import crear_texturas
 
@@ -41,8 +42,12 @@ def dibujar_claves_curvas(
 def rellenar_regiones(
     elegidas: Sequence[RegionFuncion], grafica: Grafica, estudios: Sequence[Estudio],
     escala: Escala, malla: MallaPuntos, zonas: np.ndarray,
+    registro: Registro,
 ) -> tuple[np.ndarray, list[str]]:
-    """Dibuja las tramas lejos de `zonas`. Devuelve sus puntos, como máscara, y los avisos."""
+    """Dibuja las tramas lejos de `zonas`. Devuelve sus puntos, como máscara, y los avisos.
+
+    Apunta las tramas en el `registro`.
+    """
     partes, avisos = [], []
     for elegida in elegidas:
         nuevas = crear_regiones(elegida, grafica, estudios, escala)
@@ -51,6 +56,7 @@ def rellenar_regiones(
             nombre = elegida.nombre or partial(describir_region, elegida)
             avisos.append(M_("La región «{nombre}» queda fuera de la ventana.", nombre=nombre))
     texturas = crear_texturas(partes, malla, zonas)
+    registro.tramas(texturas, malla)
     tramas = np.zeros_like(zonas)
     for punto in texturas.puntos:
         malla.poner(*punto)
