@@ -149,6 +149,28 @@ Si la conversión sustituye algo escrito a mano, el programa pide confirmación.
 
 ![Ventana Tratamiento de textos. Arriba, las listas Tabla (Español), Sentido (Texto a braille) y Representación del braille (Unicode) y el botón Convertir. Debajo, dos áreas: a la izquierda, el texto en tinta «ImaBraille. Braille 2026.»; a la derecha, el mismo texto en braille Unicode. La barra de estado da las líneas y los caracteres de cada área.](manual/capturas/es/textos.png)
 
+### Fórmulas en código matemático
+Las fórmulas salen en código matemático braille (CMU) con todas las tablas. Si falta la biblioteca que las convierte, las gráficas, las figuras y los gráficos estadísticos las escriben con palabras.
+
+- **En un texto o en una ficha** (enunciado y solución), escriba la fórmula en LaTeX entre dos signos `$`: `El área es $\pi r^2$`. Para escribir un dólar, ponga `\$`.
+- **En un documento HTML**, las fórmulas MathML (`<math>`) se convierten solas. En los demás documentos, el signo `$` es un dólar.
+- **Modo matemático** (Ctrl+Mayús+M, en el tratamiento de textos): convierte la línea en la que está el cursor y muestra su braille, sin cambiar el texto. Si la línea no lleva `$`, toda ella es una fórmula. Escape cierra.
+
+Una fórmula no se parte si cabe en una línea. Si no cabe, se corta después de un operador. Una fórmula mal escrita da un error que dice cuál es. La orden `prueba-cmu` hace una prueba con 20 fórmulas para revisarlas en papel.
+
+El modo matemático sirve para comprobar una fórmula antes de convertir todo el texto. Por ejemplo, con el cursor en una línea que diga `\frac{x+1}{2}`, muestra su braille; al cerrar, el cursor sigue en la misma línea.
+
+Algunos ejemplos de LaTeX:
+
+| Se escribe | Es |
+|---|---|
+| `$\frac{a}{b}$` | Fracción de a entre b |
+| `$x^{2}$`, `$x_{1}$` | Potencia y subíndice |
+| `$\sqrt{x}$`, `$\sqrt[3]{x}$` | Raíz cuadrada y cúbica |
+| `$\operatorname{sen} x$` | Seno, escrito «sen» |
+
+La conversión la hace la biblioteca MathCAT, que ya viene con el programa. Para sustituirla por una versión nueva hay que recompilarla con Rust; los pasos están en `licencias\mathcat\LEEME.md`, dentro de la carpeta del programa, y se hacen en el código fuente de ImaBraille, no en el programa instalado.
+
 ## Menú Matemáticas: gráficas de funciones
 «Nueva gráfica» (Ctrl+M) abre un asistente para dibujar hasta 3 funciones. El título dice el paso en que está. Alt+S pasa al siguiente y Alt+A vuelve al anterior. La gráfica usa el papel elegido en la ventana principal: elíjalo antes.
 
@@ -160,7 +182,7 @@ Si la conversión sustituye algo escrito a mano, el programa pide confirmación.
 6. **Regiones**: opcional; Alt+S lo salta. Una región puede estar bajo una curva, entre dos funciones o ser la solución de una inecuación, y se rellena con una trama. Entre dos funciones se proponen como límites sus dos primeros cortes. Si al terminar se avisa de que es demasiado pequeña para la trama, use un rango menor de x y de y.
 7. **Ventana y opciones**: la parte del plano que se dibuja, el paso de las marcas, los puntos notables, la cuadrícula, las asíntotas y la tabla braille, que también decide el idioma del texto.
 
-«Ver fórmulas» elige si las fórmulas se leen en pantalla con palabras («x al cuadrado», «x menor que 10») o con signos («x²», «x < 10»). Con signos, `x ∈ ℝ` significa todos los números reales, y `f(x) → 2`, que la función tiende a 2. En braille van siempre con palabras.
+«Ver fórmulas» elige si las fórmulas se leen en pantalla con palabras («x al cuadrado», «x menor que 10») o con signos («x²», «x < 10»). Con signos, `x ∈ ℝ` significa todos los números reales, y `f(x) → 2`, que la función tiende a 2. Esto no cambia el braille: vea «Fórmulas en código matemático».
 
 Al terminar, la gráfica se abre en su propia ventana, con el mismo editor de puntos que las imágenes. Desde ahí se puede:
 - **Guardar el proyecto** con Ctrl+S. Conserva las funciones, las regiones, la ventana, las opciones y los puntos editados. Se abre con Ctrl+Mayús+P desde la ventana principal; el estudio se vuelve a calcular.
@@ -274,7 +296,7 @@ La página de texto lleva la escala, la leyenda y los puntos de izquierda a dere
 - **Detalles aplastados**: si la función crece mucho, la propuesta automática deja pequeña la parte central. Reduzca el rango en el último paso.
 - **Símbolos muy juntos**: si dos no caben, se dibuja el más importante. El otro sigue en la lista de puntos, y el programa avisa.
 - **Ventana**: se rechaza si las marcas quedan demasiado juntas o un periodo ocupa menos de 8 puntos.
-- **Fórmulas en braille con palabras**: todavía no se usan los signos del código matemático.
+- **Enteros con palabras en braille**: en las páginas de texto solo van en código matemático las fórmulas, las fracciones, las raíces, las potencias y π. «Menos 2» sigue con palabras.
 - **Símbolos sin comprobar en papel**: revise una prueba impresa antes de usarlos en clase.
 
 ## Figuras geométricas
@@ -428,6 +450,37 @@ Ctrl+L abre una ventana con el dibujo en braille de 8 puntos, para leerlo en la 
 El cursor es el mismo que el de la vista: si lo mueve en una ventana, se mueve en la otra. La barra de estado dice su fila y su columna. En esta ventana no se cambian los puntos.
 
 Si la línea no muestra los puntos, elija en NVDA una tabla de salida que admita los patrones braille Unicode.
+
+## Pantallas táctiles
+Ctrl+Mayús+T (menú Ver, «Pantalla táctil») abre una ventana con el dibujo a la resolución de una pantalla táctil de varias líneas. Funciona con imágenes, gráficas, figuras y gráficos estadísticos. En «Modelo» se elige el aparato.
+
+### Qué se puede hacer con cada aparato
+| | Dot Pad 320 | Monarch |
+|---|---|---|
+| Pines | 60 columnas por 40 filas | 96 columnas por 40 filas |
+| Enviar el dibujo directamente | Sí, por USB o Bluetooth | No |
+| Exportar una imagen PNG | Sí, para abrirla con Dot Canvas Web | Sí |
+| Exportar un libro eBraille, con los textos | No | Sí |
+
+Ninguno de los dos se ha probado todavía con ImaBraille, y los fabricantes no han confirmado la distancia entre pines ni cómo muestran los archivos. El cuadro «Avisos» lo recuerda: compruebe el resultado al tacto.
+
+### Conectar un Dot Pad
+1. Encienda el aparato. Conecte el cable al USB-C izquierdo o active el Bluetooth del ordenador.
+2. Si lo está usando NVDA u otro programa, desconéctelo allí: solo puede usarlo un programa a la vez.
+3. Pulse «Buscar aparatos» y espere unos 9 segundos.
+4. Elija el suyo en «Aparatos encontrados» y pulse «Conectar».
+
+Desde ese momento, el aparato muestra lo mismo que la ventana y se actualiza con cada cambio. Sus teclas de avance mueven la vista a izquierda y derecha; F1 la sube, F2 la baja, F3 aleja y F4 acerca. Las 20 celdas de texto no se usan.
+
+### Ampliar y recorrer
+Ctrl+Más y Ctrl+Menos acercan y alejan, hasta 16 veces. Alt+flechas mueven la vista. Cada cambio dice qué parte se ve. Al ampliar, una gráfica de funciones se calcula de nuevo, con más detalle y con otras marcas en los ejes; no lleva los puntos editados a mano.
+
+En el modo exploración de una gráfica (F8), una marca de 2 por 2 pines señala el punto actual y la vista la sigue.
+
+### Exportar
+Ctrl+Mayús+X guarda la parte que se ve:
+- **Imagen PNG**: un píxel por pin o 10 píxeles por pin. Si el aparato cambia el tamaño de la primera, pruebe con la segunda.
+- **Libro eBraille** (`.ebrl`, solo Monarch): lleva también los textos en braille. Pide título, autor y productor de la edición.
 
 ## Tablas braille
 | Tabla | Para qué sirve |
@@ -690,6 +743,7 @@ Las traducciones al catalán, euskera y gallego están pendientes de revisión p
 | Ctrl+Alt+G | Guardar en la biblioteca |
 | Ctrl+Alt+R | Registro de impresiones |
 | Ctrl+L | Ver en línea braille |
+| Ctrl+Mayús+T | Llevar el dibujo a la pantalla táctil |
 | F2, Mayús+F2 | Hallazgo siguiente o anterior de la revisión |
 | Ctrl+H | Repartir en varias hojas |
 | Ctrl+AvPág, Ctrl+RePág | Hoja siguiente o anterior |
@@ -729,6 +783,16 @@ La página de calibración y la exportación para papel microcapsulado están en
 | Ctrl+Abajo, Ctrl+Arriba | Bajar o subir 10 líneas |
 | Ctrl+W | Cerrar la ventana |
 
+### En la ventana de la pantalla táctil
+| Teclas | Acción |
+|---|---|
+| Ctrl+Más, Ctrl+Menos | Acercar o alejar |
+| Alt+flechas | Mover la vista |
+| Ctrl+Mayús+C | Centrar en el cursor |
+| Ctrl+I | Oír qué parte se ve |
+| Ctrl+Mayús+X | Exportar |
+| Ctrl+W | Cerrar la ventana |
+
 ### En el tratamiento de textos
 | Teclas | Acción |
 |---|---|
@@ -739,6 +803,7 @@ La página de calibración y la exportación para papel microcapsulado están en
 | Ctrl+Mayús+E | Exportar la copia en tinta |
 | Ctrl+P | Imprimir el braille |
 | F5 | Convertir |
+| Ctrl+Mayús+M | Modo matemático: el braille de la línea actual |
 | Ctrl+G | Ir a una página |
 | F6 | Cambiar de área |
 | Ctrl+W | Cerrar la ventana |
@@ -759,6 +824,7 @@ La página de calibración y la exportación para papel microcapsulado están en
 | Mayús+F9 | Oír el barrido de todas las funciones |
 | Esc | Parar el sonido |
 | Ctrl+L | Ver en línea braille |
+| Ctrl+Mayús+T | Llevar el dibujo a la pantalla táctil |
 | F2, Mayús+F2 | Hallazgo siguiente o anterior de la revisión |
 | Ctrl+H | Repartir en varias hojas |
 | Ctrl+AvPág, Ctrl+RePág | Hoja siguiente o anterior |
@@ -778,6 +844,7 @@ Sirven también los atajos de edición y letra de la ventana principal.
 | Ctrl+Mayús+E | Exportar la copia en tinta |
 | Ctrl+P | Imprimir el texto y el dibujo |
 | Ctrl+L | Ver en línea braille |
+| Ctrl+Mayús+T | Llevar el dibujo a la pantalla táctil |
 | F2, Mayús+F2 | Hallazgo siguiente o anterior de la revisión |
 | Ctrl+H | Repartir en varias hojas |
 | Ctrl+AvPág, Ctrl+RePág | Hoja siguiente o anterior |
@@ -920,11 +987,13 @@ En la carpeta del programa:
 .\imabraille-consola.exe lote "C:\Apuntes" --formato pdf --salida "C:\Apuntes\tinta"
 .\imabraille-consola.exe lote "C:\Apuntes" --formato micro --salida "C:\Apuntes\micro"
 .\imabraille-consola.exe grafica "x^3-3x" --rango -3 3 -5 5 --salida cubica.ibe --tinta cubica.png
+.\imabraille-consola.exe grafica "x^2-4" --salida parabola.ibe --pantalla pines.png
 .\imabraille-consola.exe grafica "x^2 si x<0" "x+1 si x>=0" --salida trozos.ibe
 .\imabraille-consola.exe calibrar --papel A4 --distancia 2.0 --salida calibracion.prn
 .\imabraille-consola.exe prueba-mixta --salida mixta.ibe
 .\imabraille-consola.exe prueba-claves --salida claves.ibe
 .\imabraille-consola.exe prueba-doble-cara --salida doble.ibe
+.\imabraille-consola.exe prueba-cmu --salida cmu.ibe
 .\imabraille-consola.exe prueba-hojas --salida hojas.ibe
 .\imabraille-consola.exe prueba-microcapsulado --salida micro.pdf
 .\imabraille-consola.exe impresoras
@@ -932,9 +1001,11 @@ En la carpeta del programa:
 ```
 En `grafica`, cada tramo va entre comillas con su condición: `x<0`, `x>=2` o `0<=x<2`. Sin `--rango`, la ventana se elige sola.
 
+En `grafica`, `--pantalla` guarda además un PNG con un píxel por pin para la pantalla táctil. `--aparato` elige el modelo: `dot_pad_320` (si no se indica) o `monarch`.
+
 En `lote`, `--subcarpetas` incluye las subcarpetas. Los `.ggb` solo se convierten con `lote`, no con `convertir`. Ctrl+C lo cancela. El código de salida es 0 si todo fue bien, 1 si falló algún archivo y 2 si se canceló o no pudo empezar.
 
 La extensión de `--salida` elige el formato de un documento o de una gráfica: `.ibe`, `.brf` o `.bra`. Las tablas son `espanol`, `contraido`, `catalan`, `euskera` y `gallego`. `imprimir` pide confirmación antes de enviar. La ayuda de cada orden se pide con `--help`.
 
 ## Licencias
-ImaBraille traduce con liblouis 3.40.0, biblioteca libre con licencia LGPL 2.1 o posterior. El sonido usa sounddevice y PortAudio, y el reconocimiento de texto usa pywinrt, los tres con licencia MIT. Las hojas de cálculo se leen con openpyxl y los dibujos SVG, con svgelements, los dos con licencia MIT. La copia en tinta y el PDF para papel microcapsulado usan reportlab, con licencia BSD. Los avisos y las licencias están en la carpeta `licencias`.
+ImaBraille traduce con liblouis 3.40.0, biblioteca libre con licencia LGPL 2.1 o posterior. El sonido usa sounddevice y PortAudio, y el reconocimiento de texto usa pywinrt, los tres con licencia MIT. Las hojas de cálculo se leen con openpyxl y los dibujos SVG, con svgelements, los dos con licencia MIT. La copia en tinta y el PDF para papel microcapsulado usan reportlab, con licencia BSD. Las fórmulas usan MathCAT y latex2mathml, los dos con licencia MIT. Los avisos y las licencias están en la carpeta `licencias`.

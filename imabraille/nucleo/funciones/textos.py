@@ -9,10 +9,19 @@ from .textos_varias import TEXTOS_VARIAS
 
 
 class Escritura(Enum):
-    """Cómo se ven en pantalla las fórmulas y los números."""
+    """Cómo se escriben las fórmulas y los números.
+
+    `CMU` es solo para las páginas braille: las fórmulas van incrustadas en las frases, como las
+    lee `texto_matematico`.
+    """
 
     PALABRAS = N_("con palabras")
     SIGNOS = N_("con signos matemáticos")
+    CMU = "cmu"
+
+
+# Las que se pueden elegir para la pantalla.
+EN_PANTALLA = (Escritura.PALABRAS, Escritura.SIGNOS)
 
 
 def texto(

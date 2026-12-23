@@ -8,7 +8,7 @@ from imabraille.nucleo.funciones.estado import GraficaTerminada
 from imabraille.nucleo.funciones.estudio_grafica import EstudioGrafica, redactar_grafica
 from imabraille.nucleo.funciones.informe import Seccion
 from imabraille.nucleo.funciones.modelo import Estilo as EstiloLinea
-from imabraille.nucleo.funciones.textos import Escritura
+from imabraille.nucleo.funciones.notacion import notacion_por_defecto
 from imabraille.nucleo.geometria.definicion import DatosElemento
 from imabraille.nucleo.geometria.estado import FiguraTerminada
 from imabraille.nucleo.geometria.figura import FiguraTactil
@@ -43,20 +43,21 @@ def ocultos_figura(terminada: FiguraTerminada, idioma: Contenido) -> list[str]:
 
 def solucion_grafica(terminada: GraficaTerminada, idioma: Contenido) -> list[Frase]:
     """El estudio de las funciones y las propiedades de la geometría."""
-    grafica = terminada.grafica
+    grafica, escritura = terminada.grafica, notacion_por_defecto().escritura
     estudio = EstudioGrafica(terminada.estudios, grafica.escala.ventana, grafica.cortes)
     secciones = [
         parte for seccion, dentro in redactar_grafica(
-            grafica.modelo, estudio, Escritura.PALABRAS, idioma)
+            grafica.modelo, estudio, escritura, idioma)
         for parte in (seccion, *dentro)]
     if terminada.encima is not None:
-        secciones += redactar_elementos(terminada.encima, idioma)
+        secciones += redactar_elementos(terminada.encima, idioma, escritura)
     return _frases(secciones)
 
 
 def solucion_figura(terminada: FiguraTerminada, idioma: Contenido) -> list[Frase]:
     """Las propiedades de cada elemento."""
-    return _frases(redactar_elementos(terminada.dibujo, idioma))
+    return _frases(
+        redactar_elementos(terminada.dibujo, idioma, notacion_por_defecto().escritura))
 
 
 def _frases(secciones: Sequence[Seccion]) -> list[Frase]:

@@ -6,6 +6,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from enum import Enum
+from functools import partial
 
 from sympy import Expr, Poly, Rational
 
@@ -27,6 +28,8 @@ from .errores import ErrorFicha
 MAX_INTENTOS = 200
 MAX_VALORES = 1000
 _NOMBRE = re.compile(r"[^\W\d_]\w*")
+# Una fórmula LaTeX, donde las llaves también agrupan.
+_FORMULA = re.compile(r"((?<!\\)\$(?:\\.|[^$\\\n])*\$)")
 _MARCADOR = re.compile(r"\{([^\W\d_]\w*)\}")
 
 EstadoVariable = EstadoGrafica | EstadoFigura
@@ -131,8 +134,17 @@ class Variante:
     valores: Mapping[str, str]
 
     def poner(self, texto: str) -> str:
-        """El enunciado o la solución con sus datos. Las demás llaves se quedan."""
-        return _MARCADOR.sub(lambda m: self.valores.get(m[1], m[0]), texto)
+        """El enunciado o la solución con sus datos. Las demás llaves se quedan.
+
+        Dentro de una fórmula el dato conserva las suyas: «\\frac{a}{b}» es «\\frac{12}{5}».
+        """
+        def dato(hallado: re.Match[str], forma: str) -> str:
+            valor = self.valores.get(hallado[1])
+            return hallado[0] if valor is None else forma.format(valor)
+
+        return "".join(
+            _MARCADOR.sub(partial(dato, forma="{{{}}}" if numero % 2 else "{}"), parte)
+            for numero, parte in enumerate(_FORMULA.split(texto)))
 
 
 def azar_de(semilla: int, alumno: Alumno | None) -> random.Random:

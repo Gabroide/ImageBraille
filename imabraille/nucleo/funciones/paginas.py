@@ -5,20 +5,21 @@ from collections.abc import Sequence
 from imabraille.i18n import Contenido
 from imabraille.nucleo.braille.maquetacion import Bloque, Estilo, maquetar
 from imabraille.nucleo.braille.tablas import Tabla, contenido_de
-from imabraille.nucleo.braille.traductor import Traductor
+from imabraille.nucleo.braille.texto_matematico import a_bloque
 from imabraille.nucleo.claves_graficas import DISTANCIA_LETRAS_MM
 from imabraille.nucleo.documento_braille import PaginaBraille, PaginaGrafica
 from imabraille.nucleo.regiones.modelo import Trama
 
-from .descripcion import describir_decimal, describir_funcion, describir_valor, enumerar
+from .descripcion import describir_decimal, enumerar
 from .ejes import CADA_LARGA
+from .formula import funcion_escrita, valor_escrito
 from .grafica import GraficaTactil, OpcionesGrafica
 from .informe import Seccion, redactar, redactar_cortes
-from .notacion import NOTACIONES, Notacion
+from .notacion import Notacion, notacion_por_defecto
 from .puntos import ClasePunto, PuntoNotable, nombre_simbolo
 from .regiones import RegionFuncion, describir_region
 from .resultados import Estudio
-from .textos import texto
+from .textos import Escritura, texto
 
 _CLASES = {
     ClasePunto.INCLUIDO: "pt_incluido", ClasePunto.EXCLUIDO: "pt_excluido",
@@ -35,20 +36,20 @@ NOMBRES_TRAMA = {
 
 def componer(
     estudios: Sequence[Estudio], grafica: GraficaTactil, opciones: OpcionesGrafica,
-    tabla: Tabla, titulo: str = "", notacion: Notacion = NOTACIONES[0],
+    tabla: Tabla, titulo: str = "", notacion: Notacion | None = None,
     geometria: Sequence[Seccion] = (),
 ) -> list[PaginaBraille]:
     """Páginas de texto, en el idioma de la tabla, y la gráfica en la última.
 
     Primero el estudio de cada función, después sus cortes, la geometría que comparte los ejes,
-    si la hay, y, al final, la leyenda.
+    si la hay, y, al final, la leyenda. Sin `notacion`, la que se pueda usar por defecto.
     """
-    traductor = Traductor()
+    escritura = (notacion or notacion_por_defecto()).escritura
     idioma = contenido_de(tabla)
     bloques: list[Bloque] = []
 
     def escribir(frase: str, estilo: Estilo) -> None:
-        bloques.append(Bloque(traductor.a_braille(frase, tabla), estilo, frase))
+        bloques.append(a_bloque(frase, tabla, estilo))
 
     escribir(titulo or _titulo(grafica, idioma), Estilo.TITULO)
     for curva, estudio in zip(grafica.modelo.curvas, estudios):
@@ -57,19 +58,15 @@ def componer(
             escribir(
                 texto("funcion_varias", idioma, funcion=curva.clave, estilo=estilo), Estilo.TITULO)
         escribir(texto("formula", idioma), Estilo.TITULO)
-        formula = notacion.formula(
-            curva.funcion, idioma, lambda t: traductor.a_braille(t, tabla))
-        # En tinta, con palabras sea cual sea la notación: un renglón por tramo en las dos.
-        palabras = describir_funcion(curva.funcion, idioma).split("\n")
-        bloques += [
-            Bloque(mascaras, texto=tramo) for mascaras, tramo in zip(formula, palabras, strict=True)]
+        for tramo in funcion_escrita(curva.funcion, escritura, idioma).split("\n"):
+            escribir(tramo, Estilo.PARRAFO)
         escribir(texto("estudio", idioma), Estilo.TITULO)
-        for seccion in redactar(curva.funcion, estudio, idioma)[1:]:  # la primera es la fórmula
+        for seccion in redactar(curva.funcion, estudio, idioma, escritura)[1:]:  # detrás de la fórmula
             escribir(seccion.titulo, Estilo.PARRAFO)
             for frase in seccion.frases:
                 escribir(frase, Estilo.LISTA)
     if grafica.modelo.varias:
-        cortes = redactar_cortes(grafica.cortes, idioma)
+        cortes = redactar_cortes(grafica.cortes, idioma, escritura)
         escribir(cortes.titulo, Estilo.TITULO)
         for frase in cortes.frases:
             escribir(frase, Estilo.LISTA)
@@ -77,7 +74,7 @@ def componer(
         escribir(seccion.titulo, Estilo.TITULO)
         for frase in seccion.frases:
             escribir(frase, Estilo.LISTA)
-    for titulo_bloque, frases in textos_grafica(grafica, opciones, idioma):
+    for titulo_bloque, frases in textos_grafica(grafica, opciones, idioma, escritura):
         escribir(titulo_bloque, Estilo.TITULO)
         for frase in frases:
             escribir(frase, Estilo.LISTA)
@@ -94,7 +91,8 @@ def _titulo(grafica: GraficaTactil, idioma: Contenido) -> str:
 
 
 def textos_grafica(
-    grafica: GraficaTactil, opciones: OpcionesGrafica, idioma: Contenido
+    grafica: GraficaTactil, opciones: OpcionesGrafica, idioma: Contenido,
+    escritura: Escritura = Escritura.PALABRAS,
 ) -> list[tuple[str, list[str]]]:
     """Lo que hay que saber para leer la gráfica, por apartados con su título.
 
@@ -109,7 +107,7 @@ def textos_grafica(
     return [
         *partes,
         (texto("simbolos", idioma), _leyenda(grafica, opciones, idioma)),
-        (texto("puntos", idioma), _puntos(grafica, idioma)),
+        (texto("puntos", idioma), _puntos(grafica, idioma, escritura)),
     ]
 
 
@@ -188,14 +186,15 @@ def _leyenda(grafica: GraficaTactil, opciones: OpcionesGrafica, idioma: Contenid
     ]
 
 
-def _puntos(grafica: GraficaTactil, idioma: Contenido) -> list[str]:
-    return [_punto(p, idioma) for p in grafica.puntos] or [texto("sin_puntos", idioma)]
+def _puntos(grafica: GraficaTactil, idioma: Contenido, escritura: Escritura) -> list[str]:
+    return [_punto(p, idioma, escritura) for p in grafica.puntos] or [texto("sin_puntos", idioma)]
 
 
-def _punto(p: PuntoNotable, idioma: Contenido) -> str:
+def _punto(p: PuntoNotable, idioma: Contenido, escritura: Escritura) -> str:
     simbolo = f"sim_{nombre_simbolo(p)}" if p.dibujado else "sin_simbolo"
     frase = texto(
-        "punto", idioma, x=describir_valor(p.x, idioma), y=describir_valor(p.y, idioma),
+        "punto", idioma, x=valor_escrito(p.x, idioma, escritura),
+        y=valor_escrito(p.y, idioma, escritura),
         clases=", ".join(texto(_CLASES[c], idioma) for c in p.clases),
         simbolo=texto(simbolo, idioma),
     )

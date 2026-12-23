@@ -7,8 +7,8 @@ una imagen con rótulos; la 6, con tramas o nombres de regiones. La 7, una figur
 tamaño. La 10, una figura con ventana, estilos de línea o los elementos más nuevos, y la 11, una
 gráfica con geometría en los mismos ejes. La 12, una imagen o un dibujo ampliado o reducido. Cada una se guarda solo si hace falta; si no, la anterior.
 
-La 13 es cualquiera de las anteriores, salvo la 2, repartida en varias hojas: `version_base` dice cuál.
-La 14, una gráfica o una figura con algo oculto en la versión del alumno, también con `version_base`.
+La 13 es cualquiera de las anteriores, salvo la 2, en varias hojas: `version_base` dice cuál. La 14,
+una gráfica o figura con algo oculto, también con `version_base`. La 15, una 2 con fórmulas.
 """
 
 import io
@@ -55,7 +55,8 @@ VERSION_GEOMETRIA = 11
 VERSION_AMPLIACION = 12
 VERSION_HOJAS = 13
 VERSION_OCULTOS = 14
-_VERSIONES = range(VERSION_IMAGEN, VERSION_OCULTOS + 1)
+VERSION_FORMULAS = 15
+_VERSIONES = range(VERSION_IMAGEN, VERSION_FORMULAS + 1)
 
 # Versión desde la que se guarda cada campo de una imagen y su valor en las anteriores.
 _DESDE_VERSION = {
@@ -179,8 +180,9 @@ def escribir_proyecto(proyecto: Proyecto | ProyectoDocumento | EstadoDibujo) -> 
             estado["tramos"] = estado.pop("funciones")[0]["tramos"]
     elif isinstance(proyecto, ProyectoDocumento):
         documento = proyecto.documento
-        contenido["version"] = VERSION_DOCUMENTO
-        contenido["contenido"] = a_json(ContenidoGuardado.desde_documento(documento))
+        guardado = ContenidoGuardado.desde_documento(documento)
+        contenido["version"] = VERSION_FORMULAS if guardado.lleva_formulas else VERSION_DOCUMENTO
+        contenido["contenido"] = a_json(guardado)
         entradas = {_ENTRADA_DOCUMENTO: proyecto.datos_documento} | {
             _ENTRADA_IMAGEN_DOCUMENTO.format(numero): imagen.datos
             for numero, imagen in enumerate(imagenes_de(documento), 1)}
@@ -190,7 +192,7 @@ def escribir_proyecto(proyecto: Proyecto | ProyectoDocumento | EstadoDibujo) -> 
         for campo, (version, _) in _DESDE_VERSION.items():
             if contenido["version"] < version:
                 del contenido["estado"][campo]
-    if contenido["version"] != VERSION_DOCUMENTO:
+    if not isinstance(proyecto, ProyectoDocumento):
         if ocultos:
             contenido |= {"version": VERSION_OCULTOS, "version_base": contenido["version"]}
         elif contenido["estado"]["hojas"] is None:
@@ -252,9 +254,9 @@ def leer_proyecto(datos: bytes, nombre: str) -> Proyecto | ProyectoDocumento | E
         if version in (VERSION_HOJAS, VERSION_OCULTOS):
             version = contenido.get("version_base")
             if type(version) is not int or version not in _VERSIONES or version in (
-                VERSION_DOCUMENTO, VERSION_HOJAS, VERSION_OCULTOS):
+                VERSION_DOCUMENTO, VERSION_HOJAS, VERSION_OCULTOS, VERSION_FORMULAS):
                 raise DatosNoValidos(M_("Valor no válido en «{nombre}».", nombre="version_base"))
-        elif version != VERSION_DOCUMENTO and isinstance(estado, dict):
+        elif version not in (VERSION_DOCUMENTO, VERSION_FORMULAS) and isinstance(estado, dict):
             estado = {**estado, "hojas": None}
         if version in (VERSION_GRAFICA, VERSION_VARIAS) and isinstance(estado, dict):
             estado = {**estado, "elementos": []}
@@ -272,7 +274,7 @@ def leer_proyecto(datos: bytes, nombre: str) -> Proyecto | ProyectoDocumento | E
             return desde_json(EstadoFigura, estado)
         if version == VERSION_ESTADISTICA:
             return desde_json(EstadoEstadistica, estado)
-        if version == VERSION_DOCUMENTO:
+        if version in (VERSION_DOCUMENTO, VERSION_FORMULAS):
             return _leer_documento(contenido, entradas)
         if isinstance(estado, dict):
             estado = estado | {

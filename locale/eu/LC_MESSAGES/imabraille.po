@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ImaBraille 0.3.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 18:12+0100\n"
+"POT-Creation-Date: 2026-12-23 20:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: eu\n"
@@ -292,17 +292,17 @@ msgid "No se puede leer el alumnado"
 msgstr "Ezin dira ikasleak irakurri"
 
 #: imabraille/gui/aula/dialogo_alumnado.py imabraille/gui/aula/ventana_registro.py
-#: imabraille/gui/graficas/sonido_grafica.py imabraille/gui/graficas/ventana_grafica.py
-#: imabraille/gui/salida.py
-#, python-brace-format
-msgid "Exportado a {archivo}."
-msgstr "Hona esportatuta: {archivo}."
+#: imabraille/gui/dialogo_exportar_pantalla.py imabraille/gui/graficas/sonido_grafica.py
+#: imabraille/gui/graficas/ventana_grafica.py imabraille/gui/panel_pantalla.py imabraille/gui/salida.py
+msgid "No se pudo exportar"
+msgstr "Ezin izan da esportatu"
 
 #: imabraille/gui/aula/dialogo_alumnado.py imabraille/gui/aula/ventana_registro.py
 #: imabraille/gui/graficas/sonido_grafica.py imabraille/gui/graficas/ventana_grafica.py
-#: imabraille/gui/salida.py
-msgid "No se pudo exportar"
-msgstr "Ezin izan da esportatu"
+#: imabraille/gui/panel_pantalla.py imabraille/gui/salida.py
+#, python-brace-format
+msgid "Exportado a {archivo}."
+msgstr "Hona esportatuta: {archivo}."
 
 #: imabraille/gui/aula/dialogo_alumnado.py imabraille/gui/geometria/pasos_figura.py
 #: imabraille/gui/graficas/paso_funciones.py imabraille/gui/graficas/pasos_funcion.py
@@ -527,12 +527,13 @@ msgid "Escriba la ruta completa de la carpeta de salida o elíjala con Examinar.
 msgstr "Idatzi irteerako karpetaren bide-izen osoa, edo aukeratu Arakatu botoiarekin."
 
 #: imabraille/gui/aula/dialogo_generar.py imabraille/gui/dialogo_lote.py
-msgid "Cerrar"
-msgstr "Itxi"
-
-#: imabraille/gui/aula/dialogo_generar.py imabraille/gui/dialogo_lote.py
 msgid "Cancelando…"
 msgstr "Bertan behera uzten…"
+
+#: imabraille/gui/aula/dialogo_generar.py imabraille/gui/dialogo_lote.py
+#: imabraille/gui/modo_matematico.py
+msgid "Cerrar"
+msgstr "Itxi"
 
 #: imabraille/gui/aula/dialogo_guardar_biblioteca.py
 msgid "No se puede guardar en la biblioteca"
@@ -947,7 +948,7 @@ msgid "Hay cambios sin guardar en la ficha. ¿Guardarlos?"
 msgstr "Fitxan gorde gabeko aldaketak daude. Gorde?"
 
 #: imabraille/gui/aula/editor_ficha.py imabraille/gui/aula/ventana_biblioteca.py
-#: imabraille/gui/aula/ventana_registro.py imabraille/gui/menus.py
+#: imabraille/gui/aula/ventana_registro.py imabraille/gui/menus.py imabraille/gui/panel_pantalla.py
 #: imabraille/gui/ventana_linea_braille.py imabraille/gui/ventana_texto.py
 msgid "A&ccesibilidad"
 msgstr "Irisgarritasu&na"
@@ -1404,6 +1405,75 @@ msgstr "&Orrialdeak zenbakitu"
 msgid "Opciones de la exportación"
 msgstr "Esportazioaren aukerak"
 
+#: imabraille/gui/conexion_pantalla.py
+msgid "&Buscar aparatos"
+msgstr "&Bilatu gailuak"
+
+#: imabraille/gui/conexion_pantalla.py
+msgid "Aparatos &encontrados:"
+msgstr "&Aurkitutako gailuak:"
+
+#: imabraille/gui/conexion_pantalla.py
+msgid "C&onectar"
+msgstr "K&onektatu"
+
+#: imabraille/gui/conexion_pantalla.py
+msgid "Desc&onectar"
+msgstr "Desk&onektatu"
+
+#: imabraille/gui/conexion_pantalla.py
+msgid "No se puede conectar"
+msgstr "Ezin da konektatu"
+
+#: imabraille/gui/conexion_pantalla.py
+msgid "Buscando aparatos…"
+msgstr "Gailuak bilatzen…"
+
+#: imabraille/gui/conexion_pantalla.py
+msgid ""
+"No se ha encontrado ningún aparato. Compruebe que está encendido y con el cable en el USB-C "
+"izquierdo, o con el Bluetooth del ordenador activado. Si lo usa NVDA u otro programa, "
+"desconéctelo allí antes."
+msgstr ""
+"Ez da gailurik aurkitu. Egiaztatu piztuta dagoela eta kablea ezkerreko USB-Cn duela, edo "
+"ordenagailuko Bluetootha aktibatuta dagoela. NVDAk edo beste programa batek erabiltzen badu, "
+"deskonektatu lehenik han."
+
+#: imabraille/gui/conexion_pantalla.py
+msgid "Desconectado."
+msgstr "Deskonektatuta."
+
+#: imabraille/gui/conexion_pantalla.py
+#, python-brace-format
+msgid "Conectando con {aparato}…"
+msgstr "{aparato} gailuarekin konektatzen…"
+
+#: imabraille/gui/conexion_pantalla.py
+msgid ""
+"No se ha podido conectar. Apague y encienda el aparato, compruebe que no lo usa otro programa, "
+"como NVDA, y vuelva a buscarlo."
+msgstr ""
+"Ezin izan da konektatu. Itzali eta piztu gailua, egiaztatu ez duela beste programa batek "
+"erabiltzen, NVDAk adibidez, eta bilatu berriro."
+
+#: imabraille/gui/conexion_pantalla.py
+msgid "Conectado."
+msgstr "Konektatuta."
+
+#: imabraille/gui/conexion_pantalla.py
+msgid "Se ha perdido la conexión con el aparato."
+msgstr "Gailuarekiko konexioa galdu da."
+
+#: imabraille/gui/conexion_pantalla.py
+#, python-brace-format
+msgid "{aparato}, por {conexion}"
+msgstr "{aparato}, bidea: {conexion}"
+
+#: imabraille/gui/conexion_pantalla.py
+#, python-brace-format
+msgid "Encontrado: {aparato}."
+msgstr "Aurkituta: {aparato}."
+
 #: imabraille/gui/dialogo_apariencia.py
 msgid "Apariencia"
 msgstr "Itxura"
@@ -1535,6 +1605,47 @@ msgstr "Puntuen lagina"
 #: imabraille/gui/dialogo_apariencia.py imabraille/gui/vista.py
 msgid "Vista previa"
 msgstr "Aurrebista"
+
+#: imabraille/gui/dialogo_exportar_pantalla.py
+msgid "Imagen PNG"
+msgstr "PNG irudia"
+
+#: imabraille/gui/dialogo_exportar_pantalla.py
+msgid "Libro eBraille, con los textos en braille"
+msgstr "eBraille liburua, testuak braillez dituela"
+
+#: imabraille/gui/dialogo_exportar_pantalla.py
+msgid "Exportar para pantalla táctil"
+msgstr "Esportatu ukimen-pantailarako"
+
+#: imabraille/gui/dialogo_exportar_pantalla.py
+msgid "&Formato:"
+msgstr "&Formatua:"
+
+#: imabraille/gui/dialogo_exportar_pantalla.py
+msgid "&Tamaño de la imagen:"
+msgstr "Irudiaren &tamaina:"
+
+#: imabraille/gui/dialogo_exportar_pantalla.py
+msgid "Un píxel por pin"
+msgstr "Pixel bat pin bakoitzeko"
+
+#: imabraille/gui/dialogo_exportar_pantalla.py
+#, python-brace-format
+msgid "{n} píxeles por pin"
+msgstr "{n} pixel pin bakoitzeko"
+
+#: imabraille/gui/dialogo_exportar_pantalla.py
+msgid "Títul&o (eBraille):"
+msgstr "Titul&ua (eBraille):"
+
+#: imabraille/gui/dialogo_exportar_pantalla.py
+msgid "A&utor (eBraille):"
+msgstr "E&gilea (eBraille):"
+
+#: imabraille/gui/dialogo_exportar_pantalla.py
+msgid "&Productor de la edición en braille (eBraille):"
+msgstr "Brailleko edizioaren ek&oizlea (eBraille):"
 
 #: imabraille/gui/dialogo_hojas.py
 msgid "&Repartir según:"
@@ -3082,6 +3193,10 @@ msgid "Ver en línea &braille\tCtrl+L"
 msgstr "Ikusi &braille lerroan\tCtrl+L"
 
 #: imabraille/gui/menus.py
+msgid "Pantalla tá&ctil…\tCtrl+Shift+T"
+msgstr "U&kimen-pantaila…\tCtrl+Shift+T"
+
+#: imabraille/gui/menus.py
 msgid "&Guardar proyecto\tCtrl+S"
 msgstr "&Gorde proiektua\tCtrl+S"
 
@@ -3129,6 +3244,14 @@ msgstr ""
 "lizentziarekin. Kalkulu-orriak openpyxl-ekin irakurtzen dira eta SVG marrazkiak svgelements-ekin,"
 " biak MIT lizentziarekin. Tintazko kopiak eta paper mikrokapsulaturako PDFak reportlab erabiltzen"
 " dute, BSD lizentziarekin. Oharrak eta lizentziak programaren «licencias» karpetan daude."
+
+#: imabraille/gui/menus.py
+msgid "Las fórmulas en código matemático usan MathCAT y latex2mathml, los dos con licencia MIT."
+msgstr "Kode matematikoko formulek MathCAT eta latex2mathml erabiltzen dituzte, biak MIT lizentziarekin."
+
+#: imabraille/gui/menus.py
+msgid "Funciona con Dot Pad, mediante el SDK de Dot Incorporation."
+msgstr "Dot Pad-ekin dabil, Dot Incorporation-en SDKaren bidez."
 
 #: imabraille/gui/menus.py
 msgid "Acerca de ImaBraille"
@@ -3324,6 +3447,26 @@ msgstr "Inprimagailuaren ered&ua:"
 #: imabraille/gui/modelo_impresora.py
 msgid "Encuadernación del &texto:"
 msgstr "&Testuaren koadernaketa:"
+
+#: imabraille/gui/modo_matematico.py
+msgid "La línea está vacía. Escriba en ella una fórmula en LaTeX."
+msgstr "Lerroa hutsik dago. Idatzi bertan formula bat LaTeX erabiliz."
+
+#: imabraille/gui/modo_matematico.py
+msgid "Modo matemático"
+msgstr "Modu matematikoa"
+
+#: imabraille/gui/modo_matematico.py
+msgid "&Fórmula:"
+msgstr "&Formula:"
+
+#: imabraille/gui/modo_matematico.py
+msgid "&Braille de la fórmula:"
+msgstr "Formularen &braillea:"
+
+#: imabraille/gui/modo_matematico.py imabraille/gui/ventana_texto.py
+msgid "No se puede convertir"
+msgstr "Ezin da bihurtu"
 
 #: imabraille/gui/panel_documento.py
 #, python-brace-format
@@ -3801,6 +3944,115 @@ msgstr "Koloreak"
 #: imabraille/gui/panel_opciones.py
 msgid "El suavizado no está entre los disponibles."
 msgstr "Leuntzea ez dago erabilgarri daudenen artean."
+
+#: imabraille/gui/panel_pantalla.py
+msgid "No hay más dibujo en esa dirección."
+msgstr "Ez dago marrazki gehiago norabide horretan."
+
+#: imabraille/gui/panel_pantalla.py
+msgid "Pantalla táctil - ImaBraille"
+msgstr "Ukimen-pantaila - ImaBraille"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "&Modelo:"
+msgstr "&Modeloa:"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "E&xportar…"
+msgstr "E&sportatu…"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "Vista previa de los pines"
+msgstr "Pinen aurrebista"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "A&visos:"
+msgstr "A&bisuak:"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "&Pantalla"
+msgstr "&Pantaila"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "&Acercar\tCtrl++"
+msgstr "&Hurbildu\tCtrl++"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "A&lejar\tCtrl+-"
+msgstr "&Urrundu\tCtrl+-"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "A la &derecha\tAlt+Right"
+msgstr "E&skuinera\tAlt+Right"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "A la &izquierda\tAlt+Left"
+msgstr "E&zkerrera\tAlt+Left"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "A&rriba\tAlt+Up"
+msgstr "&Gora\tAlt+Up"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "A&bajo\tAlt+Down"
+msgstr "&Behera\tAlt+Down"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "&Centrar en el cursor\tCtrl+Shift+C"
+msgstr "&Erdiratu kurtsorean\tCtrl+Shift+C"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "&Qué se ve\tCtrl+I"
+msgstr "&Zer ikusten den\tCtrl+I"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "E&xportar…\tCtrl+Shift+X"
+msgstr "Es&portatu…\tCtrl+Shift+X"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "C&errar la ventana\tCtrl+W"
+msgstr "&Itxi leihoa\tCtrl+W"
+
+#: imabraille/gui/panel_pantalla.py
+msgid "Los puntos editados a mano no se ven en las gráficas de funciones."
+msgstr "Eskuz editatutako puntuak ez dira ikusten funtzioen grafikoetan."
+
+#: imabraille/gui/panel_pantalla.py
+msgid "Pruebe a acercar con Control+más."
+msgstr "Saiatu hurbiltzen Kontrol+plus sakatuta."
+
+#: imabraille/gui/panel_pantalla.py
+msgid "No se ha podido dibujar esta parte. Pruebe con otro zoom."
+msgstr "Ezin izan da zati hau marraztu. Saiatu beste zoom batekin."
+
+#: imabraille/gui/panel_pantalla.py
+#, python-brace-format
+msgid "El {modelo} todavía no tiene conexión directa: exporte el dibujo y cárguelo en el aparato."
+msgstr "{modelo} gailuak oraindik ez du zuzeneko konexiorik: esportatu marrazkia eta kargatu gailuan."
+
+#: imabraille/gui/panel_pantalla.py
+msgid "No se puede acercar más."
+msgstr "Ezin da gehiago hurbildu."
+
+#: imabraille/gui/panel_pantalla.py
+msgid "Ya se ve el dibujo entero."
+msgstr "Marrazki osoa ikusten da jada."
+
+#: imabraille/gui/panel_pantalla.py
+msgid "Ya se ve el dibujo entero. Acérquelo antes con Control+más."
+msgstr "Marrazki osoa ikusten da jada. Hurbildu lehenik Kontrol+plus sakatuta."
+
+#: imabraille/gui/panel_pantalla.py imabraille/gui/salida.py
+msgid "El cálculo no ha terminado. Espere o revise las opciones."
+msgstr "Kalkulua ez da amaitu. Itxaron edo berrikusi aukerak."
+
+#: imabraille/gui/panel_pantalla.py imabraille/gui/ventana_linea_braille.py
+msgid "No hay puntos que mostrar."
+msgstr "Ez dago erakusteko punturik."
+
+#: imabraille/gui/panel_pantalla.py imabraille/gui/ventana_linea_braille.py
+msgid "Abra una imagen o, en un documento, pulse Entrar sobre una de las suyas."
+msgstr "Ireki irudi bat edo, dokumentu batean, sakatu Sartu bere irudietako batean."
 
 #: imabraille/gui/panel_regiones.py
 msgid "sin nombre"
@@ -4393,10 +4645,6 @@ msgid "No hay nada que imprimir. Abra una imagen con Control+O."
 msgstr "Ez dago inprimatzeko ezer. Ireki irudi bat Kontrol+O sakatuta."
 
 #: imabraille/gui/salida.py
-msgid "El cálculo no ha terminado. Espere o revise las opciones."
-msgstr "Kalkulua ez da amaitu. Itxaron edo berrikusi aukerak."
-
-#: imabraille/gui/salida.py
 msgid "No hay puntos que imprimir."
 msgstr "Ez dago inprimatzeko punturik."
 
@@ -4589,10 +4837,6 @@ msgid "{que}: hay cambios sin guardar. ¿Guardar el proyecto?"
 msgstr "{que}: gorde gabeko aldaketak daude. Proiektua gorde?"
 
 #: imabraille/gui/ventana_linea_braille.py
-msgid "No hay puntos que mostrar."
-msgstr "Ez dago erakusteko punturik."
-
-#: imabraille/gui/ventana_linea_braille.py
 msgid ""
 "Si la línea braille no muestra los puntos, elija en NVDA una tabla de salida que admita los "
 "patrones braille Unicode."
@@ -4645,10 +4889,6 @@ msgstr "Kurtsorea: {fila}. errenkada, {columna}. zutabea"
 msgid "No hay más bloques en esa dirección."
 msgstr "Ez dago bloke gehiagorik norabide horretan."
 
-#: imabraille/gui/ventana_linea_braille.py
-msgid "Abra una imagen o, en un documento, pulse Entrar sobre una de las suyas."
-msgstr "Ireki irudi bat edo, dokumentu batean, sakatu Sartu bere irudietako batean."
-
 #: imabraille/gui/ventana_texto.py
 msgid "Tratamiento de textos - ImaBraille"
 msgstr "Testu-tratamendua - ImaBraille"
@@ -4680,6 +4920,10 @@ msgstr "&Braillea"
 #: imabraille/gui/ventana_texto.py
 msgid "&Convertir\tF5"
 msgstr "&Bihurtu\tF5"
+
+#: imabraille/gui/ventana_texto.py
+msgid "Modo &matemático\tCtrl+Shift+M"
+msgstr "Modu &matematikoa\tCtrl+Shift+M"
 
 #: imabraille/gui/ventana_texto.py
 msgid "&Ir a la página…\tCtrl+G"
@@ -4725,10 +4969,6 @@ msgstr "Bihurketak braillean eskuz egindako aldaketak ordezten ditu. Jarraitu?"
 #: imabraille/gui/ventana_texto.py
 msgid "La conversión sustituye los cambios hechos a mano en el texto en tinta. ¿Continuar?"
 msgstr "Bihurketak tintazko testuan eskuz egindako aldaketak ordezten ditu. Jarraitu?"
-
-#: imabraille/gui/ventana_texto.py
-msgid "No se puede convertir"
-msgstr "Ezin da bihurtu"
 
 #: imabraille/gui/ventana_texto.py
 #, python-brace-format
@@ -6171,6 +6411,48 @@ msgstr "{caracter} karakterea ez dago braille formatu honetan."
 msgid "La página debe tener al menos {minimo} caracteres y una línea."
 msgstr "Orrialdeak gutxienez {minimo} karaktere eta lerro bat izan behar ditu."
 
+#: imabraille/nucleo/braille/matematicas.py
+#, python-brace-format
+msgid ""
+"Falta la biblioteca de braille matemático: {ruta}, con su carpeta «Rules». Vuelva a instalar "
+"ImaBraille."
+msgstr ""
+"Braille matematikoaren liburutegia falta da: {ruta}, bere «Rules» karpetarekin. Instalatu berriro"
+" ImaBraille."
+
+#: imabraille/nucleo/braille/matematicas.py
+#, python-brace-format
+msgid ""
+"No se puede iniciar la biblioteca de braille matemático {ruta}. Vuelva a instalar ImaBraille. "
+"Detalle: {detalle}"
+msgstr ""
+"Ezin da braille matematikoaren liburutegia abiarazi: {ruta}. Instalatu berriro ImaBraille. "
+"Xehetasuna: {detalle}"
+
+#: imabraille/nucleo/braille/matematicas.py
+#, python-brace-format
+msgid "No se puede escribir la fórmula en braille. Revise que esté completa. Detalle: {detalle}"
+msgstr "Ezin da formula braillez idatzi. Egiaztatu osorik dagoela. Xehetasuna: {detalle}"
+
+#: imabraille/nucleo/braille/matematicas.py
+#, python-brace-format
+msgid "La fórmula tiene un signo sin equivalente en braille de 6 puntos. Detalle: {detalle}"
+msgstr "Formulak 6 puntuko braillean baliokiderik ez duen zeinu bat du. Xehetasuna: {detalle}"
+
+#: imabraille/nucleo/braille/matematicas.py
+msgid "La fórmula está vacía. Escríbala en LaTeX."
+msgstr "Formula hutsik dago. Idatzi LaTeX erabiliz."
+
+#: imabraille/nucleo/braille/matematicas.py
+#, python-brace-format
+msgid "«{latex}» no es una fórmula LaTeX válida. Revise las llaves y los paréntesis."
+msgstr "«{latex}» ez da LaTeX formula baliozkoa. Berrikusi giltzak eta parentesiak."
+
+#: imabraille/nucleo/braille/matematicas.py
+#, python-brace-format
+msgid "No se conoce la orden «{orden}» de LaTeX. Revise cómo está escrita."
+msgstr "LaTeXen «{orden}» agindua ezezaguna da. Berrikusi nola dagoen idatzita."
+
 #: imabraille/nucleo/braille/numeracion.py
 #, python-brace-format
 msgid "Para numerar las páginas hacen falta {minimo} caracteres por línea y en este papel caben {ancho}."
@@ -6192,6 +6474,25 @@ msgstr "Gaztelania"
 #: imabraille/nucleo/braille/tablas.py
 msgid "Español contraído"
 msgstr "Gaztelania laburtua"
+
+#: imabraille/nucleo/braille/texto_matematico.py
+#, python-brace-format
+msgid ""
+"Hay un signo «$» sin pareja en «{texto}». Las fórmulas van entre dos signos «$»; para escribir un"
+" dólar, ponga «\\$»."
+msgstr ""
+"Bikoterik gabeko «$» zeinu bat dago hemen: «{texto}». Formulak bi «$» zeinuren artean doaz; dolar"
+" bat idazteko, jarri «\\$»."
+
+#: imabraille/nucleo/braille/texto_matematico.py
+#, python-brace-format
+msgid "Fórmula «{formula}»: {error}"
+msgstr "«{formula}» formula: {error}"
+
+#: imabraille/nucleo/braille/texto_matematico.py
+#, python-brace-format
+msgid "La fórmula «{formula}» va con palabras y no en código matemático. {motivo}"
+msgstr "«{formula}» formula hitzez doa, eta ez kode matematikoan. {motivo}"
 
 #: imabraille/nucleo/braille/traductor.py
 #, python-brace-format
@@ -11066,11 +11367,6 @@ msgid "No tiene nada que convertir."
 msgstr "Ez du bihurtzeko ezer."
 
 #: imabraille/nucleo/pagina.py
-#, python-brace-format
-msgid "Distancia entre puntos de {distancia} mm no admitida; use 1,6, 2,0 o 2,5 mm."
-msgstr "Puntuen arteko {distancia} mm-ko distantzia ez da onartzen; erabili 1,6, 2,0 edo 2,5 mm."
-
-#: imabraille/nucleo/pagina.py
 msgid "Los márgenes no pueden ser negativos."
 msgstr "Marjinak ezin dira negatiboak izan."
 
@@ -11080,8 +11376,93 @@ msgstr "Marjinek ez dute lekurik uzten gelaxka bakar baterako ere."
 
 #: imabraille/nucleo/pagina.py
 #, python-brace-format
+msgid "Distancia entre puntos de {distancia} mm no admitida; use 1,6, 2,0 o 2,5 mm."
+msgstr "Puntuen arteko {distancia} mm-ko distantzia ez da onartzen; erabili 1,6, 2,0 edo 2,5 mm."
+
+#: imabraille/nucleo/pagina.py
+#, python-brace-format
 msgid "Formato desconocido: {formato}."
 msgstr "Formatu ezezaguna: {formato}."
+
+#: imabraille/nucleo/pantallas/controladores/dot_pad.py
+#, python-brace-format
+msgid "No se puede usar la biblioteca del Dot Pad ({ruta}). Vuelva a instalar el programa."
+msgstr "Ezin da Dot Pad-en liburutegia erabili ({ruta}). Instalatu berriro programa."
+
+#: imabraille/nucleo/pantallas/controladores/dot_pad.py
+msgid "El Dot Pad no ha recibido el dibujo. Compruebe que está encendido y vuelva a conectarlo."
+msgstr "Dot Pad-ek ez du marrazkia jaso. Egiaztatu piztuta dagoela eta konektatu berriro."
+
+#: imabraille/nucleo/pantallas/controladores/modelo.py
+msgid "cable USB"
+msgstr "USB kablea"
+
+#: imabraille/nucleo/pantallas/controladores/modelo.py
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: imabraille/nucleo/pantallas/dibujo.py
+#, python-brace-format
+msgid "Símbolos que no caben y no se dibujan: {cuantos}. Amplíe la vista para verlos."
+msgstr "Kabitzen ez diren eta marrazten ez diren sinboloak: {cuantos}. Handitu ikuspegia haiek ikusteko."
+
+#: imabraille/nucleo/pantallas/dibujo.py
+#, python-brace-format
+msgid "Regiones en las que no se nota la trama: {cuantas}. Amplíe la vista para verla."
+msgstr "Bilbea nabaritzen ez den eskualdeak: {cuantas}. Handitu ikuspegia hura ikusteko."
+
+#: imabraille/nucleo/pantallas/exportar.py
+msgid "Un archivo eBraille necesita título, autor y productor."
+msgstr "eBraille fitxategi batek titulua, egilea eta ekoizlea behar ditu."
+
+#: imabraille/nucleo/pantallas/perfiles.py
+msgid "el número de columnas de pines"
+msgstr "pin-zutabeen kopurua"
+
+#: imabraille/nucleo/pantallas/perfiles.py
+msgid "el número de filas de pines"
+msgstr "pin-errenkaden kopurua"
+
+#: imabraille/nucleo/pantallas/perfiles.py
+msgid "la distancia entre pines"
+msgstr "pinen arteko distantzia"
+
+#: imabraille/nucleo/pantallas/perfiles.py
+msgid "las celdas braille aparte"
+msgstr "aparteko braille gelaxkak"
+
+#: imabraille/nucleo/pantallas/perfiles.py
+msgid "cómo muestra los archivos exportados"
+msgstr "esportatutako fitxategiak nola erakusten dituen"
+
+#: imabraille/nucleo/pantallas/perfiles.py
+#, python-brace-format
+msgid "{dispositivo}: las columnas de pines deben ser pares y las filas, múltiplo de 4."
+msgstr "{dispositivo}: pin-zutabeen kopuruak bikoitia izan behar du, eta errenkadenak, 4ren multiploa."
+
+#: imabraille/nucleo/pantallas/perfiles.py
+#, python-brace-format
+msgid "{dispositivo}: el fabricante no ha confirmado {datos}. Compruebe el resultado en el aparato."
+msgstr "{dispositivo}: fabrikatzaileak ez du hau berretsi: {datos}. Egiaztatu emaitza gailuan."
+
+#: imabraille/nucleo/pantallas/sesion.py
+#, python-brace-format
+msgid "Zoom {zoom}."
+msgstr "Zooma: {zoom}."
+
+#: imabraille/nucleo/pantallas/sesion.py
+msgid "Se ve el dibujo entero."
+msgstr "Marrazki osoa ikusten da."
+
+#: imabraille/nucleo/pantallas/sesion.py
+#, python-brace-format
+msgid "Se ve de {x_min} a {x_max} mm desde la izquierda, y de {y_min} a {y_max} mm desde arriba."
+msgstr "Ikusten dena: ezkerretik {x_min} mm-tik {x_max} mm-ra, eta goitik {y_min} mm-tik {y_max} mm-ra."
+
+#: imabraille/nucleo/pantallas/sesion.py
+#, python-brace-format
+msgid "Se ve x de {x_min} a {x_max}, y de {y_min} a {y_max}."
+msgstr "Ikusten dena: x, {x_min} eta {x_max} artean; y, {y_min} eta {y_max} artean."
 
 #: imabraille/nucleo/preproceso.py
 msgid "El suavizado debe ser 0 o un número impar desde 3."
@@ -11368,4 +11749,7 @@ msgstr "{nombre}: {minimo} eta {maximo} artean egon behar du."
 
 #~ msgid "&Borrar ahora lo anterior a esos meses…"
 #~ msgstr "&Ezabatu orain hilabete horien aurrekoa…"
+
+#~ msgid "La fórmula va con palabras y no en código matemático. {motivo}"
+#~ msgstr "Formula hitzez doa, ez kode matematikoan. {motivo}"
 

@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from imabraille.i18n import M_
+from imabraille.nucleo.braille.texto_matematico import lleva_formulas
 from imabraille.nucleo.lectura.modelo import (
     BloqueDocumento, Documento, Elemento_lista, Imagen, Parrafo, Titulo,
 )
@@ -37,6 +38,11 @@ class ContenidoGuardado:
     titulo: str
     bloques: tuple[BloqueGuardado, ...]
     avisos: tuple[str, ...]
+
+    @property
+    def lleva_formulas(self) -> bool:
+        """Si algún texto lleva fórmulas, que las versiones anteriores no saben leer."""
+        return any(lleva_formulas(bloque.texto) for bloque in self.bloques)
 
     @classmethod
     def desde_documento(cls, documento: Documento) -> "ContenidoGuardado":

@@ -7,15 +7,20 @@ from imabraille.nucleo.funciones.ventana import Escala
 
 
 class Recorte:
-    """Rectángulo de la ventana en mm de la malla.
+    """Rectángulo en mm de la malla, entre sus esquinas (x, y) menor y mayor."""
 
-    Medio punto más ancho: al ajustar una figura, el origen se lleva a un punto de la malla.
-    """
+    def __init__(self, menor: np.ndarray, mayor: np.ndarray) -> None:
+        self._menor, self._mayor = menor, mayor
 
-    def __init__(self, escala: Escala) -> None:
+    @classmethod
+    def de_escala(cls, escala: Escala) -> "Recorte":
+        """El de la ventana.
+
+        Medio punto más ancho: al ajustar una figura, el origen se lleva a un punto de la malla.
+        """
         v, holgura = escala.ventana, escala.pagina.distancia_mm / 2 + 1e-6
         esquinas = escala.a_mm(np.array([v.x_min, v.x_max]), np.array([v.y_max, v.y_min]))
-        self._menor, self._mayor = esquinas[0] - holgura, esquinas[1] + holgura
+        return cls(esquinas[0] - holgura, esquinas[1] + holgura)
 
     def dentro(self, mm: np.ndarray) -> bool:
         """Si todos los puntos (x, y) están en la ventana."""

@@ -137,6 +137,14 @@ def menu_linea_braille(ventana: "Ventana | VentanaDibujo", principal: "Ventana")
             lambda _e: abrir_linea_braille(ventana, ventana.editor, principal))
 
 
+def menu_pantalla(ventana: "Ventana | VentanaDibujo", principal: "Ventana") -> Elemento:
+    """Elemento que lleva el dibujo de `ventana` a la pantalla táctil."""
+    from imabraille.gui.panel_pantalla import abrir_pantalla
+
+    return (wx.ID_ANY, _("Pantalla tá&ctil…\tCtrl+Shift+T"),
+            lambda _e: abrir_pantalla(ventana, principal))
+
+
 def menus_dibujo(
     ventana: "VentanaDibujo", principal: "Ventana", propios: Mapping[str, Sequence[Elemento]],
     exportar: Sequence[Elemento],
@@ -161,7 +169,7 @@ def menus_dibujo(
         _("&Edición"): menu_edicion(ventana),
         _("&Ver"): [
             *menu_zoom(ventana, ventana.tecla_zoom), None, menu_linea_braille(ventana, principal),
-            None, *menu_revision(ventana), None, *menu_hojas(ventana), None,
+            menu_pantalla(ventana, principal), None, *menu_revision(ventana), None, *menu_hojas(ventana), None,
             (wx.ID_ANY, _("Cambiar entre el dib&ujo y la revisión\tF6"),
              lambda _e: ventana.SetStatusText(
                  cambiar_panel((ventana.vista, ventana.revision.panel), 1).GetName()))],
@@ -180,7 +188,10 @@ def _acerca_de(ventana: "Ventana") -> None:
           "licencia MIT. Las hojas de cálculo se leen con openpyxl y los dibujos SVG, con "
           "svgelements, los dos con licencia MIT. La copia en tinta y el PDF para papel "
           "microcapsulado usan reportlab, con licencia BSD. Los avisos y las licencias están en la "
-          "carpeta «licencias» del programa.").format(version=__version__),
+          "carpeta «licencias» del programa.").format(version=__version__)
+        + "\n\n" + _("Las fórmulas en código matemático usan MathCAT y latex2mathml, los dos con "
+                    "licencia MIT.")
+        + "\n\n" + _("Funciona con Dot Pad, mediante el SDK de Dot Incorporation."),
         _("Acerca de ImaBraille"), wx.OK, ventana)
 
 
@@ -242,6 +253,7 @@ def menus_principales(ventana: "Ventana") -> dict[str, list[Elemento]]:
             ("puntos", _("Mostrar &puntos\tCtrl+2"), ventana.cambiar_capas),
             None,
             menu_linea_braille(ventana, ventana),
+            menu_pantalla(ventana, ventana),
             None,
             *menu_revision(ventana),
             None,

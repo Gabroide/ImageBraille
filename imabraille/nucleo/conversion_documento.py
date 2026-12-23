@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, replace
 from imabraille.i18n import MN_, M_, unir
 from imabraille.nucleo.braille.maquetacion import Bloque, Estilo, maquetar
 from imabraille.nucleo.braille.tablas import Tabla
+from imabraille.nucleo.braille.texto_matematico import a_bloque
 from imabraille.nucleo.braille.traductor import Traductor
 from imabraille.nucleo.cancelacion import Comprobar, seguir
 from imabraille.nucleo.documento_braille import PaginaBraille, PaginaGrafica, PaginaTexto
@@ -189,9 +190,9 @@ class ConversorDocumento:
         for bloque in self.documento.bloques:
             self._comprobar()
             if not isinstance(bloque, Imagen):
-                pendientes.append(Bloque(
-                    traductor.a_braille(bloque.texto, estado.tabla),
-                    _ESTILOS.get(type(bloque), Estilo.PARRAFO), bloque.texto))
+                pendientes.append(a_bloque(
+                    bloque.texto, estado.tabla, _ESTILOS.get(type(bloque), Estilo.PARRAFO),
+                    avisos))
                 continue
             if estado.imagenes[indice].incluida:
                 figura += 1

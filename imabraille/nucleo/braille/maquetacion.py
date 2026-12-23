@@ -1,10 +1,12 @@
 """Reparto de texto braille en líneas y páginas."""
 
+import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import replace
 
 from imabraille.i18n import M_
-from imabraille.nucleo.braille.celdas import SALTO_LINEA
+from imabraille.nucleo.braille.celdas import MATEMATICA, SALTO_LINEA
+from imabraille.nucleo.braille.corte_formulas import corte_de_formula
 from imabraille.nucleo.documento_braille import Bloque, Estilo, LineaBraille, PaginaTexto
 
 # Puntos 3 y 6: es el guion en todas las tablas que se ofrecen.
@@ -46,7 +48,7 @@ class _Hojas:
         if len(self.paginas[-1]) == self._alto:
             self.paginas.append([])
         if linea or self.paginas[-1]:
-            self.paginas[-1].append((linea, texto))
+            self.paginas[-1].append((tuple(m & ~MATEMATICA for m in linea), texto))
         self._tras_blanco = not linea
 
     def separar(self) -> None:
@@ -61,7 +63,8 @@ def maquetar(
 ) -> list[PaginaTexto]:
     """Páginas de `ancho` caracteres y `alto` líneas.
 
-    Un bloque vacío deja una línea en blanco. `SALTO_LINEA` fuerza una línea nueva. `reserva` da
+    Un bloque vacío deja una línea en blanco. `SALTO_LINEA` fuerza una línea nueva. Las celdas de
+    una fórmula llevan `MATEMATICA` y no se reparten entre dos líneas si caben en una. `reserva` da
     las celdas que el texto deja libres al final de la primera línea de cada página, desde la 0.
     """
     if ancho < ANCHO_MINIMO or alto < 1:
@@ -94,7 +97,9 @@ def _colocar(bloque: Bloque, hojas: _Hojas) -> None:
 
 def _emparejar(palabras: list[LineaBraille], texto: str) -> list[_ConTexto]:
     """Da a cada palabra braille la suya del texto; si no hay las mismas, las reparte en orden."""
-    escritas, total = texto.split(), len(palabras)
+    # Los blancos fijos no separan: están dentro de una fórmula.
+    escritas = [escrita for escrita in re.split(r"[ \t]+", texto) if escrita]
+    total = len(palabras)
     return [
         (palabra, " ".join(escritas[n * len(escritas) // total:(n + 1) * len(escritas) // total]))
         for n, palabra in enumerate(palabras)]
@@ -103,7 +108,10 @@ def _emparejar(palabras: list[LineaBraille], texto: str) -> list[_ConTexto]:
 def _repartir(
     palabras: list[_ConTexto], hojas: _Hojas, primera: LineaBraille, siguientes: LineaBraille
 ) -> None:
-    """Corta por palabras; las que no caben en una línea entera se parten con guion."""
+    """Corta por palabras; las que no caben en una línea entera se parten.
+
+    Con guion, salvo dentro de una fórmula, donde sería un signo menos.
+    """
     if not palabras:
         hojas.anadir((), "")
         return
@@ -116,11 +124,14 @@ def _repartir(
         if not vacia:
             actual += (0,)
         while len(actual) + len(palabra) > hojas.ancho:
-            corte = hojas.ancho - len(actual) - 1
+            hueco = hojas.ancho - len(actual)
+            corte, guion = corte_de_formula(palabra, hueco), ()
+            if corte is None:
+                corte, guion = hueco - 1, (GUION,)
             # El braille puede tener más signos que letras: el corte del texto es aproximado.
             letras = round(len(texto) * corte / len(palabra))
-            trozo = f"{texto[:letras]}-" if letras else ""
-            hojas.anadir(actual + palabra[:corte] + (GUION,), _unir([*textos, trozo]))
+            trozo = texto[:letras] + ("-" if guion and letras else "")
+            hojas.anadir(actual + palabra[:corte] + guion, _unir([*textos, trozo]))
             actual, palabra, textos, texto = siguientes, palabra[corte:], [], texto[letras:]
         actual += palabra
         textos.append(texto)

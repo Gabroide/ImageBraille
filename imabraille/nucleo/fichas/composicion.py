@@ -9,9 +9,10 @@ from dataclasses import replace
 from imabraille.i18n import M_, N_
 from imabraille.nucleo.aula.alumnado import Alumno
 from imabraille.nucleo.braille.imagen_texto import PASO_VERTICAL
-from imabraille.nucleo.braille.maquetacion import Bloque, Estilo, maquetar
+from imabraille.nucleo.braille.maquetacion import Estilo, maquetar
 from imabraille.nucleo.braille.tablas import Tabla, contenido_de
-from imabraille.nucleo.braille.traductor import ErrorTraduccion, Traductor
+from imabraille.nucleo.braille.texto_matematico import ErrorFormula, a_bloque, marcar
+from imabraille.nucleo.braille.traductor import ErrorTraduccion
 from imabraille.nucleo.documento_braille import (
     LineaBraille, PaginaBraille, PaginaGrafica, PaginaTexto,
 )
@@ -74,7 +75,7 @@ class _Compositor:
         self._ficha, self._version, self._alumno = ficha, version, alumno
         self._mixtas, self._pagina = mixtas, ficha.pagina
         self._tabla = tabla_de(ficha, alumno)
-        self._idioma, self._traductor = contenido_de(self._tabla), Traductor()
+        self._idioma = contenido_de(self._tabla)
         self._alto = ficha.pagina.lineas_por_pagina
         self._azar = azar_de(ficha.semilla, alumno)  # igual en las dos versiones
         self._paginas: list[PaginaBraille | PaginaMixta] = []
@@ -86,9 +87,7 @@ class _Compositor:
         for numero, ejercicio in enumerate(self._ficha.ejercicios, 1):
             try:
                 self._ejercicio(numero, ejercicio)
-            except ErrorTraduccion:
-                raise
-            except ValueError as error:
+            except (ErrorFormula, ValueError) as error:
                 raise ErrorFicha(
                     M_("Ejercicio {n}: {error}", n=numero, error=error)) from error
         self._cerrar()
@@ -99,9 +98,7 @@ class _Compositor:
         return self._idioma.t(TEXTOS[clave]).format(**datos)
 
     def _maquetar(self, textos: Sequence[tuple[str, Estilo]]) -> list[_Linea]:
-        bloques = [
-            Bloque(self._traductor.a_braille(texto, self._tabla), estilo, texto)
-            for texto, estilo in textos]
+        bloques = [a_bloque(texto, self._tabla, estilo) for texto, estilo in textos]
         hojas = maquetar(bloques, self._pagina.caracteres_por_linea, _SIN_LIMITE)
         return [linea for hoja in hojas for linea in zip(hoja.lineas, hoja.tinta, strict=True)]
 
@@ -129,12 +126,12 @@ class _Compositor:
 
         La escrita va antes que la `calculada` de una variante.
         """
-        textos = [(f"{numero}. {ejercicio.enunciado}", Estilo.PARRAFO)]
+        textos = [(f"{numero}. {marcar(ejercicio.enunciado)}", Estilo.PARRAFO)]
         textos += [(frase, Estilo.LISTA) for frase in lectura]
         if self._version is Version.ALUMNO:
             return self._maquetar(textos) + [_EN_BLANCO] * ejercicio.lineas_respuesta
         if ejercicio.solucion or calculada:
-            solucion = self._t("solucion", solucion=ejercicio.solucion).strip()
+            solucion = self._t("solucion", solucion=marcar(ejercicio.solucion)).strip()
             textos.append((solucion, Estilo.PARRAFO))
         return self._maquetar([*textos, *calculada])
 

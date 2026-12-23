@@ -1,18 +1,23 @@
-"""Fórmulas con signos matemáticos, para la pantalla: «f(x) = x² - 4, si x < 0»."""
+"""Fórmulas con signos matemáticos, para la pantalla, «f(x) = x² - 4, si x < 0», o en CMU."""
 
 from sympy import Abs, E, Expr, Piecewise, cos, exp, log, pi, sin, tan
 
 from imabraille.i18n import CASTELLANO, Contenido
+from imabraille.nucleo.braille.matematicas import sympy_a_mathml
+from imabraille.nucleo.braille.texto_matematico import Formula, incrustar
 
 from .descripcion import (
-    describir_expresion, describir_funcion, describir_tramo, es_divisor, sacar_logaritmo,
-    separar_producto,
+    describir_condicion, describir_decimal, describir_expresion, describir_funcion,
+    describir_tramo, describir_valor, es_divisor, sacar_logaritmo, separar_producto,
 )
 from .modelo import Funcion, Tramo
+from .numeros import Valor, escribir, escribir_aproximado, escribir_exacto
 from .operaciones import X
-from .textos import Escritura
+from .textos import Escritura, texto
 
 _FUNCIONES = {sin: "sen", cos: "cos", tan: "tan", log: "ln"}
+_RELACIONES = {
+    "<": "<mo>&lt;</mo>", ">": "<mo>&gt;</mo>", "≤": "<mo>≤</mo>", "≥": "<mo>≥</mo>"}
 _ATOMOS = {X: "x", pi: "π", E: "e"}
 _ARRIBA = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 _ABAJO = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
@@ -21,10 +26,46 @@ _ABAJO = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
 def expresion_escrita(
     expresion: Expr, escritura: Escritura, idioma: Contenido = CASTELLANO
 ) -> str:
-    """Expresión con palabras o con signos."""
+    """Expresión con palabras, con signos o en CMU."""
     if escritura is Escritura.SIGNOS:
         return _escribir(expresion)
-    return describir_expresion(expresion, idioma)
+    palabras = describir_expresion(expresion, idioma)
+    if escritura is Escritura.CMU:
+        return _incrustar(sympy_a_mathml(expresion), _escribir(expresion), palabras)
+    return palabras
+
+
+def valor_escrito(valor: Valor, idioma: Contenido, escritura: Escritura) -> str:
+    """Número del estudio. En CMU van las fracciones, las raíces, π y las potencias."""
+    if escritura is Escritura.SIGNOS:
+        return escribir(valor)
+    palabras = describir_valor(valor, idioma)
+    if escritura is Escritura.PALABRAS or valor.es_infinito or valor.exacto is None or (
+        valor.exacto.is_Integer or escribir_exacto(valor.exacto) is None):
+        return palabras
+    decimal = palabras.removeprefix(describir_expresion(valor.exacto, idioma))
+    return expresion_escrita(valor.exacto, escritura, idioma) + decimal
+
+
+def decimal_escrito(numero: float, idioma: Contenido, escritura: Escritura) -> str:
+    """Número con 3 decimales como máximo. En CMU va la potencia de 10 de los muy grandes."""
+    palabras = describir_decimal(numero, idioma)
+    signos = escribir_aproximado(numero)
+    mantisa, potencia, exponente = signos.partition("·10^")
+    if escritura is not Escritura.CMU or not potencia:
+        return palabras
+    return _incrustar(
+        f"{_numero(mantisa)}<mo>·</mo><msup><mn>10</mn>{_numero(exponente)}</msup>", signos,
+        palabras)
+
+
+def _numero(escrito: str) -> str:
+    sin_signo = f"<mn>{escrito.removeprefix('-')}</mn>"
+    return f"<mrow><mo>-</mo>{sin_signo}</mrow>" if escrito.startswith("-") else sin_signo
+
+
+def _incrustar(mathml: str, signos: str, palabras: str) -> str:
+    return incrustar(Formula(f"<math>{mathml}</math>", signos, palabras))
 
 
 def tramo_escrito(
@@ -42,6 +83,8 @@ def funcion_escrita(
     """Una línea por tramo, de izquierda a derecha."""
     if escritura is Escritura.SIGNOS:
         return "\n".join(_con_signos(t, funcion.nombre, idioma) for t in funcion.tramos)
+    if escritura is Escritura.CMU:
+        return "\n".join(_en_cmu(t, funcion.nombre, idioma) for t in funcion.tramos)
     return describir_funcion(funcion, idioma)
 
 
@@ -60,17 +103,41 @@ def condicion_escrita(
     return f"{inferior} {'≤' if incluye_inferior else '<'} {condicion}"
 
 
+def _en_cmu(tramo: Tramo, nombre: str, idioma: Contenido) -> str:
+    """La fórmula y, si la hay, su condición: el «si» que las une es texto."""
+    escrita = _incrustar(
+        f"<mi>{nombre}</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo>"
+        f"<mrow>{sympy_a_mathml(tramo.expresion)}</mrow>",
+        f"{nombre}(x) = {_escribir(tramo.expresion)}",
+        texto("igual", idioma, nombre=nombre, formula=describir_expresion(tramo.expresion, idioma)))
+    if not (palabras := describir_condicion(tramo, idioma)):
+        return escrita
+    inferior, superior = (
+        None if limite.valor.is_infinite else f"<mrow>{sympy_a_mathml(limite.valor)}</mrow>"
+        for limite in (tramo.inferior, tramo.superior))
+    mathml = condicion_escrita(
+        "<mi>x</mi>", inferior, tramo.inferior.incluido, superior, tramo.superior.incluido)
+    for signo, etiqueta in _RELACIONES.items():
+        mathml = mathml.replace(f" {signo} ", etiqueta)
+    return idioma.t("{formula}, si {condicion}").format(
+        formula=escrita,
+        condicion=_incrustar(mathml, _condicion_con_signos(tramo), f"x {palabras}"))
+
+
 def _con_signos(tramo: Tramo, nombre: str, idioma: Contenido) -> str:
     formula = f"{nombre}(x) = {_escribir(tramo.expresion)}"
-    limites = (tramo.inferior, tramo.superior)
-    if all(limite.valor.is_infinite for limite in limites):
+    if tramo.inferior.valor.is_infinite and tramo.superior.valor.is_infinite:
         return formula
+    return idioma.t("{formula}, si {condicion}").format(
+        formula=formula, condicion=_condicion_con_signos(tramo))
+
+
+def _condicion_con_signos(tramo: Tramo) -> str:
     datos = [
-        dato for limite in limites
+        dato for limite in (tramo.inferior, tramo.superior)
         for dato in (None if limite.valor.is_infinite else _escribir(limite.valor), limite.incluido)
     ]
-    return idioma.t("{formula}, si {condicion}").format(
-        formula=formula, condicion=condicion_escrita("x", *datos))
+    return condicion_escrita("x", *datos)
 
 
 def _escribir(expresion: Expr) -> str:

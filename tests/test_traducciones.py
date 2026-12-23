@@ -109,7 +109,7 @@ MENUS = {
     "Sonido": ("Barrido de la función &activa\tF9", "Barrido de &todas las funciones\tShift+F9",
                "&Parar (Escape)", "&Exportar a WAV la función activa…",
                "E&xportar a WAV todas las funciones…", "&Opciones de sonido…"),
-    "Braille": ("&Convertir\tF5", "&Ir a la página…\tCtrl+G", "Cambiar de &área\tF6"),
+    "Braille": ("&Convertir\tF5", "Modo &matemático\tCtrl+Shift+M", "&Ir a la página…\tCtrl+G", "Cambiar de &área\tF6"),
     "Bloque": ("A la &derecha\tCtrl+Right", "A la &izquierda\tCtrl+Left", "A&bajo\tCtrl+Down",
                "&Arriba\tCtrl+Up", "&Cerrar la ventana\tCtrl+W"),
     "menú del editor": ("Borrar &trazo conectado\tCtrl+Supr", "&Borrar selección\tSupr",

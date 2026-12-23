@@ -47,7 +47,7 @@ Antes, compile los catálogos (`compilar`): sin los `.mo` el `.spec` se detiene.
 ```powershell
 python -m PyInstaller --noconfirm imabraille.spec
 ```
-Queda en `dist\ImaBraille`: `ImaBraille.exe` (ventana) e `imabraille-consola.exe` (órdenes). Se distribuye la carpeta entera, que incluye liblouis (en `_internal\vendor`), los catálogos de idiomas (en `_internal\locale`), los cuatro manuales en Markdown y en PDF y las licencias de liblouis, sounddevice, PortAudio, pywinrt, reportlab, openpyxl y et_xmlfile (en `licencias`).
+Queda en `dist\ImaBraille`: `ImaBraille.exe` (ventana) e `imabraille-consola.exe` (órdenes). Se distribuye la carpeta entera, que incluye liblouis, el SDK del Dot Pad y MathCAT (en `_internal\vendor`), los catálogos de idiomas (en `_internal\locale`), los cuatro manuales en Markdown y en PDF y las licencias de liblouis, el SDK del Dot Pad, MathCAT, latex2mathml, sounddevice, PortAudio, pywinrt, reportlab, openpyxl, et_xmlfile y svgelements (en `licencias`).
 
 ## Tests
 ```powershell

@@ -151,6 +151,28 @@ Si la conversió substitueix alguna cosa escrita a mà, el programa demana confi
 
 ![Finestra Tractament de textos. A dalt, les llistes Taula (Espanyol), Sentit (Text a braille) i Representació del braille (Unicode) i el botó Convertir. A sota, dues àrees: a l'esquerra, el text en tinta «ImaBraille. Braille 2026.»; a la dreta, el mateix text en braille Unicode. La barra d'estat dona les línies i els caràcters de cada àrea.](manual/capturas/ca/textos.png)
 
+### Fórmules en codi matemàtic
+Les fórmules surten en codi matemàtic braille (CMU) amb totes les taules. Si falta la biblioteca que les converteix, les gràfiques, les figures i els gràfics estadístics les escriuen amb paraules.
+
+- **En un text o en una fitxa** (enunciat i solució), escriu la fórmula en LaTeX entre dos signes `$`: `L'àrea és $\pi r^2$`. Per escriure un dòlar, posa `\$`.
+- **En un document HTML**, les fórmules MathML (`<math>`) es converteixen soles. Als altres documents, el signe `$` és un dòlar.
+- **Mode matemàtic** (Ctrl+Maj+M, al tractament de textos): converteix la línia on és el cursor i en mostra el braille, sense canviar el text. Si la línia no porta `$`, tota ella és una fórmula. Esc tanca.
+
+Una fórmula no es parteix si cap en una línia. Si no hi cap, es talla després d'un operador. Una fórmula mal escrita dona un error que diu quina és. L'ordre `prueba-cmu` fa una prova amb 20 fórmules per revisar-les en paper.
+
+El mode matemàtic serveix per comprovar una fórmula abans de convertir tot el text. Per exemple, amb el cursor en una línia que digui `\frac{x+1}{2}`, en mostra el braille; en tancar, el cursor continua a la mateixa línia.
+
+Alguns exemples de LaTeX:
+
+| S'escriu | És |
+|---|---|
+| `$\frac{a}{b}$` | Fracció de a entre b |
+| `$x^{2}$`, `$x_{1}$` | Potència i subíndex |
+| `$\sqrt{x}$`, `$\sqrt[3]{x}$` | Arrel quadrada i cúbica |
+| `$\operatorname{sen} x$` | Sinus, escrit «sen» |
+
+La conversió la fa la biblioteca MathCAT, que ja ve amb el programa. Per substituir-la per una versió nova cal recompilar-la amb Rust; els passos són a `licencias\mathcat\LEEME.md`, dins de la carpeta del programa (en castellà), i es fan al codi font d'ImaBraille, no al programa instal·lat.
+
 ## Menú Matemàtiques: gràfiques de funcions
 «Gràfica nova» (Ctrl+M) obre un assistent per dibuixar fins a 3 funcions. El títol diu el pas en què és. Alt+S passa al següent i Alt+A torna a l'anterior. La gràfica fa servir el paper triat a la finestra principal: tria'l abans.
 
@@ -162,7 +184,7 @@ Si la conversió substitueix alguna cosa escrita a mà, el programa demana confi
 6. **Regions**: opcional; Alt+S el salta. Una regió pot ser sota una corba, entre dues funcions o ser la solució d'una inequació, i s'omple amb una trama. Entre dues funcions es proposen com a límits els seus dos primers talls. Si en acabar s'avisa que és massa petita per a la trama, fes servir un rang menor de x i de y.
 7. **Finestra i opcions**: la part del pla que es dibuixa, el pas de les marques, els punts notables, la quadrícula, les asímptotes i la taula braille, que també decideix l'idioma del text.
 
-«Mostra les fórmules» tria si les fórmules es llegeixen a la pantalla amb paraules («x al quadrat», «x menor que 10») o amb signes («x²», «x < 10»). Amb signes, `x ∈ ℝ` vol dir tots els nombres reals, i `f(x) → 2`, que la funció tendeix a 2. En braille van sempre amb paraules.
+«Mostra les fórmules» tria si les fórmules es llegeixen a la pantalla amb paraules («x al quadrat», «x menor que 10») o amb signes («x²», «x < 10»). Amb signes, `x ∈ ℝ` vol dir tots els nombres reals, i `f(x) → 2`, que la funció tendeix a 2. Això no canvia el braille: vegeu «Fórmules en codi matemàtic».
 
 En acabar, la gràfica s'obre a la seva pròpia finestra, amb el mateix editor de punts que les imatges. Des d'allà es pot:
 - **Desar el projecte** amb Ctrl+S. Conserva les funcions, les regions, la finestra, les opcions i els punts editats. S'obre amb Ctrl+Maj+P des de la finestra principal; l'estudi es torna a calcular.
@@ -276,7 +298,7 @@ La pàgina de text porta l'escala, la llegenda i els punts d'esquerra a dreta am
 - **Detalls aixafats**: si la funció creix molt, la proposta automàtica deixa petita la part central. Redueix el rang a l'últim pas.
 - **Símbols molt junts**: si dos no hi caben, es dibuixa el més important. L'altre continua a la llista de punts, i el programa avisa.
 - **Finestra**: es rebutja si les marques queden massa juntes o un període ocupa menys de 8 punts.
-- **Fórmules en braille amb paraules**: encara no es fan servir els signes del codi matemàtic.
+- **Enters amb paraules en braille**: a les pàgines de text només van en codi matemàtic les fórmules, les fraccions, les arrels, les potències i π. «Menys 2» continua amb paraules.
 - **Símbols sense comprovar en paper**: revisa una prova impresa abans de fer-los servir a classe.
 
 ## Figures geomètriques
@@ -430,6 +452,37 @@ Ctrl+L obre una finestra amb el dibuix en braille de 8 punts, per llegir-lo a la
 El cursor és el mateix que el de la vista: si el mous en una finestra, es mou a l'altra. La barra d'estat en diu la fila i la columna. En aquesta finestra no es canvien els punts.
 
 Si la línia no mostra els punts, tria a NVDA una taula de sortida que admeti els patrons braille Unicode.
+
+## Pantalles tàctils
+Ctrl+Maj+T (menú Visualització, «Pantalla tàctil») obre una finestra amb el dibuix a la resolució d'una pantalla tàctil de diverses línies. Funciona amb imatges, gràfiques, figures i gràfics estadístics. A «Model» es tria l'aparell.
+
+### Què es pot fer amb cada aparell
+| | Dot Pad 320 | Monarch |
+|---|---|---|
+| Pins | 60 columnes per 40 files | 96 columnes per 40 files |
+| Enviar el dibuix directament | Sí, per USB o Bluetooth | No |
+| Exportar una imatge PNG | Sí, per obrir-la amb Dot Canvas Web | Sí |
+| Exportar un llibre eBraille, amb els textos | No | Sí |
+
+Cap dels dos no s'ha provat encara amb ImaBraille, i els fabricants no han confirmat la distància entre pins ni com mostren els fitxers. El quadre «Avisos» ho recorda: comprova el resultat al tacte.
+
+### Connectar un Dot Pad
+1. Encén l'aparell. Connecta el cable a l'USB-C esquerre o activa el Bluetooth de l'ordinador.
+2. Si l'està fent servir NVDA o un altre programa, desconnecta'l allà: només el pot fer servir un programa alhora.
+3. Prem «Cerca aparells» i espera uns 9 segons.
+4. Tria el teu a «Aparells trobats» i prem «Connecta».
+
+Des d'aquell moment, l'aparell mostra el mateix que la finestra i s'actualitza amb cada canvi. Les seves tecles d'avanç mouen la vista a esquerra i dreta; F1 la puja, F2 la baixa, F3 allunya i F4 apropa. Les 20 cel·les de text no es fan servir.
+
+### Ampliar i recórrer
+Ctrl+Més i Ctrl+Menys apropen i allunyen, fins a 16 vegades. Alt+fletxes mouen la vista. Cada canvi diu quina part es veu. En ampliar, una gràfica de funcions es calcula de nou, amb més detall i amb altres marques als eixos; no porta els punts editats a mà.
+
+En el mode d'exploració d'una gràfica (F8), una marca de 2 per 2 pins assenyala el punt actual i la vista la segueix.
+
+### Exportar
+Ctrl+Maj+X desa la part que es veu:
+- **Imatge PNG**: un píxel per pin o 10 píxels per pin. Si l'aparell canvia la mida de la primera, prova la segona.
+- **Llibre eBraille** (`.ebrl`, només Monarch): porta també els textos en braille. Demana títol, autor i productor de l'edició.
 
 ## Taules braille
 | Taula | Per a què serveix |
@@ -692,6 +745,7 @@ Les traduccions al català, basc i gallec estan pendents de revisió per parlant
 | Ctrl+Alt+G | Desar a la biblioteca |
 | Ctrl+Alt+R | Registre d'impressions |
 | Ctrl+L | Veure en línia braille |
+| Ctrl+Maj+T | Portar el dibuix a la pantalla tàctil |
 | F2, Maj+F2 | Troballa següent o anterior de la revisió |
 | Ctrl+H | Repartir en diversos fulls |
 | Ctrl+AvPàg, Ctrl+RePàg | Full següent o anterior |
@@ -731,6 +785,16 @@ La pàgina de calibratge i l'exportació per a paper microcapsulat són al menú
 | Ctrl+Avall, Ctrl+Amunt | Baixar o pujar 10 línies |
 | Ctrl+W | Tancar la finestra |
 
+### A la finestra de la pantalla tàctil
+| Tecles | Acció |
+|---|---|
+| Ctrl+Més, Ctrl+Menys | Apropar o allunyar |
+| Alt+fletxes | Moure la vista |
+| Ctrl+Maj+C | Centrar en el cursor |
+| Ctrl+I | Sentir quina part es veu |
+| Ctrl+Maj+X | Exportar |
+| Ctrl+W | Tancar la finestra |
+
 ### Al tractament de textos
 | Tecles | Acció |
 |---|---|
@@ -741,6 +805,7 @@ La pàgina de calibratge i l'exportació per a paper microcapsulat són al menú
 | Ctrl+Maj+E | Exportar la còpia en tinta |
 | Ctrl+P | Imprimir el braille |
 | F5 | Convertir |
+| Ctrl+Maj+M | Mode matemàtic: el braille de la línia actual |
 | Ctrl+G | Anar a una pàgina |
 | F6 | Canviar d'àrea |
 | Ctrl+W | Tancar la finestra |
@@ -761,6 +826,7 @@ La pàgina de calibratge i l'exportació per a paper microcapsulat són al menú
 | Maj+F9 | Sentir l'escombratge de totes les funcions |
 | Esc | Aturar el so |
 | Ctrl+L | Veure en línia braille |
+| Ctrl+Maj+T | Portar el dibuix a la pantalla tàctil |
 | F2, Maj+F2 | Troballa següent o anterior de la revisió |
 | Ctrl+H | Repartir en diversos fulls |
 | Ctrl+AvPàg, Ctrl+RePàg | Full següent o anterior |
@@ -780,6 +846,7 @@ També serveixen les dreceres d'edició i de lletra de la finestra principal.
 | Ctrl+Maj+E | Exportar la còpia en tinta |
 | Ctrl+P | Imprimir el text i el dibuix |
 | Ctrl+L | Veure en línia braille |
+| Ctrl+Maj+T | Portar el dibuix a la pantalla tàctil |
 | F2, Maj+F2 | Troballa següent o anterior de la revisió |
 | Ctrl+H | Repartir en diversos fulls |
 | Ctrl+AvPàg, Ctrl+RePàg | Full següent o anterior |
@@ -922,11 +989,13 @@ A la carpeta del programa (les ordres i les seves opcions són en castellà):
 .\imabraille-consola.exe lote "C:\Apunts" --formato pdf --salida "C:\Apunts\tinta"
 .\imabraille-consola.exe lote "C:\Apunts" --formato micro --salida "C:\Apunts\micro"
 .\imabraille-consola.exe grafica "x^3-3x" --rango -3 3 -5 5 --salida cubica.ibe --tinta cubica.png
+.\imabraille-consola.exe grafica "x^2-4" --salida parabola.ibe --pantalla pines.png
 .\imabraille-consola.exe grafica "x^2 si x<0" "x+1 si x>=0" --salida trossos.ibe
 .\imabraille-consola.exe calibrar --papel A4 --distancia 2.0 --salida calibratge.prn
 .\imabraille-consola.exe prueba-mixta --salida mixta.ibe
 .\imabraille-consola.exe prueba-claves --salida claus.ibe
 .\imabraille-consola.exe prueba-doble-cara --salida doble.ibe
+.\imabraille-consola.exe prueba-cmu --salida cmu.ibe
 .\imabraille-consola.exe prueba-hojas --salida fulls.ibe
 .\imabraille-consola.exe prueba-microcapsulado --salida micro.pdf
 .\imabraille-consola.exe impresoras
@@ -934,12 +1003,14 @@ A la carpeta del programa (les ordres i les seves opcions són en castellà):
 ```
 A `grafica`, cada tram va entre cometes amb la seva condició: `x<0`, `x>=2` o `0<=x<2`. Sense `--rango`, la finestra es tria sola.
 
+A `grafica`, `--pantalla` desa a més un PNG amb un píxel per pin per a la pantalla tàctil. `--aparato` tria el model: `dot_pad_320` (si no s'indica) o `monarch`.
+
 A `lote`, `--subcarpetas` inclou les subcarpetes. Els `.ggb` només es converteixen amb `lote`, no amb `convertir`. Ctrl+C el cancel·la. El codi de sortida és 0 si tot ha anat bé, 1 si ha fallat algun fitxer i 2 si s'ha cancel·lat o no ha pogut començar.
 
 L'extensió de `--salida` tria el format d'un document o d'una gràfica: `.ibe`, `.brf` o `.bra`. Les taules són `espanol`, `contraido`, `catalan`, `euskera` i `gallego`. `imprimir` demana confirmació abans d'enviar. L'ajuda de cada ordre es demana amb `--help`.
 
 ## Llicències
-ImaBraille tradueix amb liblouis 3.40.0, biblioteca lliure amb llicència LGPL 2.1 o posterior. El so fa servir sounddevice i PortAudio, i el reconeixement de text fa servir pywinrt, tots tres amb llicència MIT. Els fulls de càlcul es llegeixen amb openpyxl i els dibuixos SVG, amb svgelements, tots dos amb llicència MIT. La còpia en tinta i el PDF per a paper microcapsulat fan servir reportlab, amb llicència BSD. Els avisos i les llicències són a la carpeta `licencias`.
+ImaBraille tradueix amb liblouis 3.40.0, biblioteca lliure amb llicència LGPL 2.1 o posterior. El so fa servir sounddevice i PortAudio, i el reconeixement de text fa servir pywinrt, tots tres amb llicència MIT. Els fulls de càlcul es llegeixen amb openpyxl i els dibuixos SVG, amb svgelements, tots dos amb llicència MIT. La còpia en tinta i el PDF per a paper microcapsulat fan servir reportlab, amb llicència BSD. Les fórmules fan servir MathCAT i latex2mathml, tots dos amb llicència MIT. Els avisos i les llicències són a la carpeta `licencias`.
 
 ## Glossari
 Els termes que fa servir el programa en els quatre idiomes. Les columnes de basc i gallec són propostes pendents de revisió.

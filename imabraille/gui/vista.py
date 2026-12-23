@@ -1,7 +1,5 @@
 """Vista previa: imagen original con los puntos encima, zoom y capas."""
 
-from collections.abc import Callable
-
 import numpy as np
 import wx
 
@@ -10,6 +8,7 @@ from imabraille.gui.marcas_vista import (
     mapa_escalado, marcar_cortes, marcar_cursor, marcar_hallazgo, marcar_linea,
     marcar_poligonos, marcar_puntos, marcar_rectangulo, marcar_seleccion,
 )
+from imabraille.gui.observadores import Observadores
 from imabraille.i18n import _
 from imabraille.nucleo.apariencia import Apariencia, Paleta, imagen_de_fondo
 from imabraille.nucleo.conversion import Conversion
@@ -53,7 +52,7 @@ class Vista(wx.ScrolledWindow):
         self._cursor: tuple[int, int] | None = None
         self.seleccion: tuple[tuple[int, int], tuple[int, int]] | None = None
         # Aviso de que han cambiado el cursor o los puntos, para la ventana de línea braille.
-        self.al_cambiar: Callable[[], None] = lambda: None
+        self.al_cambiar = Observadores()  # del cursor y de los puntos
         self.Bind(wx.EVT_PAINT, self._pintar)
 
     @property

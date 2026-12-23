@@ -151,6 +151,28 @@ Se a conversión substitúe algo escrito a man, o programa pide confirmación. D
 
 ![Xanela Tratamento de textos. Arriba, as listas Táboa (Español), Sentido (Texto a braille) e Representación do braille (Unicode) e o botón Converter. Debaixo, dúas áreas: á esquerda, o texto en tinta «ImaBraille. Braille 2026.»; á dereita, o mesmo texto en braille Unicode. A barra de estado dá as liñas e os caracteres de cada área.](manual/capturas/gl/textos.png)
 
+### Fórmulas en código matemático
+As fórmulas saen en código matemático braille (CMU) con todas as táboas. Se falta a biblioteca que as converte, as gráficas, as figuras e os gráficos estatísticos escríbenas con palabras.
+
+- **Nun texto ou nunha ficha** (enunciado e solución), escribe a fórmula en LaTeX entre dous signos `$`: `A área é $\pi r^2$`. Para escribir un dólar, pon `\$`.
+- **Nun documento HTML**, as fórmulas MathML (`<math>`) convértense soas. Nos demais documentos, o signo `$` é un dólar.
+- **Modo matemático** (Ctrl+Maiús+M, no tratamento de textos): converte a liña na que está o cursor e mostra o seu braille, sen cambiar o texto. Se a liña non leva `$`, toda ela é unha fórmula. Esc pecha.
+
+Unha fórmula non se parte se cabe nunha liña. Se non cabe, córtase despois dun operador. Unha fórmula mal escrita dá un erro que di cal é. A orde `prueba-cmu` fai unha proba con 20 fórmulas para revisalas en papel.
+
+O modo matemático serve para comprobar unha fórmula antes de converter todo o texto. Por exemplo, co cursor nunha liña que diga `\frac{x+1}{2}`, mostra o seu braille; ao pechar, o cursor segue na mesma liña.
+
+Algúns exemplos de LaTeX:
+
+| Escríbese | É |
+|---|---|
+| `$\frac{a}{b}$` | Fracción de a entre b |
+| `$x^{2}$`, `$x_{1}$` | Potencia e subíndice |
+| `$\sqrt{x}$`, `$\sqrt[3]{x}$` | Raíz cadrada e cúbica |
+| `$\operatorname{sen} x$` | Seno, escrito «sen» |
+
+A conversión faina a biblioteca MathCAT, que xa vén co programa. Para substituíla por unha versión nova hai que recompilala con Rust; os pasos están en `licencias\mathcat\LEEME.md`, dentro do cartafol do programa (en castelán), e fanse no código fonte de ImaBraille, non no programa instalado.
+
 ## Menú Matemáticas: gráficas de funcións
 «Nova gráfica» (Ctrl+M) abre un asistente para debuxar ata 3 funcións. O título di o paso no que está. Alt+S pasa ao seguinte e Alt+A volve ao anterior. A gráfica usa o papel escollido na xanela principal: escólleo antes.
 
@@ -162,7 +184,7 @@ Se a conversión substitúe algo escrito a man, o programa pide confirmación. D
 6. **Rexións**: opcional; Alt+S sáltao. Unha rexión pode estar baixo unha curva, entre dúas funcións ou ser a solución dunha inecuación, e énchese cunha trama. Entre dúas funcións propóñense como límites os seus dous primeiros cortes. Se ao rematar se avisa de que é demasiado pequena para a trama, usa un rango menor de x e de y.
 7. **Xanela e opcións**: a parte do plano que se debuxa, o paso das marcas, os puntos notables, a cuadrícula, as asíntotas e a táboa braille, que tamén decide o idioma do texto.
 
-«Ver fórmulas» escolle se as fórmulas se len na pantalla con palabras («x ao cadrado», «x menor ca 10») ou con signos («x²», «x < 10»). Con signos, `x ∈ ℝ` significa todos os números reais, e `f(x) → 2`, que a función tende a 2. En braille van sempre con palabras.
+«Ver fórmulas» escolle se as fórmulas se len na pantalla con palabras («x ao cadrado», «x menor ca 10») ou con signos («x²», «x < 10»). Con signos, `x ∈ ℝ` significa todos os números reais, e `f(x) → 2`, que a función tende a 2. Isto non cambia o braille: mira «Fórmulas en código matemático».
 
 Ao rematar, a gráfica ábrese na súa propia xanela, co mesmo editor de puntos que as imaxes. Desde aí pódese:
 - **Gardar o proxecto** con Ctrl+S. Conserva as funcións, as rexións, a xanela, as opcións e os puntos editados. Ábrese con Ctrl+Maiús+P desde a xanela principal; o estudo vólvese calcular.
@@ -276,7 +298,7 @@ A páxina de texto leva a escala, a lenda e os puntos de esquerda a dereita coas
 - **Detalles esmagados**: se a función crece moito, a proposta automática deixa pequena a parte central. Reduce o rango no último paso.
 - **Símbolos moi xuntos**: se dous non caben, debúxase o máis importante. O outro segue na lista de puntos, e o programa avisa.
 - **Xanela**: rexéitase se as marcas quedan demasiado xuntas ou un período ocupa menos de 8 puntos.
-- **Fórmulas en braille con palabras**: aínda non se usan os signos do código matemático.
+- **Enteiros con palabras en braille**: nas páxinas de texto só van en código matemático as fórmulas, as fraccións, as raíces, as potencias e π. «Menos 2» segue con palabras.
 - **Símbolos sen comprobar en papel**: revisa unha proba impresa antes de usalos na aula.
 
 ## Figuras xeométricas
@@ -430,6 +452,37 @@ Ctrl+L abre unha xanela co debuxo en braille de 8 puntos, para lelo na liña bra
 O cursor é o mesmo que o da vista: se o moves nunha xanela, móvese na outra. A barra de estado di a súa fila e a súa columna. Nesta xanela non se cambian os puntos.
 
 Se a liña non mostra os puntos, escolle en NVDA unha táboa de saída que admita os patróns braille Unicode.
+
+## Pantallas táctiles
+Ctrl+Maiús+T (menú Ver, «Pantalla táctil») abre unha xanela co debuxo á resolución dunha pantalla táctil de varias liñas. Funciona con imaxes, gráficas, figuras e gráficos estatísticos. En «Modelo» escóllese o aparello.
+
+### Que se pode facer con cada aparello
+| | Dot Pad 320 | Monarch |
+|---|---|---|
+| Pins | 60 columnas por 40 filas | 96 columnas por 40 filas |
+| Enviar o debuxo directamente | Si, por USB ou Bluetooth | Non |
+| Exportar unha imaxe PNG | Si, para abrila con Dot Canvas Web | Si |
+| Exportar un libro eBraille, cos textos | Non | Si |
+
+Ningún dos dous se probou aínda con ImaBraille, e os fabricantes non confirmaron a distancia entre pins nin como mostran os ficheiros. O cadro «Avisos» lémbrao: comproba o resultado ao tacto.
+
+### Conectar un Dot Pad
+1. Acende o aparello. Conecta o cable ao USB-C esquerdo ou activa o Bluetooth do ordenador.
+2. Se o está usando NVDA ou outro programa, desconéctao alí: só o pode usar un programa á vez.
+3. Preme «Buscar aparellos» e espera uns 9 segundos.
+4. Escolle o teu en «Aparellos encontrados» e preme «Conectar».
+
+Desde ese momento, o aparello mostra o mesmo que a xanela e actualízase con cada cambio. As súas teclas de avance moven a vista a esquerda e dereita; F1 súbea, F2 báixaa, F3 afasta e F4 achega. As 20 celas de texto non se usan.
+
+### Ampliar e percorrer
+Ctrl+Máis e Ctrl+Menos achegan e afastan, ata 16 veces. Alt+frechas moven a vista. Cada cambio di que parte se ve. Ao ampliar, unha gráfica de funcións calcúlase de novo, con máis detalle e con outras marcas nos eixes; non leva os puntos editados a man.
+
+No modo exploración dunha gráfica (F8), unha marca de 2 por 2 pins sinala o punto actual e a vista séguea.
+
+### Exportar
+Ctrl+Maiús+X garda a parte que se ve:
+- **Imaxe PNG**: un píxel por pin ou 10 píxeles por pin. Se o aparello cambia o tamaño da primeira, proba coa segunda.
+- **Libro eBraille** (`.ebrl`, só Monarch): leva tamén os textos en braille. Pide título, autor e produtor da edición.
 
 ## Táboas braille
 | Táboa | Para que serve |
@@ -692,6 +745,7 @@ As traducións ao catalán, éuscaro e galego están pendentes de revisión por 
 | Ctrl+Alt+G | Gardar na biblioteca |
 | Ctrl+Alt+R | Rexistro de impresións |
 | Ctrl+L | Ver en liña braille |
+| Ctrl+Maiús+T | Levar o debuxo á pantalla táctil |
 | F2, Maiús+F2 | Achado seguinte ou anterior da revisión |
 | Ctrl+H | Repartir en varias follas |
 | Ctrl+AvPáx, Ctrl+RePáx | Folla seguinte ou anterior |
@@ -731,6 +785,16 @@ A páxina de calibración e a exportación para papel microcapsulado están no m
 | Ctrl+Abaixo, Ctrl+Arriba | Baixar ou subir 10 liñas |
 | Ctrl+W | Pechar a xanela |
 
+### Na xanela da pantalla táctil
+| Teclas | Acción |
+|---|---|
+| Ctrl+Máis, Ctrl+Menos | Achegar ou afastar |
+| Alt+frechas | Mover a vista |
+| Ctrl+Maiús+C | Centrar no cursor |
+| Ctrl+I | Oír que parte se ve |
+| Ctrl+Maiús+X | Exportar |
+| Ctrl+W | Pechar a xanela |
+
 ### No tratamento de textos
 | Teclas | Acción |
 |---|---|
@@ -741,6 +805,7 @@ A páxina de calibración e a exportación para papel microcapsulado están no m
 | Ctrl+Maiús+E | Exportar a copia en tinta |
 | Ctrl+P | Imprimir o braille |
 | F5 | Converter |
+| Ctrl+Maiús+M | Modo matemático: o braille da liña actual |
 | Ctrl+G | Ir a unha páxina |
 | F6 | Cambiar de área |
 | Ctrl+W | Pechar a xanela |
@@ -761,6 +826,7 @@ A páxina de calibración e a exportación para papel microcapsulado están no m
 | Maiús+F9 | Oír o varrido de todas as funcións |
 | Esc | Parar o son |
 | Ctrl+L | Ver en liña braille |
+| Ctrl+Maiús+T | Levar o debuxo á pantalla táctil |
 | F2, Maiús+F2 | Achado seguinte ou anterior da revisión |
 | Ctrl+H | Repartir en varias follas |
 | Ctrl+AvPáx, Ctrl+RePáx | Folla seguinte ou anterior |
@@ -780,6 +846,7 @@ Serven tamén os atallos de edición e letra da xanela principal.
 | Ctrl+Maiús+E | Exportar a copia en tinta |
 | Ctrl+P | Imprimir o texto e o debuxo |
 | Ctrl+L | Ver en liña braille |
+| Ctrl+Maiús+T | Levar o debuxo á pantalla táctil |
 | F2, Maiús+F2 | Achado seguinte ou anterior da revisión |
 | Ctrl+H | Repartir en varias follas |
 | Ctrl+AvPáx, Ctrl+RePáx | Folla seguinte ou anterior |
@@ -922,11 +989,13 @@ No cartafol do programa (as ordes e as súas opcións están en castelán):
 .\imabraille-consola.exe lote "C:\Apuntamentos" --formato pdf --salida "C:\Apuntamentos\tinta"
 .\imabraille-consola.exe lote "C:\Apuntamentos" --formato micro --salida "C:\Apuntamentos\micro"
 .\imabraille-consola.exe grafica "x^3-3x" --rango -3 3 -5 5 --salida cubica.ibe --tinta cubica.png
+.\imabraille-consola.exe grafica "x^2-4" --salida parabola.ibe --pantalla pines.png
 .\imabraille-consola.exe grafica "x^2 si x<0" "x+1 si x>=0" --salida anacos.ibe
 .\imabraille-consola.exe calibrar --papel A4 --distancia 2.0 --salida calibracion.prn
 .\imabraille-consola.exe prueba-mixta --salida mixta.ibe
 .\imabraille-consola.exe prueba-claves --salida claves.ibe
 .\imabraille-consola.exe prueba-doble-cara --salida dobre.ibe
+.\imabraille-consola.exe prueba-cmu --salida cmu.ibe
 .\imabraille-consola.exe prueba-hojas --salida follas.ibe
 .\imabraille-consola.exe prueba-microcapsulado --salida micro.pdf
 .\imabraille-consola.exe impresoras
@@ -934,12 +1003,14 @@ No cartafol do programa (as ordes e as súas opcións están en castelán):
 ```
 En `grafica`, cada tramo vai entre comiñas coa súa condición: `x<0`, `x>=2` ou `0<=x<2`. Sen `--rango`, a xanela escóllese soa.
 
+En `grafica`, `--pantalla` garda ademais un PNG cun píxel por pin para a pantalla táctil. `--aparato` escolle o modelo: `dot_pad_320` (se non se indica) ou `monarch`.
+
 En `lote`, `--subcarpetas` inclúe os subcartafoles. Os `.ggb` só se converten con `lote`, non con `convertir`. Ctrl+C cancélao. O código de saída é 0 se todo foi ben, 1 se fallou algún ficheiro e 2 se se cancelou ou non puido comezar.
 
 A extensión de `--salida` escolle o formato dun documento ou dunha gráfica: `.ibe`, `.brf` ou `.bra`. As táboas son `espanol`, `contraido`, `catalan`, `euskera` e `gallego`. `imprimir` pide confirmación antes de enviar. A axuda de cada orde pídese con `--help`.
 
 ## Licenzas
-ImaBraille traduce con liblouis 3.40.0, biblioteca libre con licenza LGPL 2.1 ou posterior. O son usa sounddevice e PortAudio, e o recoñecemento de texto usa pywinrt, os tres con licenza MIT. As follas de cálculo lense con openpyxl e os debuxos SVG, con svgelements, os dous con licenza MIT. A copia en tinta e o PDF para papel microcapsulado usan reportlab, con licenza BSD. Os avisos e as licenzas están no cartafol `licencias`.
+ImaBraille traduce con liblouis 3.40.0, biblioteca libre con licenza LGPL 2.1 ou posterior. O son usa sounddevice e PortAudio, e o recoñecemento de texto usa pywinrt, os tres con licenza MIT. As follas de cálculo lense con openpyxl e os debuxos SVG, con svgelements, os dous con licenza MIT. A copia en tinta e o PDF para papel microcapsulado usan reportlab, con licenza BSD. As fórmulas usan MathCAT e latex2mathml, os dous con licenza MIT. Os avisos e as licenzas están no cartafol `licencias`.
 
 ## Glosario
 Os termos que usa o programa nos catro idiomas. As columnas de éuscaro e galego son propostas pendentes de revisión.

@@ -74,7 +74,7 @@ class _Tinta:
 
     def _geometria(self, figura: FiguraTactil) -> None:
         """Líneas, puntos con nombre y rótulos, si la letra de OpenCV los tiene."""
-        recorte = Recorte(self._g.escala)
+        recorte = Recorte.de_escala(self._g.escala)
         for trazo in (t for suyos in figura.trazos for t in suyos):
             for mm, cerrado in recorte.partes(trazo.mm, trazo.cerrado):
                 self._linea(self._a_px(np.vstack([mm, mm[:1]]) if cerrado else mm), _NEGRO, self._fino)

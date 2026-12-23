@@ -8,10 +8,10 @@ from functools import partial
 from imabraille.i18n import CASTELLANO, Contenido
 
 from .cortes import CortesPar
-from .descripcion import describir_decimal, describir_valor
-from .formula import condicion_escrita, expresion_escrita, funcion_escrita
+from .descripcion import describir_decimal
+from .formula import condicion_escrita, expresion_escrita, funcion_escrita, valor_escrito
 from .modelo import Funcion
-from .numeros import Valor, escribir, escribir_aproximado, mismo
+from .numeros import Valor, escribir_aproximado, mismo
 from .operaciones import X
 from .resultados import (
     Alcance, Apartado, Asintota, Curvatura, Derivabilidad, Discontinuidad, Estudio,
@@ -61,7 +61,7 @@ def redactar_cortes(
         uno, otro = par.claves
         return texto(clave, idioma, escritura, uno=uno, otro=otro, **datos).replace("= ≈", "≈")
 
-    n = partial(_numero, idioma=idioma, escritura=escritura)
+    n = partial(valor_escrito, idioma=idioma, escritura=escritura)
     halladas = [
         (p.x.aproximado, frase("corte", par, x=n(p.x), y=n(p.y)))
         for par in cortes for p in par.puntos]
@@ -73,10 +73,6 @@ def redactar_cortes(
     if not all(par.completo for par in cortes):
         frases.append(texto("numerico", idioma))
     return Seccion(texto("ap_cortes_funciones", idioma), tuple(frases))
-
-
-def _numero(valor: Valor, idioma: Contenido, escritura: Escritura) -> str:
-    return escribir(valor) if escritura is Escritura.SIGNOS else describir_valor(valor, idioma)
 
 
 def como_texto(secciones: Iterable[Seccion]) -> str:
@@ -96,12 +92,12 @@ class _Informe:
         return frase.replace("= ≈", "≈")
 
     def _n(self, valor: Valor) -> str:
-        return _numero(valor, self._idioma, self._escritura)
+        return valor_escrito(valor, self._idioma, self._escritura)
 
     def _en_condicion(self, valor: Valor) -> str:
         """Con signos, el decimal va entre paréntesis: «x < √2 (≈ 1,414)»."""
         escrito = self._n(valor)
-        if self._escritura is Escritura.PALABRAS:
+        if self._escritura is not Escritura.SIGNOS:
             return escrito
         escrito = re.sub("^([^≈=]+) ≈ (.+)$", r"\1 (≈ \2)", escrito)
         return re.sub("^([^≈=]+) = (.+)$", r"\1 (\2)", escrito)

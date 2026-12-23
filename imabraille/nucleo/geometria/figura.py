@@ -78,7 +78,7 @@ class _Dibujo:
         self.distancia = escala.pagina.distancia_mm
         self.malla, self._claves_usadas = malla, claves_usadas
         self.registro = Registro("figura-")
-        self.recorte = Recorte(escala)
+        self.recorte = Recorte.de_escala(escala)
         self.fuera: dict[str, None] = {}  # lo que no se dibuja, por orden
         self.nombres = mensajes_de_nombres(figura.elementos)
         self.avisos: list[str] = []

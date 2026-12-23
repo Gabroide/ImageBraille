@@ -10,7 +10,7 @@ from imabraille.gui.graficas.controles import PanelPaso, RecorridoPasos
 from imabraille.gui.voz import Aviso
 from imabraille.i18n import _
 from imabraille.nucleo.funciones.definicion import GENERAL, ErrorDatos, Errores
-from imabraille.nucleo.funciones.textos import Escritura
+from imabraille.nucleo.funciones.textos import EN_PANTALLA
 
 if TYPE_CHECKING:
     from imabraille.gui.ventana import Ventana
@@ -47,8 +47,8 @@ class DialogoPasos(wx.Dialog):
         cuerpo.SetupScrolling()
         # Vale para todos los pasos. La etiqueta va justo antes para que NVDA la lea.
         etiqueta = wx.StaticText(self, label=_("Ver fó&rmulas:"))
-        self.formulas = wx.Choice(self, choices=[_(e.value) for e in Escritura])
-        self.formulas.SetSelection(list(Escritura).index(principal.formulas))
+        self.formulas = wx.Choice(self, choices=[_(e.value) for e in EN_PANTALLA])
+        self.formulas.SetSelection(EN_PANTALLA.index(principal.formulas))
         self.formulas.Bind(wx.EVT_CHOICE, self._cambiar_formulas)
         for control in (etiqueta, self.formulas):
             control.Show(self.con_formulas)
@@ -104,7 +104,7 @@ class DialogoPasos(wx.Dialog):
 
     def _cambiar_formulas(self, _evento: wx.CommandEvent) -> None:
         """Fórmulas con palabras o con signos; se recuerda para la próxima vez."""
-        elegida = list(Escritura)[self.formulas.GetSelection()]
+        elegida = EN_PANTALLA[self.formulas.GetSelection()]
         self.principal.formulas = self.recorrido.formulas = elegida
         self.paneles[self.recorrido.paso].reescribir()
 

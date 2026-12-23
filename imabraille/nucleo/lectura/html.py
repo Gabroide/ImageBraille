@@ -8,8 +8,10 @@ from pathlib import Path, PureWindowsPath
 from urllib.parse import unquote, unquote_to_bytes, urlsplit
 
 from imabraille.i18n import M_
+from imabraille.nucleo.braille.texto_matematico import incrustar
 from imabraille.nucleo.braille.tratamiento import decodificar_texto
 from imabraille.nucleo.lectura.constructor import Constructor
+from imabraille.nucleo.lectura.mathml import LectorMathml, nombre_local
 from imabraille.nucleo.lectura.modelo import Documento
 
 _TITULOS = {f"h{nivel}": nivel for nivel in range(1, 7)}
@@ -24,10 +26,11 @@ _CODIFICACION = re.compile(rb"<meta[^>]*charset\s*=\s*[\"']?\s*([\w-]+)", re.IGN
 
 
 def leer(ruta: Path) -> Documento:
-    """Títulos, párrafos, listas e imágenes incrustadas o guardadas junto al archivo."""
+    """Títulos, párrafos, listas, fórmulas e imágenes incrustadas o guardadas junto al archivo."""
     analizador = _Analizador(ruta.parent)
     analizador.feed(_decodificar(ruta.read_bytes()))
     analizador.close()
+    analizador.terminar_formula()
     analizador.terminar_bloque()
     return analizador.constructor.documento(analizador.titulo, ruta)
 
@@ -53,17 +56,30 @@ class _Analizador(HTMLParser):
         self._omitidos = 0
         self._nivel_titulo = 0
         self._nivel_lista = 0
+        self._formula: LectorMathml | None = None  # la que se está leyendo
 
     def terminar_bloque(self) -> None:
         self.constructor.cerrar(self._nivel_titulo, self._nivel_lista)
 
+    def terminar_formula(self) -> None:
+        """Pone en el párrafo la fórmula abierta, si la hay."""
+        lector, self._formula = self._formula, None
+        formula = lector and lector.formula()
+        if formula:
+            self.constructor.texto(incrustar(formula))
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self._formula is not None:
+            self._formula.abrir(tag, attrs)
+            return
         if tag in _OMITIDOS:
             self._omitidos += 1
         if self._omitidos:
             return
         if tag == "title":
             self._en_titulo_pagina = True
+        elif nombre_local(tag) == "math":
+            self._formula = LectorMathml(attrs)
         elif tag == "img":
             self._imagen(dict(attrs))
         elif tag == "br":
@@ -74,12 +90,21 @@ class _Analizador(HTMLParser):
             self._nivel_lista += tag in _LISTAS
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self._formula is not None:
+            self._formula.abrir(tag, attrs)
+            self._formula.cerrar(tag)
+            return
         # En HTML `<p/>` abre el párrafo; solo los omitidos (svg) se cierran de verdad.
         if tag not in _OMITIDOS:
             self.handle_starttag(tag, attrs)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag in _OMITIDOS:
+        if self._formula is not None:
+            if nombre_local(tag) == "math":
+                self.terminar_formula()
+            else:
+                self._formula.cerrar(tag)
+        elif tag in _OMITIDOS:
             self._omitidos = max(0, self._omitidos - 1)
         elif self._omitidos:
             return
@@ -93,9 +118,11 @@ class _Analizador(HTMLParser):
                 self._nivel_lista = max(0, self._nivel_lista - 1)
 
     def handle_data(self, data: str) -> None:
-        if self._omitidos:
+        if self._formula is not None:
+            self._formula.datos(data)
+        elif self._omitidos:
             return
-        if self._en_titulo_pagina:
+        elif self._en_titulo_pagina:
             self.titulo += data
         else:
             self.constructor.texto(data)

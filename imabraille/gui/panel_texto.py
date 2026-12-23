@@ -28,6 +28,16 @@ def recuento(texto: str) -> str:
         ngettext("{n} carácter", "{n} caracteres", caracteres).format(n=caracteres)))
 
 
+def linea_en(texto: str, posicion: int) -> str:
+    """Línea de esa posición del cursor. Windows cuenta cada salto como dos caracteres."""
+    lineas = texto.split("\n")
+    for linea in lineas:
+        if posicion <= len(linea):
+            return linea
+        posicion -= len(linea) + 2
+    return lineas[-1]
+
+
 def aviso_de_papel(paginas: Sequence[PaginaTexto], pagina: Pagina) -> str:
     """Qué hacer si las páginas no caben en el papel; vacío si caben."""
     ancho, alto = pagina.caracteres_por_linea, pagina.lineas_por_pagina
@@ -118,9 +128,17 @@ class PanelTexto(desplazable.ScrolledPanel):
             mostrar_error(self, _("Braille no válido"), error)
             return None
 
+    def linea_actual(self) -> str:
+        """Texto en tinta de la línea en la que está el cursor."""
+        return linea_en(self.tinta.GetValue(), self.tinta.GetInsertionPoint())
+
+    def mostrar(self, lineas: Iterable[LineaBraille]) -> str:
+        """Las líneas en la representación elegida."""
+        return self._representacion.mostrar(lineas)
+
     def poner_braille(self, lineas: Iterable[LineaBraille]) -> None:
         """Sustituye el área braille."""
-        self.braille.ChangeValue(self._representacion.mostrar(lineas))
+        self.braille.ChangeValue(self.mostrar(lineas))
 
     def _cambiar_representacion(self) -> None:
         nueva = list(Representacion)[self.representacion.GetSelection()]

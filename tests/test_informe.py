@@ -24,6 +24,7 @@ from imabraille.nucleo.funciones.informe import como_texto, redactar
 from imabraille.nucleo.funciones.modelo import Funcion, Grafica, Limite, Tramo
 from imabraille.nucleo.funciones.numeros import Valor, valor_exacto
 from imabraille.nucleo.funciones.operaciones import X
+from imabraille.nucleo.funciones.notacion import CON_PALABRAS
 from imabraille.nucleo.funciones.paginas import componer, textos_grafica
 from imabraille.nucleo.funciones.resultados import Estudio
 from imabraille.nucleo.funciones.textos import TEXTOS, texto
@@ -189,8 +190,8 @@ def test_paginas_por_el_decodificador(nombre: str, tabla: Tabla) -> None:
 
 def test_paginas_titulo_y_formula() -> None:
     paginas = componer(
-        caso("x^3-3x")[1:], grafica("x^3-3x"), OPCIONES, Tabla.ESPANOL, titulo="Ejercicio 3"
-    )
+        caso("x^3-3x")[1:], grafica("x^3-3x"), OPCIONES, Tabla.ESPANOL, titulo="Ejercicio 3",
+        notacion=CON_PALABRAS)
     lineas = [Traductor().a_texto(linea, Tabla.ESPANOL) for linea in paginas[0].lineas]
     assert lineas[0] == "Ejercicio 3"
     assert lineas[2] == "Fórmula"
@@ -249,6 +250,21 @@ def test_orden_grafica(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> No
     assert tinta.read_bytes().startswith(b"\x89PNG")
     assert "la gráfica" in capsys.readouterr().out
     assert main(["grafica", "x+*2", "--salida", str(salida)]) == 2
+
+
+def test_orden_grafica_para_pantalla_tactil(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    orden = ["grafica", "x^2-4", "--rango", "-5", "5", "-5", "5", "--salida",
+             str(tmp_path / "a.ibe"), "--pantalla", str(tmp_path / "pines.png")]
+    for aparato, columnas in ((None, 60), ("monarch", 96)):
+        assert main(orden + (["--aparato", aparato] if aparato else [])) == 0
+        pines = cv2.imdecode(
+            np.frombuffer((tmp_path / "pines.png").read_bytes(), np.uint8), cv2.IMREAD_GRAYSCALE)
+        assert pines.shape == (40, columnas) and set(np.unique(pines)) == {0, 255}
+        # El eje horizontal, entero.
+        assert ((pines == 0).sum(axis=1) > columnas * 0.6).sum() == 1
+    assert "el fabricante no ha confirmado" in capsys.readouterr().out
 
 
 def test_orden_grafica_a_trozos(tmp_path: Path) -> None:

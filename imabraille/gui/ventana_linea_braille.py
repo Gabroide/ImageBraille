@@ -73,7 +73,7 @@ class VentanaLineaBraille(wx.Frame):
         self.Bind(wx.EVT_TIMER, lambda _e: self._seguir_texto(), self._reloj)
         # También si se cierra la ventana de la vista. El aviso del marco llega tarde.
         self.texto.Bind(wx.EVT_WINDOW_DESTROY, self._al_destruir)
-        editor.vista.al_cambiar = self._actualizar
+        editor.vista.al_cambiar.append(self._actualizar)
         self._actualizar()
         self._reloj.Start(_ESPERA_MS)
         self.texto.SetFocus()
@@ -188,7 +188,7 @@ class VentanaLineaBraille(wx.Frame):
     def _al_destruir(self, evento: wx.WindowDestroyEvent) -> None:
         evento.Skip()
         self._reloj.Stop()
-        self._editor.vista.al_cambiar = lambda: None
+        self._editor.vista.al_cambiar.remove(self._actualizar)
 
 
 def abrir_linea_braille(padre: wx.Frame, editor: Editor, principal: "Ventana") -> None:

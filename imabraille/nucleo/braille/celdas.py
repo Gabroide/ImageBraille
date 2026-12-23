@@ -10,6 +10,9 @@ from enum import Enum
 from imabraille.i18n import M_
 
 SALTO_LINEA = -1
+# Se suma a cada celda de una fórmula, también a sus blancos, hasta que se maqueta: así no se
+# parte como una palabra.
+MATEMATICA = 64
 
 _BASE_UNICODE = 0x2800
 _UNICODE = "".join(chr(_BASE_UNICODE + mascara) for mascara in range(64))

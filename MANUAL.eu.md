@@ -151,6 +151,28 @@ Bihurketak eskuz idatzitako zerbait ordezten badu, programak berrespena eskatzen
 
 ![Testu-tratamenduaren leihoa. Goian, Taula (Gaztelania), Norabidea (Testutik braillera) eta Braillearen irudikapena (Unicode) zerrendak eta Bihurtu botoia. Azpian, bi eremu: ezkerrean, tintazko testua «ImaBraille. Braille 2026.»; eskuinean, testu bera Unicode braillez. Egoera-barrak eremu bakoitzeko lerroak eta karaktereak ematen ditu.](manual/capturas/eu/textos.png)
 
+### Formulak kode matematikoan
+Formulak braille kode matematikoan (CMU) ateratzen dira taula guztiekin. Bihurtzen dituen liburutegia falta bada, funtzioen grafikoek, figurek eta grafiko estatistikoek hitzekin idazten dituzte.
+
+- **Testu edo fitxa batean** (enuntziatua eta soluzioa), idatzi formula LaTeX erabiliz bi `$` zeinuren artean: `Azalera $\pi r^2$ da`. Dolar bat idazteko, jarri `\$`.
+- **HTML dokumentu batean**, MathML formulak (`<math>`) bere kabuz bihurtzen dira. Gainerako dokumentuetan, `$` zeinua dolar bat da.
+- **Modu matematikoa** (Ctrl+Maius+M, testu-tratamenduan): kurtsorea dagoen lerroa bihurtzen du eta haren braillea erakusten du, testua aldatu gabe. Lerroak `$` zeinurik ez badu, lerro osoa formula bat da. Esc teklak ixten du.
+
+Formula bat ez da zatitzen lerro batean kabitzen bada. Kabitzen ez bada, eragile baten ondoren mozten da. Gaizki idatzitako formula batek errore bat ematen du, zein den esanez. `prueba-cmu` aginduak 20 formulako proba bat egiten du paperean berrikusteko.
+
+Modu matematikoak formula bat egiaztatzeko balio du, testu osoa bihurtu aurretik. Adibidez, kurtsorea `\frac{x+1}{2}` dioen lerro batean badago, haren braillea erakusten du; ixtean, kurtsoreak lerro berean jarraitzen du.
+
+LaTeX adibide batzuk:
+
+| Idazten da | Da |
+|---|---|
+| `$\frac{a}{b}$` | a zati b zatikia |
+| `$x^{2}$`, `$x_{1}$` | Berreketa eta azpiindizea |
+| `$\sqrt{x}$`, `$\sqrt[3]{x}$` | Erro karratua eta kubikoa |
+| `$\operatorname{sen} x$` | Sinua, «sen» idatzita |
+
+Bihurketa MathCAT liburutegiak egiten du, eta programarekin dator. Bertsio berri batekin ordezkatzeko, Rust-ekin birkonpilatu behar da; urratsak programaren karpetako `licencias\mathcat\LEEME.md` fitxategian daude (gaztelaniaz), eta ImaBraille-ren iturburu-kodean egiten dira, ez instalatutako programan.
+
 ## Matematika menua: funtzioen grafikoak
 «Grafiko berria» aukerak (Ctrl+M) 3 funtzio arte marrazteko laguntzaile bat irekitzen du. Izenburuak zein urratsetan dagoen esaten du. Alt+S teklek hurrengora pasatzen dute eta Alt+A teklek aurrekora itzultzen dute. Grafikoak leiho nagusian aukeratutako papera erabiltzen du: aukeratu lehenago.
 
@@ -162,7 +184,7 @@ Bihurketak eskuz idatzitako zerbait ordezten badu, programak berrespena eskatzen
 6. **Eskualdeak**: aukerakoa; Alt+S teklek saltatzen dute. Eskualde bat kurba baten azpian, bi funtzioren artean edo inekuazio baten soluzioa izan daiteke, eta testura batekin betetzen da. Bi funtzioren artean, haien lehen bi ebaketak proposatzen dira muga gisa. Amaitzean testurarako txikiegia dela ohartarazten bada, erabili x eta y heina txikiagoa.
 7. **Leihoa eta aukerak**: planoaren zein zati marrazten den, marken urratsa, puntu nabarmenak, sareta, asintotak eta braille taula, testuaren hizkuntza ere erabakitzen duena.
 
-«Ikusi formulak» aukerak erabakitzen du formulak pantailan hitzekin («x ber bi», «x 10 baino txikiagoa») edo zeinuekin («x²», «x < 10») irakurtzen diren. Zeinuekin, `x ∈ ℝ` zenbaki erreal guztiak esan nahi du, eta `f(x) → 2`, funtzioa 2rantz doala. Braillez beti hitzekin doaz.
+«Ikusi formulak» aukerak erabakitzen du formulak pantailan hitzekin («x ber bi», «x 10 baino txikiagoa») edo zeinuekin («x²», «x < 10») irakurtzen diren. Zeinuekin, `x ∈ ℝ` zenbaki erreal guztiak esan nahi du, eta `f(x) → 2`, funtzioa 2rantz doala. Honek ez du braillea aldatzen: ikusi «Formulak kode matematikoan».
 
 Amaitzean, grafikoa bere leihoan irekitzen da, irudien puntu-editore berarekin. Hortik hau egin daiteke:
 - **Gorde proiektua** Ctrl+S teklekin. Funtzioak, eskualdeak, leihoa, aukerak eta editatutako puntuak gordetzen ditu. Leiho nagusitik Ctrl+Maius+P teklekin irekitzen da; azterketa berriro kalkulatzen da.
@@ -276,7 +298,7 @@ Testu-orrialdeak eskala, legenda eta puntuak ezkerretik eskuinera daramatza, hai
 - **Xehetasun zanpatuak**: funtzioa asko hazten bada, proposamen automatikoak erdiko zatia txiki uzten du. Murriztu heina azken urratsean.
 - **Ikur oso hurbilak**: bi sartzen ez badira, garrantzitsuena marrazten da. Besteak puntuen zerrendan jarraitzen du, eta programak ohartarazten du.
 - **Leihoa**: baztertu egiten da markak elkarrengandik hurbilegi geratzen badira edo periodo batek 8 puntu baino gutxiago hartzen baditu.
-- **Braillezko formulak hitzekin**: oraindik ez dira kode matematikoaren zeinuak erabiltzen.
+- **Zenbaki osoak hitzekin braillez**: testu-orrialdeetan formulak, zatikiak, erroak, berreturak eta π bakarrik doaz kode matematikoan. «Minus 2» hitzekin doa oraindik.
 - **Paperean egiaztatu gabeko ikurrak**: berrikusi inprimatutako proba bat ikasgelan erabili aurretik.
 
 ## Figura geometrikoak
@@ -430,6 +452,37 @@ Ctrl+L teklek 8 puntuko braillezko marrazkia duen leiho bat irekitzen dute, brai
 Kurtsorea ikuspegikoa bera da: leiho batean mugitzen bada, bestean mugitzen da. Egoera-barrak haren errenkada eta zutabea esaten ditu. Leiho honetan ez dira puntuak aldatzen.
 
 Lerroak puntuak erakusten ez baditu, aukeratu NVDAn Unicode braille ereduak onartzen dituen irteera-taula bat.
+
+## Ukimen-pantailak
+Ctrl+Maius+T teklek (Ikusi menua, «Ukimen-pantaila») leiho bat irekitzen dute, marrazkia hainbat lerroko ukimen-pantaila baten bereizmenean duena. Irudiekin, grafikoekin, figurekin eta grafiko estatistikoekin funtzionatzen du. «Modeloa» zerrendan gailua hautatzen da.
+
+### Zer egin daitekeen gailu bakoitzarekin
+| | Dot Pad 320 | Monarch |
+|---|---|---|
+| Pinak | 60 zutabe eta 40 errenkada | 96 zutabe eta 40 errenkada |
+| Marrazkia zuzenean bidali | Bai, USB edo Bluetooth bidez | Ez |
+| PNG irudi bat esportatu | Bai, Dot Canvas Web-ekin irekitzeko | Bai |
+| eBraille liburu bat esportatu, testuekin | Ez | Bai |
+
+Bietako bat ere ez da oraindik ImaBraille-rekin probatu, eta fabrikatzaileek ez dute baieztatu pinen arteko distantzia, ezta fitxategiak nola erakusten dituzten ere. «Abisuak» koadroak gogorarazten du: egiaztatu emaitza ukimenez.
+
+### Dot Pad bat konektatu
+1. Piztu gailua. Konektatu kablea ezkerreko USB-C atakan edo aktibatu ordenagailuaren Bluetootha.
+2. NVDAk edo beste programa batek erabiltzen badu, deskonektatu han: programa bakar batek erabil dezake aldi berean.
+3. Sakatu «Bilatu gailuak» eta itxaron 9 segundo inguru.
+4. Hautatu zurea «Aurkitutako gailuak» zerrendan eta sakatu «Konektatu».
+
+Une horretatik aurrera, gailuak leihoaren gauza bera erakusten du, eta aldaketa bakoitzarekin eguneratzen da. Aurreratzeko teklek ezkerrera eta eskuinera mugitzen dute ikuspegia; F1ek igo, F2k jaitsi, F3k urrundu eta F4k hurbildu egiten du. Testuko 20 gelaxkak ez dira erabiltzen.
+
+### Handitu eta korritu
+Ctrl+Plus eta Ctrl+Minus teklek hurbildu eta urrundu egiten dute, 16 aldiz gehienez. Alt+geziek ikuspegia mugitzen dute. Aldaketa bakoitzak zein zati ikusten den esaten du. Handitzean, funtzioen grafiko bat berriro kalkulatzen da, xehetasun gehiagorekin eta ardatzetan beste marka batzuekin; ez ditu eskuz editatutako puntuak eramaten.
+
+Grafiko baten esplorazio moduan (F8), 2 bider 2 pineko marka batek uneko puntua adierazten du, eta ikuspegiak jarraitu egiten dio.
+
+### Esportatu
+Ctrl+Maius+X teklek ikusten den zatia gordetzen dute:
+- **PNG irudia**: pixel bat edo 10 pixel pin bakoitzeko. Gailuak lehenengoaren tamaina aldatzen badu, probatu bigarrena.
+- **eBraille liburua** (`.ebrl`, Monarch bakarrik): testuak ere braillez eramaten ditu. Izenburua, egilea eta edizioaren ekoizlea eskatzen ditu.
 
 ## Braille taulak
 | Taula | Zertarako den |
@@ -692,6 +745,7 @@ Katalanerako, euskararako eta galizierarako itzulpenak jatorrizko hiztunek berri
 | Ctrl+Alt+G | Gorde liburutegian |
 | Ctrl+Alt+R | Inprimaketa-erregistroa |
 | Ctrl+L | Ikusi braille lerroan |
+| Ctrl+Maius+T | Eraman marrazkia ukimen-pantailara |
 | F2, Maius+F2 | Berrikuspenaren hurrengo edo aurreko aurkikuntza |
 | Ctrl+H | Banatu hainbat orritan |
 | Ctrl+OrriBehera, Ctrl+OrriGora | Hurrengo edo aurreko orria |
@@ -731,6 +785,16 @@ Kalibrazio-orrialdea eta paper mikrokapsulaturako esportazioa Fitxategia menuan 
 | Ctrl+Behera, Ctrl+Gora | Jaitsi edo igo 10 lerro |
 | Ctrl+W | Itxi leihoa |
 
+### Ukimen-pantailaren leihoan
+| Teklak | Ekintza |
+|---|---|
+| Ctrl+Plus, Ctrl+Minus | Hurbildu edo urrundu |
+| Alt+geziak | Mugitu ikuspegia |
+| Ctrl+Maius+C | Erdiratu kurtsorean |
+| Ctrl+I | Entzun zein zati ikusten den |
+| Ctrl+Maius+X | Esportatu |
+| Ctrl+W | Itxi leihoa |
+
 ### Testu-tratamenduan
 | Teklak | Ekintza |
 |---|---|
@@ -741,6 +805,7 @@ Kalibrazio-orrialdea eta paper mikrokapsulaturako esportazioa Fitxategia menuan 
 | Ctrl+Maius+E | Esportatu tintazko kopia |
 | Ctrl+P | Inprimatu braillea |
 | F5 | Bihurtu |
+| Ctrl+Maius+M | Modu matematikoa: uneko lerroaren braillea |
 | Ctrl+G | Joan orrialde batera |
 | F6 | Aldatu eremuz |
 | Ctrl+W | Itxi leihoa |
@@ -761,6 +826,7 @@ Kalibrazio-orrialdea eta paper mikrokapsulaturako esportazioa Fitxategia menuan 
 | Maius+F9 | Entzun funtzio guztien ekorketa |
 | Esc | Gelditu soinua |
 | Ctrl+L | Ikusi braille lerroan |
+| Ctrl+Maius+T | Eraman marrazkia ukimen-pantailara |
 | F2, Maius+F2 | Berrikuspenaren hurrengo edo aurreko aurkikuntza |
 | Ctrl+H | Banatu hainbat orritan |
 | Ctrl+OrriBehera, Ctrl+OrriGora | Hurrengo edo aurreko orria |
@@ -780,6 +846,7 @@ Leiho nagusiko edizio- eta letra-lasterbideek ere balio dute.
 | Ctrl+Maius+E | Esportatu tintazko kopia |
 | Ctrl+P | Inprimatu testua eta marrazkia |
 | Ctrl+L | Ikusi braille lerroan |
+| Ctrl+Maius+T | Eraman marrazkia ukimen-pantailara |
 | F2, Maius+F2 | Berrikuspenaren hurrengo edo aurreko aurkikuntza |
 | Ctrl+H | Banatu hainbat orritan |
 | Ctrl+OrriBehera, Ctrl+OrriGora | Hurrengo edo aurreko orria |
@@ -922,11 +989,13 @@ Programaren karpetan (aginduak eta haien aukerak gaztelaniaz daude):
 .\imabraille-consola.exe lote "C:\Apunteak" --formato pdf --salida "C:\Apunteak\tinta"
 .\imabraille-consola.exe lote "C:\Apunteak" --formato micro --salida "C:\Apunteak\micro"
 .\imabraille-consola.exe grafica "x^3-3x" --rango -3 3 -5 5 --salida kubikoa.ibe --tinta kubikoa.png
+.\imabraille-consola.exe grafica "x^2-4" --salida parabola.ibe --pantalla pines.png
 .\imabraille-consola.exe grafica "x^2 si x<0" "x+1 si x>=0" --salida zatika.ibe
 .\imabraille-consola.exe calibrar --papel A4 --distancia 2.0 --salida kalibrazioa.prn
 .\imabraille-consola.exe prueba-mixta --salida mixta.ibe
 .\imabraille-consola.exe prueba-claves --salida gakoak.ibe
 .\imabraille-consola.exe prueba-doble-cara --salida bikoitza.ibe
+.\imabraille-consola.exe prueba-cmu --salida cmu.ibe
 .\imabraille-consola.exe prueba-hojas --salida orriak.ibe
 .\imabraille-consola.exe prueba-microcapsulado --salida micro.pdf
 .\imabraille-consola.exe impresoras
@@ -934,12 +1003,14 @@ Programaren karpetan (aginduak eta haien aukerak gaztelaniaz daude):
 ```
 `grafica` aginduan, tarte bakoitza komatxo artean doa bere baldintzarekin: `x<0`, `x>=2` edo `0<=x<2`. `--rango` gabe, leihoa bakarrik aukeratzen da.
 
+`grafica` aginduan, `--pantalla` aukerak, gainera, pin bakoitzeko pixel bateko PNG bat gordetzen du ukimen-pantailarako. `--aparato` aukerak modeloa hautatzen du: `dot_pad_320` (adierazten ez bada) edo `monarch`.
+
 `lote` aginduan, `--subcarpetas` aukerak azpikarpetak sartzen ditu. `.ggb` fitxategiak `lote` aginduarekin bakarrik bihurtzen dira, ez `convertir` aginduarekin. Ctrl+C teklek bertan behera uzten dute. Irteera-kodea 0 da dena ondo joan bada, 1 fitxategiren batek huts egin badu eta 2 bertan behera utzi bada edo ezin izan bada hasi.
 
 `--salida` aukeraren luzapenak dokumentu edo grafiko baten formatua aukeratzen du: `.ibe`, `.brf` edo `.bra`. Taulak `espanol`, `contraido`, `catalan`, `euskera` eta `gallego` dira. `imprimir` aginduak berrespena eskatzen du bidali aurretik. Agindu bakoitzaren laguntza `--help` aukerarekin eskatzen da.
 
 ## Lizentziak
-ImaBraille-k liblouis 3.40.0 erabiltzen du itzultzeko, LGPL 2.1 edo ondorengo lizentzia duen liburutegi librea. Soinuak sounddevice eta PortAudio erabiltzen ditu, eta testu-ezagutzak pywinrt, hirurak MIT lizentziarekin. Kalkulu-orriak openpyxl-ekin irakurtzen dira eta SVG marrazkiak svgelements-ekin, biak MIT lizentziarekin. Tintazko kopiak eta paper mikrokapsulaturako PDFak reportlab erabiltzen dute, BSD lizentziarekin. Oharrak eta lizentziak `licencias` karpetan daude.
+ImaBraille-k liblouis 3.40.0 erabiltzen du itzultzeko, LGPL 2.1 edo ondorengo lizentzia duen liburutegi librea. Soinuak sounddevice eta PortAudio erabiltzen ditu, eta testu-ezagutzak pywinrt, hirurak MIT lizentziarekin. Kalkulu-orriak openpyxl-ekin irakurtzen dira eta SVG marrazkiak svgelements-ekin, biak MIT lizentziarekin. Tintazko kopiak eta paper mikrokapsulaturako PDFak reportlab erabiltzen dute, BSD lizentziarekin. Formulek MathCAT eta latex2mathml erabiltzen dituzte, biak MIT lizentziarekin. Oharrak eta lizentziak `licencias` karpetan daude.
 
 ## Glosarioa
 Programak lau hizkuntzetan erabiltzen dituen terminoak. Euskarazko eta galizierazko zutabeak berrikusteke dauden proposamenak dira.

@@ -3,9 +3,9 @@
 from collections.abc import Sequence
 from itertools import groupby
 
-from imabraille.nucleo.braille.maquetacion import Bloque, maquetar
+from imabraille.nucleo.braille.maquetacion import maquetar
 from imabraille.nucleo.braille.tablas import Tabla
-from imabraille.nucleo.braille.traductor import Traductor
+from imabraille.nucleo.braille.texto_matematico import a_bloque
 from imabraille.nucleo.documento_braille import PaginaBraille, PaginaTexto
 
 
@@ -23,14 +23,13 @@ def retraducir(
     Las gráficas y las de texto sin original conocido quedan igual. El idioma del texto no cambia.
     Lanza `ErrorTraduccion`.
     """
-    traductor = Traductor()
     nuevas: list[PaginaBraille] = []
     # Las páginas que salen de una misma maquetación comparten el mismo objeto `bloques`.
     for _, grupo in groupby(paginas, key=lambda p: (type(p), id(getattr(p, "bloques", None)))):
         tramo = list(grupo)
         if se_puede_retraducir(tramo[0]):
             tramo = maquetar([
-                Bloque(traductor.a_braille(bloque.texto, tabla), bloque.estilo, bloque.texto)
+                a_bloque(bloque.fuente or bloque.texto, tabla, bloque.estilo)
                 for bloque in tramo[0].bloques], ancho, alto)
         nuevas += tramo
     return nuevas

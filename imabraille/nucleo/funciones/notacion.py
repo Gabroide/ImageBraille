@@ -1,39 +1,25 @@
-"""Notaciones braille de la fórmula. Por ahora solo hay una: con palabras."""
+"""Notaciones braille de las fórmulas: en código matemático (CMU) o con palabras."""
 
-from collections.abc import Callable, Sequence
-from typing import Protocol
+from dataclasses import dataclass
 
-from imabraille.i18n import Contenido
+from imabraille.nucleo.braille.matematicas import motor_disponible
 
-from .descripcion import describir_funcion
-from .modelo import Funcion
+from .textos import Escritura
 
 
-class Notacion(Protocol):
-    """Forma de escribir la fórmula en braille.
-
-    Devuelve máscaras, no texto: una notación matemática tiene signos propios que no pasan
-    por la tabla de texto. `traducir` pasa un texto a máscaras con la tabla elegida.
-    """
+@dataclass(frozen=True)
+class Notacion:
+    """Forma de escribir en braille las fórmulas y los números de las páginas."""
 
     nombre: str
-
-    def formula(
-        self, funcion: Funcion, idioma: Contenido, traducir: Callable[[str], Sequence[int]]
-    ) -> list[Sequence[int]]:
-        """Máscaras de la fórmula, una lista por tramo."""
+    escritura: Escritura
 
 
-class NotacionPalabras:
-    """La fórmula con palabras: «x al cuadrado menos 4»."""
-
-    nombre = "Con palabras"
-
-    def formula(
-        self, funcion: Funcion, idioma: Contenido, traducir: Callable[[str], Sequence[int]]
-    ) -> list[Sequence[int]]:
-        """Máscaras de la fórmula, una lista por tramo."""
-        return [traducir(linea) for linea in describir_funcion(funcion, idioma).split("\n")]
+CMU = Notacion("CMU", Escritura.CMU)
+CON_PALABRAS = Notacion("Con palabras", Escritura.PALABRAS)
+NOTACIONES = (CMU, CON_PALABRAS)
 
 
-NOTACIONES: tuple[Notacion, ...] = (NotacionPalabras(),)
+def notacion_por_defecto() -> Notacion:
+    """CMU o, si su biblioteca no está disponible, con palabras."""
+    return CMU if motor_disponible() else CON_PALABRAS

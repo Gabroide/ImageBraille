@@ -68,6 +68,10 @@ class Editor:
         vista.Bind(wx.EVT_SET_FOCUS, self._al_enfocar)
 
     # Estado.
+    @property
+    def resultado(self) -> Resultado | None:
+        return self._obtener()[1]
+
     def al_cambiar_resultado(self) -> None:
         """Ajusta el cursor a la malla nueva."""
         malla = self.vista.malla

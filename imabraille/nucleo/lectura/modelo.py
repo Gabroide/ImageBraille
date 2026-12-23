@@ -1,4 +1,7 @@
-"""Documento leído de un archivo: título y bloques en el orden de lectura."""
+"""Documento leído de un archivo: título y bloques en el orden de lectura.
+
+Los textos pueden llevar fórmulas incrustadas (`texto_matematico`).
+"""
 
 from dataclasses import dataclass, field
 

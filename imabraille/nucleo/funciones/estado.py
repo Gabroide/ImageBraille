@@ -88,15 +88,24 @@ def terminar(
     elementos, _ = repartir(estado.elementos, ocultos, {c.estilo for c in modelo.curvas})
     if not elementos:
         return GraficaTerminada(estado, tuple(estudios), grafica)
-    figura = Figura(elementos, ejes=True)
+    grafica, encima = poner_encima(grafica, Figura(elementos, ejes=True), len(completo.curvas))
+    return GraficaTerminada(estado, tuple(estudios), grafica, encima)
+
+
+def poner_encima(
+    grafica: GraficaTactil, figura: Figura, funciones: int
+) -> tuple[GraficaTactil, FiguraTactil]:
+    """La gráfica con la figura en sus ejes, y la figura sola.
+
+    Si hay varias `funciones`, contando las ocultas, sus claves siguen a las de ellas.
+    """
     curvas = {M_("la curva"): [
         punto for trozo in grafica.curva for punto in recorrido_de_mm(trozo, grafica.malla)]}
-    usadas = len(completo.curvas) if completo.varias else 0
+    usadas = funciones if funciones > 1 else 0
     encima = dibujar_encima(figura, grafica.escala, grafica.malla, curvas, usadas)
-    grafica = replace(
+    return replace(
         grafica, malla=encima.malla, avisos=(*grafica.avisos, *encima.avisos),
-        origen=combinar(encima.malla, grafica.origen, encima.origen))
-    return GraficaTerminada(estado, tuple(estudios), grafica, encima)
+        origen=combinar(encima.malla, grafica.origen, encima.origen)), encima
 
 
 def _destacar(

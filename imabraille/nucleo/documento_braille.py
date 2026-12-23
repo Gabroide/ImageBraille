@@ -25,11 +25,15 @@ class Estilo(Enum):
 
 @dataclass(frozen=True)
 class Bloque:
-    """Párrafo, título o elemento de lista ya traducido a máscaras, y su texto original."""
+    """Párrafo, título o elemento de lista ya traducido a máscaras, y su texto original.
+
+    `fuente` es el texto con sus fórmulas incrustadas, si las lleva, para traducirlo otra vez.
+    """
 
     mascaras: Sequence[int]
     estilo: Estilo = Estilo.PARRAFO
     texto: str = ""
+    fuente: str = ""
 
 
 @dataclass(frozen=True)

@@ -6,6 +6,7 @@ dist/
 salida/
 imagenes/
 documentos/
+vendor/mathcat/src/
 *.prn
 *.egg-info/
 locale/**/*.mo

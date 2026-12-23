@@ -20,6 +20,8 @@ from imabraille.nucleo.funciones.paginas import componer
 from imabraille.nucleo.funciones.tinta import dibujar_tinta
 from imabraille.nucleo.funciones.ventana import crear_ventana, ventana_automatica
 from imabraille.nucleo.pagina import FORMATOS, Pagina
+from imabraille.nucleo.pantallas.exportar import a_png
+from imabraille.nucleo.pantallas.perfiles import PERFILES
 
 TABLAS = {
     "espanol": Tabla.ESPANOL,
@@ -48,6 +50,11 @@ def anadir_orden(ordenes: "argparse._SubParsersAction[argparse.ArgumentParser]")
     )
     grafica.add_argument("--salida", type=Path, required=True, help="archivo .ibe, .brf o .bra")
     grafica.add_argument("--tinta", type=Path, help="archivo .png con la gráfica en tinta")
+    grafica.add_argument(
+        "--pantalla", type=Path, help="archivo .png con un píxel por pin para la pantalla táctil")
+    grafica.add_argument(
+        "--aparato", choices=sorted(PERFILES), default="dot_pad_320",
+        help="modelo de la pantalla táctil")
 
 
 def leer_tramo(texto: str) -> Tramo:
@@ -104,4 +111,15 @@ def orden_grafica(argumentos: argparse.Namespace, _preguntar: Callable[[str], st
         tinta = argumentos.tinta.with_suffix(".png")
         CanalArchivo(tinta).enviar(dibujar_tinta(grafica), "Gráfica en tinta")
         print(f"Gráfica en tinta guardada en {tinta}.")
+    if argumentos.pantalla:
+        # Se dibuja otra vez, con el mismo rango, para los pines del aparato.
+        perfil = PERFILES[argumentos.aparato]
+        rango = (ventana.x_min, ventana.x_max, ventana.y_min, ventana.y_max)
+        pines = dibujar(
+            modelo, estudios, crear_ventana(*rango, perfil.pagina), opciones, perfil.pagina)
+        archivo = argumentos.pantalla.with_suffix(".png")
+        CanalArchivo(archivo).enviar(a_png(pines.malla), "Pantalla táctil")
+        for aviso in (*perfil.avisos, *pines.avisos):
+            print(f"Aviso: {aviso}")
+        print(f"Gráfica para {perfil.nombre} guardada en {archivo}.")
     return 0

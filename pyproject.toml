@@ -16,6 +16,7 @@ dependencies = [
     "odfpy",
     "pypdfium2>=5",
     "sympy",
+    "latex2mathml",
     "svgelements",
     "openpyxl",
     "reportlab",

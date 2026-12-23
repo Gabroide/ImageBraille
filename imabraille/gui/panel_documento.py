@@ -10,6 +10,7 @@ from imabraille.gui.papel import ControlesPapel
 from imabraille.gui.voz import Aviso
 from imabraille.i18n import _, ngettext
 from imabraille.nucleo.braille.tablas import Tabla
+from imabraille.nucleo.braille.texto_matematico import en_tinta
 from imabraille.nucleo.conversion_documento import AjustesImagen, EstadoDocumento
 from imabraille.nucleo.filtros import PREAJUSTES
 from imabraille.nucleo.lectura.modelo import (
@@ -55,6 +56,7 @@ def texto_bloque(bloque: BloqueDocumento) -> str:
 
 
 def _recortar(texto: str) -> str:
+    texto = en_tinta(texto)
     return texto if len(texto) <= LARGO_MAX_TEXTO else f"{texto[:LARGO_MAX_TEXTO].rstrip()}…"
 
 

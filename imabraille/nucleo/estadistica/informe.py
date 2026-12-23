@@ -4,15 +4,18 @@ import math
 from collections.abc import Sequence
 
 from imabraille.i18n import CASTELLANO, Contenido
-from imabraille.nucleo.braille.maquetacion import Bloque, Estilo, maquetar
+from imabraille.nucleo.braille.maquetacion import Estilo, maquetar
 from imabraille.nucleo.braille.tablas import Tabla, contenido_de
-from imabraille.nucleo.braille.traductor import Traductor
+from imabraille.nucleo.braille.texto_matematico import a_bloque
 from imabraille.nucleo.claves_graficas import DISTANCIA_LETRAS_MM
 from imabraille.nucleo.documento_braille import PaginaBraille, PaginaGrafica
-from imabraille.nucleo.funciones.descripcion import describir_decimal, enumerar
+from imabraille.nucleo.funciones.descripcion import enumerar
 from imabraille.nucleo.funciones.ejes import CADA_LARGA
+from imabraille.nucleo.funciones.formula import decimal_escrito
 from imabraille.nucleo.funciones.informe import Seccion
+from imabraille.nucleo.funciones.notacion import notacion_por_defecto
 from imabraille.nucleo.funciones.paginas import NOMBRES_TRAMA
+from imabraille.nucleo.funciones.textos import Escritura
 from imabraille.nucleo.funciones.textos import texto as texto_funciones
 from imabraille.nucleo.regiones.modelo import Trama
 from imabraille.nucleo.regiones.tramas import ORDEN_AUTOMATICO
@@ -26,15 +29,16 @@ from .textos import texto
 
 
 def redactar_grafico(
-    grafico: GraficoTactil, idioma: Contenido = CASTELLANO, con_tabla: bool = True
+    grafico: GraficoTactil, idioma: Contenido = CASTELLANO, con_tabla: bool = True,
+    escritura: Escritura = Escritura.PALABRAS,
 ) -> tuple[Seccion, ...]:
     """Resumen de los datos, explicación del dibujo, si lo hay, y tabla, si se pide."""
-    return _Informe(grafico, idioma).redactar(con_tabla)
+    return _Informe(grafico, idioma, escritura).redactar(con_tabla)
 
 
 def frases_lectura(grafico: GraficoTactil, idioma: Contenido) -> list[str]:
     """Ejes, series y claves: lo necesario para leer el dibujo, sin medidas ni datos."""
-    informe = _Informe(grafico, idioma)
+    informe = _Informe(grafico, idioma, notacion_por_defecto().escritura)
     lectura = informe._lectura()[1][1:]  # la primera dice en qué página está
     return [*lectura, *informe._series()[1], *informe._claves()[1]]
 
@@ -46,12 +50,12 @@ def componer_grafico(
 
     Lanza `ErrorTraduccion` si no se puede pasar a braille.
     """
-    traductor, idioma = Traductor(), contenido_de(tabla)
+    idioma, escritura = contenido_de(tabla), notacion_por_defecto().escritura
     frases = [(titulo or titulo_de(grafico, idioma), Estilo.TITULO)]
-    for seccion in redactar_grafico(grafico, idioma, con_tabla):
+    for seccion in redactar_grafico(grafico, idioma, con_tabla, escritura):
         frases.append((seccion.titulo, Estilo.TITULO))
         frases += [(frase, Estilo.LISTA) for frase in seccion.frases]
-    bloques = [Bloque(traductor.a_braille(frase, tabla), estilo, frase) for frase, estilo in frases]
+    bloques = [a_bloque(frase, tabla, estilo) for frase, estilo in frases]
     pagina = grafico.pagina
     hojas = maquetar(bloques, pagina.caracteres_por_linea, pagina.lineas_por_pagina)
     return [*hojas, *([PaginaGrafica(grafico.malla, origen=grafico.origen)] if grafico.malla is not None else [])]
@@ -66,8 +70,10 @@ def titulo_de(grafico: GraficoTactil, idioma: Contenido) -> str:
 
 
 class _Informe:
-    def __init__(self, grafico: GraficoTactil, idioma: Contenido) -> None:
-        self._g, self._idioma = grafico, idioma
+    def __init__(
+        self, grafico: GraficoTactil, idioma: Contenido, escritura: Escritura
+    ) -> None:
+        self._g, self._idioma, self._escritura = grafico, idioma, escritura
         self._tipo = grafico.opciones.tipo
 
     def redactar(self, con_tabla: bool) -> tuple[Seccion, ...]:
@@ -82,7 +88,7 @@ class _Informe:
         return texto(clave, self._idioma, **datos)
 
     def _n(self, numero: float) -> str:
-        return describir_decimal(numero, self._idioma)
+        return decimal_escrito(numero, self._idioma, self._escritura)
 
     def _nombres(self, datos: Datos) -> list[str]:
         """Nombre de cada serie; las que no lo tienen se numeran."""

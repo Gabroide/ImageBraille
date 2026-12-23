@@ -17,12 +17,17 @@ from imabraille.nucleo.braille.celdas import (
     desde_brf,
     desde_unicode,
 )
-from imabraille.nucleo.braille.maquetacion import Bloque, maquetar
+from imabraille.nucleo.braille.maquetacion import maquetar
 from imabraille.nucleo.braille.tablas import Tabla
+from imabraille.nucleo.braille.texto_matematico import (
+    ErrorFormula, a_bloque, marcar, marcar_linea,
+)
 from imabraille.nucleo.braille.traductor import Traductor
-from imabraille.nucleo.documento_braille import LineaBraille, PaginaTexto
+from imabraille.nucleo.documento_braille import Estilo, LineaBraille, PaginaTexto
 
 MAX_AVISOS = 10
+# Líneas de sobra para maquetar una fórmula sin repartirla en páginas.
+_SIN_LIMITE = 10_000
 # liblouis escribe las celdas que no sabe traducir como «\456/», con sus puntos.
 _SIN_TRADUCIR = re.compile(r"\\([1-6]+)/")
 
@@ -61,16 +66,27 @@ class Representacion(Enum):
 
 
 def texto_a_paginas(texto: str, tabla: Tabla, ancho: int, alto: int) -> list[PaginaTexto]:
-    """Traduce y maqueta un texto; cada línea es un párrafo."""
-    lineas: list[list[int]] = [[]]
-    for mascara in Traductor().a_braille(texto, tabla):
-        if mascara == SALTO_LINEA:
-            lineas.append([])
-        else:
-            lineas[-1].append(mascara)
-    textos = texto.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    bloques = [Bloque(linea, texto=original) for linea, original in zip(lineas, textos, strict=True)]
+    """Traduce y maqueta un texto; cada línea es un párrafo, con sus fórmulas entre signos «$».
+
+    Lanza `ErrorTraduccion`; si falla una fórmula, con el número de línea.
+    """
+    bloques = []
+    for numero, linea in enumerate(texto.replace("\r\n", "\n").replace("\r", "\n").split("\n"), 1):
+        try:
+            bloques.append(a_bloque(marcar(linea), tabla))
+        except ErrorFormula as error:
+            raise ErrorFormula(M_(
+                "Línea {numero}: {error}", numero=numero, error=error)) from error
     return maquetar(bloques, ancho, alto)
+
+
+def linea_matematica(linea: str, tabla: Tabla, ancho: int) -> list[LineaBraille]:
+    """Líneas braille de una fórmula LaTeX, o de un texto con fórmulas entre signos «$».
+
+    Lanza `ErrorTraduccion`.
+    """
+    hoja, = maquetar([a_bloque(marcar_linea(linea), tabla, Estilo.TITULO)], ancho, _SIN_LIMITE)
+    return list(hoja.lineas)
 
 
 def lineas_a_texto(lineas: Sequence[LineaBraille], tabla: Tabla) -> str:

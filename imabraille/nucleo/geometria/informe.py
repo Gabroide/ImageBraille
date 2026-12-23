@@ -1,16 +1,19 @@
 """Página de texto de una figura: elementos con sus propiedades, claves y escala."""
 
 from imabraille.i18n import CASTELLANO, Contenido
-from imabraille.nucleo.braille.maquetacion import Bloque, Estilo, maquetar
+from imabraille.nucleo.braille.maquetacion import Estilo, maquetar
 from imabraille.nucleo.braille.tablas import Tabla, contenido_de
-from imabraille.nucleo.braille.traductor import Traductor
+from imabraille.nucleo.braille.texto_matematico import a_bloque
 from imabraille.nucleo.claves_graficas import DISTANCIA_LETRAS_MM
 from imabraille.nucleo.documento_braille import PaginaBraille, PaginaGrafica
-from imabraille.nucleo.funciones.descripcion import describir_decimal, describir_valor, enumerar
+from imabraille.nucleo.funciones.descripcion import describir_decimal, enumerar
 from imabraille.nucleo.funciones.ejes import CADA_LARGA
+from imabraille.nucleo.funciones.formula import valor_escrito
 from imabraille.nucleo.funciones.informe import Seccion
 from imabraille.nucleo.funciones.modelo import Estilo as EstiloLinea
+from imabraille.nucleo.funciones.notacion import notacion_por_defecto
 from imabraille.nucleo.funciones.paginas import NOMBRES_TRAMA
+from imabraille.nucleo.funciones.textos import Escritura
 from imabraille.nucleo.funciones.textos import texto as texto_funciones
 
 from .elementos import (
@@ -24,11 +27,12 @@ from .textos import nombrar_todos, texto
 
 
 def redactar_figura(
-    dibujo: FiguraTactil, idioma: Contenido = CASTELLANO
+    dibujo: FiguraTactil, idioma: Contenido = CASTELLANO,
+    escritura: Escritura = Escritura.PALABRAS,
 ) -> tuple[Seccion, ...]:
     """Un apartado por elemento y, detrás, claves, rellenos, símbolos y escala."""
     elementos = dibujo.figura.elementos
-    secciones = [*redactar_elementos(dibujo, idioma)]
+    secciones = [*redactar_elementos(dibujo, idioma, escritura)]
     secciones += [
         Seccion(texto(clave, idioma), frases)
         for clave, frases in (
@@ -38,17 +42,19 @@ def redactar_figura(
     return tuple(secciones)
 
 
-def redactar_elementos(dibujo: FiguraTactil, idioma: Contenido) -> tuple[Seccion, ...]:
+def redactar_elementos(
+    dibujo: FiguraTactil, idioma: Contenido, escritura: Escritura
+) -> tuple[Seccion, ...]:
     """Las propiedades de cada elemento, sin nada de cómo se lee el dibujo."""
     elementos = dibujo.figura.elementos
     return tuple(
-        Seccion(nombre[0].upper() + nombre[1:], _elemento(e, dibujo.figura.ejes, idioma))
+        Seccion(nombre[0].upper() + nombre[1:], _elemento(e, dibujo.figura.ejes, idioma, escritura))
         for e, nombre in zip(elementos, nombrar_todos(elementos, idioma)))
 
 
 def redactar_encima(dibujo: FiguraTactil, idioma: Contenido) -> tuple[Seccion, ...]:
-    """Como `redactar_figura`, para la geometría de una gráfica, que ya explica su escala."""
-    return redactar_figura(dibujo, idioma)[:-1]
+    """Como `redactar_figura`, para las páginas de una gráfica, que ya explica su escala."""
+    return redactar_figura(dibujo, idioma, notacion_por_defecto().escritura)[:-1]
 
 
 def frases_lectura(
@@ -64,39 +70,44 @@ def componer_figura(dibujo: FiguraTactil, tabla: Tabla, titulo: str = "") -> lis
 
     Lanza `ErrorTraduccion` si no se puede pasar a braille.
     """
-    traductor, idioma = Traductor(), contenido_de(tabla)
+    idioma = contenido_de(tabla)
     frases = [(titulo or texto("titulo", idioma), Estilo.TITULO)]
-    for seccion in redactar_figura(dibujo, idioma):
+    for seccion in redactar_figura(dibujo, idioma, notacion_por_defecto().escritura):
         frases.append((seccion.titulo, Estilo.TITULO))
         frases += [(frase, Estilo.LISTA) for frase in seccion.frases]
-    bloques = [Bloque(traductor.a_braille(frase, tabla), estilo, frase) for frase, estilo in frases]
+    bloques = [a_bloque(frase, tabla, estilo) for frase, estilo in frases]
     pagina = dibujo.escala.pagina
     return [
         *maquetar(bloques, pagina.caracteres_por_linea, pagina.lineas_por_pagina),
         PaginaGrafica(dibujo.malla, origen=dibujo.origen)]
 
 
-def _elemento(e: Elemento, ejes: bool, idioma: Contenido) -> tuple[str, ...]:
+def _elemento(
+    e: Elemento, ejes: bool, idioma: Contenido, escritura: Escritura
+) -> tuple[str, ...]:
     """Posición, si hay ejes o no tiene otros datos, medidas y marcas."""
     frases = []
     if isinstance(e, Punto | Rotulo):
-        frases.append(texto("coordenadas", idioma, **_coordenadas(e, idioma)))
+        frases.append(texto("coordenadas", idioma, **_coordenadas(e, idioma, escritura)))
     elif ejes or isinstance(e, Conica) or (
         isinstance(e, Lineal) and e.tipo is not TipoLinea.SEGMENTO
     ):
         for que, nombre, punto in _puntos(e):
             quien = f"{texto(que, idioma).capitalize()} {nombre}".strip()
             frases.append(
-                texto("posicion", idioma, quien=quien, **_coordenadas(punto, idioma)))
+                texto("posicion", idioma, quien=quien, **_coordenadas(punto, idioma, escritura)))
     frases += [
-        texto(p.medida.value, idioma, de=p.de, v=describir_valor(p.valor, idioma))
+        texto(p.medida.value, idioma, de=p.de, v=valor_escrito(p.valor, idioma, escritura))
         for p in propiedades(e)]
     return (*frases, *frases_marcas(e, idioma))
 
 
-def _coordenadas(punto: Punto | Rotulo, idioma: Contenido) -> dict[str, str]:
+def _coordenadas(
+    punto: Punto | Rotulo, idioma: Contenido, escritura: Escritura
+) -> dict[str, str]:
     return {
-        eje: describir_valor(a_valor(v), idioma) for eje, v in (("x", punto.x), ("y", punto.y))}
+        eje: valor_escrito(a_valor(v), idioma, escritura)
+        for eje, v in (("x", punto.x), ("y", punto.y))}
 
 
 def _puntos(e: Elemento) -> list[tuple[str, str, Punto]]:

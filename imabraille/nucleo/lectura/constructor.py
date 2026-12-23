@@ -5,6 +5,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from imabraille.i18n import M_
+from imabraille.nucleo.braille.texto_matematico import en_tinta
 from imabraille.nucleo.imagen import ImagenNoValida, decodificar_imagen
 from imabraille.nucleo.lectura.modelo import (
     BloqueDocumento,
@@ -91,7 +92,7 @@ class Constructor:
     def documento(self, titulo: str, ruta: Path) -> Documento:
         """Documento con el título dado o, si falta, el primer título o el nombre del archivo."""
         primero = next((b.texto for b in self.bloques if isinstance(b, Titulo)), ruta.stem)
-        return Documento(_limpiar(titulo) or primero, self.bloques, self.avisos)
+        return Documento(_limpiar(titulo) or en_tinta(primero), self.bloques, self.avisos)
 
 
 def _limpiar(texto: str) -> str:

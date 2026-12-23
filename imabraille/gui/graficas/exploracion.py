@@ -74,6 +74,7 @@ class Exploracion:
             self._mostrar(self.recorrido.anunciar(), _("Modo exploración.") + " ")
         else:
             self._editor.al_enfocar = self._editor.posicion
+            self._vista.al_cambiar()  # la marca del recorrido ya no se ve
             self._editor.voz.anunciar(
                 _("Modo edición de puntos.") + " " + self._editor.posicion())
 

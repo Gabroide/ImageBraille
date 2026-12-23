@@ -1,0 +1,20 @@
+{
+  "monarch": {
+    "nombre": "Monarch",
+    "columnas": 96,
+    "filas": 40,
+    "separacion_mm": 2.5,
+    "celdas_braille": 0,
+    "formatos": ["png", "ebraille"],
+    "sin_confirmar": ["separacion_mm", "formatos"]
+  },
+  "dot_pad_320": {
+    "nombre": "Dot Pad 320",
+    "columnas": 60,
+    "filas": 40,
+    "separacion_mm": 2.5,
+    "celdas_braille": 20,
+    "formatos": ["png"],
+    "sin_confirmar": ["separacion_mm", "formatos"]
+  }
+}

@@ -59,6 +59,11 @@ class VentanaGrafica(VentanaDibujo):
         self.exploracion.poner_casillas(casillas)
         principal.apariencia.preparar(self)
 
+    @property
+    def terminada(self) -> GraficaTerminada:
+        """La gráfica como se dibujó, sin los puntos editados."""
+        return self._terminada
+
     def inicio(self, malla: MallaPuntos) -> tuple[int, int, str]:
         escala = self._terminada.grafica.escala
         cruce = escala.a_punto(escala.x_del_eje_y, escala.y_del_eje_x, malla)

@@ -102,7 +102,7 @@ def componer(
     vectorial = pagina.origen.vectorial or _desde_malla(pagina)
     borrados, nuevos = vectorial.generados - actuales, actuales - vectorial.generados
     vectorial = vectorial.vigente(malla)
-    tapados = tuple(_enlazar(borrados, paso, sueltos=True))
+    tapados = tuple(enlazar(borrados, paso, sueltos=True))
     anadidos = tuple((c * paso, f * paso) for f, c in sorted(nuevos))
 
     ancho, alto = (malla.columnas - 1) * paso, (malla.filas - 1) * paso
@@ -168,7 +168,7 @@ def _frases_escritas(
 
 
 # Edición a mano y dibujos sin geometría.
-def _enlazar(puntos: frozenset[Punto], paso: float, sueltos: bool = False) -> list[Segmento]:
+def enlazar(puntos: frozenset[Punto], paso: float, sueltos: bool = False) -> list[Segmento]:
     """Un segmento entre cada dos puntos vecinos y, con `sueltos`, otro de largo 0 en los demás."""
     segmentos = []
     for f, c in sorted(puntos):
@@ -194,7 +194,7 @@ def _desde_malla(pagina: PaginaGrafica) -> Vectorial:
     paso = pagina.malla.pagina.distancia_mm
     trazos = tuple(
         TrazoVectorial(np.array(segmento))
-        for puntos in lineas for segmento in _enlazar(frozenset(puntos), paso))
+        for puntos in lineas for segmento in enlazar(frozenset(puntos), paso))
     return Vectorial(trazos, generados=frozenset().union(*lineas))
 
 

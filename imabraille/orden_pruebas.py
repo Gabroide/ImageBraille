@@ -9,6 +9,7 @@ from imabraille.impresion.decodificador import decodificar
 from imabraille.impresion.index_v5 import generar_documento, generar_trabajo
 from imabraille.impresion.microcapsulado import OpcionesMicrocapsulado, generar_microcapsulado
 from imabraille.impresion.prueba_claves import prueba_claves
+from imabraille.impresion.prueba_cmu import FORMULAS, prueba_cmu
 from imabraille.impresion.prueba_doble_cara import prueba_doble_cara
 from imabraille.impresion.prueba_estilos import TRAMA as TRAMA_ESTILOS
 from imabraille.impresion.prueba_estilos import prueba_estilos
@@ -34,6 +35,7 @@ def anadir_pruebas(ordenes: "argparse._SubParsersAction[argparse.ArgumentParser]
         ("prueba-estilos", "genera una prueba con tres funciones, una asíntota y una región"),
         ("prueba-doble-cara", "genera una prueba con texto numerado a doble cara y un gráfico"),
         ("prueba-hojas", "genera una prueba con un gráfico repartido en 2 por 2 hojas"),
+        ("prueba-cmu", "genera una prueba con fórmulas en código matemático braille"),
         ("prueba-microcapsulado", "genera un PDF de prueba para papel microcapsulado"),
     ):
         orden = ordenes.add_parser(nombre, help=ayuda)
@@ -144,6 +146,21 @@ def _orden_hojas(argumentos: argparse.Namespace, _preguntar: Callable[[str], str
     return 0
 
 
+def _orden_cmu(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
+    pagina = Pagina.desde_formato(argumentos.papel)
+    paginas = prueba_cmu(pagina)
+    datos = generar_documento(paginas, pagina)
+    decodificar(datos).a_paginas(pagina)
+    CanalArchivo(argumentos.salida).enviar(datos, "Prueba de fórmulas")
+    print(
+        f"Prueba de fórmulas guardada en {argumentos.salida}: {argumentos.papel}, "
+        f"{len(paginas)} páginas. Primero, {len(FORMULAS)} fórmulas numeradas en código matemático "
+        "braille; después, en página aparte, las mismas en LaTeX, para compararlas:")
+    for numero, latex in enumerate(FORMULAS, 1):
+        print(f"{numero}. {latex}")
+    return 0
+
+
 def _orden_microcapsulado(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
     pagina = Pagina.desde_formato(argumentos.papel)
     datos, avisos = generar_microcapsulado(
@@ -171,5 +188,6 @@ ORDENES_PRUEBA = {
     "prueba-estilos": _orden_estilos,
     "prueba-doble-cara": _orden_doble_cara,
     "prueba-hojas": _orden_hojas,
+    "prueba-cmu": _orden_cmu,
     "prueba-microcapsulado": _orden_microcapsulado,
 }

@@ -17,6 +17,8 @@ from imabraille.nucleo.conversion import segmento
 from imabraille.nucleo.malla import MallaPuntos
 
 DISTANCIA_LETRAS_MM = 2.5
+# Las pantallas táctiles pueden tener una distancia algo distinta de la del papel.
+TOLERANCIA_LETRAS_MM = 0.2
 # Columnas entre el inicio de una celda y el de la siguiente (7,5 mm).
 ENTRE_CELDAS = 3
 # Puntos vacíos alrededor de la clave.
@@ -77,7 +79,7 @@ def dibujar_claves(
     """
     puntos = malla.matriz.copy()
     zonas = np.zeros_like(puntos)
-    con_letras = malla.pagina.distancia_mm == DISTANCIA_LETRAS_MM
+    con_letras = abs(malla.pagina.distancia_mm - DISTANCIA_LETRAS_MM) <= TOLERANCIA_LETRAS_MM
     claves = list(claves)
     dibujos = [letras(clave.texto, tabla) if con_letras else ROMBO for clave in claves]
     sitios = colocar_dibujos(

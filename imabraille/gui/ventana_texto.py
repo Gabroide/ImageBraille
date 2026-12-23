@@ -13,12 +13,9 @@ from imabraille.gui.dialogos_archivo import (
 )
 from imabraille.gui.dialogo_idioma import elegir_idioma
 from imabraille.gui.menus import menu_accesibilidad, poner_menus
+from imabraille.gui.modo_matematico import mostrar_formula
 from imabraille.gui.panel_texto import (
-    A_BRAILLE,
-    A_TEXTO,
-    PanelTexto,
-    aviso_de_papel,
-    recuento,
+    A_BRAILLE, A_TEXTO, PanelTexto, aviso_de_papel, recuento,
 )
 from imabraille.i18n import _, ngettext, traducir
 from imabraille.impresion.exportadores import FORMATOS_TEXTO, leer_bra, leer_brf
@@ -91,6 +88,8 @@ class VentanaTexto(wx.Frame):
             ],
             _("&Braille"): [
                 (wx.ID_ANY, _("&Convertir\tF5"), lambda _e: self.convertir()),
+                (wx.ID_ANY, _("Modo &matemático\tCtrl+Shift+M"), lambda _e: mostrar_formula(
+                    self.panel, principal.apariencia, principal.pagina.caracteres_por_linea)),
                 (wx.ID_ANY, _("&Ir a la página…\tCtrl+G"), lambda _e: self.ir_a_pagina()),
                 (wx.ID_ANY, _("Cambiar de &área\tF6"), lambda _e: self.panel.cambiar_area()),
             ],

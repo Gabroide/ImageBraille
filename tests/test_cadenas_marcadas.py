@@ -25,9 +25,10 @@ from imabraille.nucleo.fichas.pautas import TipoPauta
 from imabraille.nucleo.filtros import PREAJUSTES, Situacion
 from imabraille.nucleo.funciones.modelo import Estilo
 from imabraille.nucleo.funciones.recorrido import TipoPaso
-from imabraille.nucleo.funciones.textos import Escritura
+from imabraille.nucleo.funciones.textos import EN_PANTALLA
 from imabraille.nucleo.funciones.tipos import TRIGONOMETRICAS
 from imabraille.nucleo.geometria.formas import FORMAS
+from imabraille.impresion.prueba_cmu import FORMULAS
 from imabraille.nucleo.linea import Color, Orientacion
 from imabraille.nucleo.regiones.modelo import Trama
 from imabraille.nucleo.rotulos.modelo import Confianza
@@ -35,9 +36,11 @@ from imabraille.nucleo.rotulos.modelo import Confianza
 PAQUETE = Path(i18n.__file__).parent
 # Textos que no son de la interfaz.
 EXCEPCIONES = {
+    "fuente_pantalla.py": {"Leyenda de "},  # como en `salida.py`
     "microcapsulado.py": {"Papel microcapsulado"},  # propiedad del PDF
     "panel_documento.py": {"…"},
     "salida.py": {"Leyenda de "},  # se imprime, en el idioma de las páginas
+    "prueba_cmu.py": {*FORMULAS, "Fórmulas en CMU", "Las mismas en LaTeX"},
     "prueba_doble_cara.py": {"Página ", "Línea ", " de la página "},
     "prueba_mixta.py": {
         "Prueba de texto", "a b c d e f g h i j k l m n ñ o p q r s t u v w x y z",
@@ -48,9 +51,12 @@ EXCEPCIONES = {
 EXCEPCIONES_NUCLEO = {
     "apariencia.py": {"Atkinson Hyperlegible"},
     "conversion_documento.py": {"Figura "},
+    "exportar.py": {  # metadatos con el nombre que fija la norma eBraille
+        "eBraille 1.0", "Spanish grade1", "Spanish grade2", "Catalan grade1"},
     "formas.py": {"sí"},  # valor guardado de una casilla
     "docx.py": {r"heading (\d)", r"List \w+ (\d)"},
     "lotes.py": {"Leyenda de "},  # se imprime, como en `salida.py`
+    "formula.py": {"<mo>&lt;</mo>", "<mo>&gt;</mo>"},
     "notacion.py": {"Con palabras"},
     "ocr.py": {'Add-WindowsCapability -Online -Name "Language.OCR~~~'},
     "operaciones.py": {"raíz"},
@@ -168,7 +174,7 @@ def test_nombres_visibles_en_la_plantilla() -> None:
     """Los nombres del núcleo que traduce la interfaz se extraen al catálogo."""
     valores = {
         e.value for clase in (
-            ModoTinta, EstiloFoco, Tema, Situacion, Escritura, Color, Orientacion, Trama, Confianza,
+            ModoTinta, EstiloFoco, Tema, Situacion, EN_PANTALLA, Color, Orientacion, Trama, Confianza,
             TipoGrafico, PrimeraLinea, ModoIntervalos, TipoPaso, Estilo, Version, Versiones,
             TipoPauta, Orden, Periodo)
         for e in clase}

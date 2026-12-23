@@ -23,6 +23,7 @@ from imabraille.nucleo.funciones.grafica import GraficaTactil, OpcionesGrafica, 
 from imabraille.nucleo.funciones.informe import redactar_cortes
 from imabraille.nucleo.funciones.modelo import Curva, ErrorFuncion, Estilo, Funcion, Grafica
 from imabraille.nucleo.funciones.numeros import Valor, valor_exacto
+from imabraille.nucleo.funciones.notacion import CON_PALABRAS
 from imabraille.nucleo.funciones.paginas import componer, textos_grafica
 from imabraille.nucleo.funciones.puntos import ClasePunto
 from imabraille.nucleo.funciones.regiones import (
@@ -311,7 +312,8 @@ def region_de_prueba() -> RegionFuncion:
 def test_informe_en_el_orden_previsto() -> None:
     g = grafica(*PARABOLA_Y_RECTA, regiones=(region_de_prueba(),))
     paginas = componer(
-        estudios(*PARABOLA_Y_RECTA), g, OpcionesGrafica(), Tabla.ESPANOL)
+        estudios(*PARABOLA_Y_RECTA), g, OpcionesGrafica(), Tabla.ESPANOL,
+        notacion=CON_PALABRAS)
     entero = " ".join(
         Traductor().a_texto(linea, Tabla.ESPANOL).strip()
         for p in paginas[:-1] for linea in p.lineas)

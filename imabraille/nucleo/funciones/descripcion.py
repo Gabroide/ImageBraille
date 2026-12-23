@@ -29,14 +29,16 @@ def describir_tramo(
     """Por ejemplo, «f de x igual a x al cuadrado menos 4, para x menor que 0»."""
     formula = describir_expresion(tramo.expresion, idioma)
     frase = texto("igual", idioma, nombre=nombre, formula=formula)
-    condiciones = [
+    condicion = describir_condicion(tramo, idioma)
+    return texto("para_x", idioma, formula=frase, condicion=condicion) if condicion else frase
+
+
+def describir_condicion(tramo: Tramo, idioma: Contenido) -> str:
+    """Los valores de x del tramo, «mayor que 0 y menor que 2»; vacío si son todos."""
+    return texto("y", idioma).join(
         _condicion(limite, sentido, idioma)
         for limite, sentido in ((tramo.inferior, "mayor"), (tramo.superior, "menor"))
-        if not limite.valor.is_infinite
-    ]
-    if not condiciones:
-        return frase
-    return texto("para_x", idioma, formula=frase, condicion=texto("y", idioma).join(condiciones))
+        if not limite.valor.is_infinite)
 
 
 def _condicion(limite: Limite, sentido: str, idioma: Contenido) -> str:

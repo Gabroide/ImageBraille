@@ -47,10 +47,7 @@ class Pagina:
 
     def __post_init__(self) -> None:
         self._comprobar_papel()
-        if _centesimas(self.distancia_mm) not in {_centesimas(d) for d in DISTANCIAS_MM}:
-            raise PaginaNoValida(M_(
-                "Distancia entre puntos de {distancia} mm no admitida; use 1,6, 2,0 o 2,5 mm.",
-                distancia=self.distancia_mm))
+        self._comprobar_distancia()
         margenes = (
             self.margen_izquierdo_mm,
             self.margen_derecho_mm,
@@ -70,6 +67,13 @@ class Pagina:
             raise PaginaNoValida(str(error)) from error
         if problema is not None:
             raise PaginaNoValida(problema)
+
+    def _comprobar_distancia(self) -> None:
+        """Lanza `PaginaNoValida` si la impresora no tiene esa distancia."""
+        if _centesimas(self.distancia_mm) not in {_centesimas(d) for d in DISTANCIAS_MM}:
+            raise PaginaNoValida(M_(
+                "Distancia entre puntos de {distancia} mm no admitida; use 1,6, 2,0 o 2,5 mm.",
+                distancia=self.distancia_mm))
 
     @classmethod
     def desde_formato(
