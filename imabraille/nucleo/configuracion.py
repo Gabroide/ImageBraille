@@ -23,6 +23,7 @@ from imabraille.nucleo.serializacion import a_json, desde_json, escribir_seguro
 from imabraille.nucleo.sonido.opciones import OpcionesSonido
 
 VERSION = 1
+MESES_MAX = 120
 
 
 class TipoCanal(Enum):
@@ -87,6 +88,33 @@ class OpcionesIdioma:
 
 
 @dataclass(frozen=True)
+class OpcionesBiblioteca:
+    """Carpeta de la biblioteca del centro, vacía si no se ha elegido, y quién guarda en ella."""
+
+    carpeta: str = ""
+    autor: str = ""
+
+
+@dataclass(frozen=True)
+class OpcionesRegistro:
+    """Registro de impresiones: si guarda copias exactas y hasta cuándo se conserva."""
+
+    copias: bool = True
+    por_curso: bool = True  # al empezar un curso se borra lo de los anteriores
+    meses: int = 12  # si no es por curso
+
+    def __post_init__(self) -> None:
+        if not 1 <= self.meses <= MESES_MAX:
+            raise ValueError(
+                M_("El registro se conserva entre 1 y {maximo} meses.", maximo=MESES_MAX))
+
+    @property
+    def conservar(self) -> int | None:
+        """Meses que se conserva, o None si es lo del curso."""
+        return None if self.por_curso else self.meses
+
+
+@dataclass(frozen=True)
 class Configuracion:
     """Opciones con las que se abre el programa."""
 
@@ -103,6 +131,8 @@ class Configuracion:
     idiomas: OpcionesIdioma = field(default_factory=OpcionesIdioma)
     perfil: str = PERFIL_PREDETERMINADO  # de lector, para la revisión de legibilidad
     microcapsulado: AjustesMicrocapsulado = field(default_factory=AjustesMicrocapsulado)
+    biblioteca: OpcionesBiblioteca = field(default_factory=OpcionesBiblioteca)
+    registro: OpcionesRegistro = field(default_factory=OpcionesRegistro)
 
     def __post_init__(self) -> None:
         if self.perfil not in PERFILES:
@@ -150,6 +180,10 @@ def cargar_configuracion(ruta: Path) -> Configuracion:
             datos.setdefault("idiomas", a_json(OpcionesIdioma()))
             datos.setdefault("perfil", PERFIL_PREDETERMINADO)
             datos.setdefault("microcapsulado", a_json(AjustesMicrocapsulado()))
+            datos.setdefault("biblioteca", a_json(OpcionesBiblioteca()))
+            datos.setdefault("registro", a_json(OpcionesRegistro()))
+            if isinstance(registro := datos["registro"], dict):  # antes solo había meses
+                registro.setdefault("por_curso", registro.get("meses") == OpcionesRegistro().meses)
         return desde_json(Configuracion, datos)
     except (OSError, ValueError):
         return Configuracion()

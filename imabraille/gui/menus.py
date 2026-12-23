@@ -12,10 +12,12 @@ from imabraille import __version__
 from imabraille.gui.dialogo_idioma import elegir_idioma
 from imabraille.gui.editor import Modo
 from imabraille.gui.hojas import mover_hoja
-from imabraille.gui.microcapsulado import exportar_principal
+from imabraille.gui.microcapsulado import exportar_dibujo, exportar_principal
+from imabraille.gui.teclas import cambiar_panel
 from imabraille.i18n import _, carpeta_programa, idioma_interfaz, ruta_manual
 
 if TYPE_CHECKING:
+    from imabraille.gui.aula.dialogo_guardar_biblioteca import Origen
     from imabraille.gui.ventana import Ventana
     from imabraille.gui.ventana_dibujo import VentanaDibujo
 
@@ -107,6 +109,17 @@ def menu_microcapsulado(exportar: Callable[[], None]) -> Elemento:
     return (wx.ID_ANY, _("Exportar para papel &microcapsulado…"), lambda _e: exportar())
 
 
+def menu_guardar_biblioteca(
+    ventana: wx.Window, principal: "Ventana", origen: "Origen | None" = None
+) -> Elemento:
+    """Elemento que guarda en la biblioteca el trabajo de la ventana o de `origen`."""
+    # Ese diálogo abre ventanas que también usan este módulo para sus menús.
+    from imabraille.gui.aula.dialogo_guardar_biblioteca import guardar_en_biblioteca
+
+    return (wx.ID_ANY, _("Guardar en &la biblioteca…\tCtrl+Alt+G"),
+            lambda _e: guardar_en_biblioteca(ventana, principal, origen))
+
+
 def menu_revision(ventana: "Ventana | VentanaDibujo") -> list[Elemento]:
     """Elementos que recorren los hallazgos de `ventana.revision`."""
     return [
@@ -122,6 +135,41 @@ def menu_linea_braille(ventana: "Ventana | VentanaDibujo", principal: "Ventana")
 
     return (wx.ID_ANY, _("Ver en línea &braille\tCtrl+L"),
             lambda _e: abrir_linea_braille(ventana, ventana.editor, principal))
+
+
+def menus_dibujo(
+    ventana: "VentanaDibujo", principal: "Ventana", propios: Mapping[str, Sequence[Elemento]],
+    exportar: Sequence[Elemento],
+) -> dict[str, Sequence[Elemento]]:
+    """Menús de una ventana de dibujo, con los `propios` de cada una y sus órdenes de exportar."""
+    return {
+        _("&Archivo"): [
+            (wx.ID_SAVE, _("&Guardar proyecto\tCtrl+S"), lambda _e: ventana.guardar()),
+            (wx.ID_SAVEAS, _("Guardar proyecto &como…\tCtrl+Shift+S"),
+             lambda _e: ventana.guardar(elegir=True)),
+            menu_guardar_biblioteca(ventana, principal),
+            None,
+            (wx.ID_ANY, _("&Exportar…\tCtrl+Shift+X"), lambda _e: ventana.exportar()),
+            (wx.ID_ANY, _("Exportar copia en ti&nta…\tCtrl+Shift+E"),
+             lambda _e: ventana.exportar_copia()),
+            menu_microcapsulado(lambda: exportar_dibujo(ventana, principal)), *exportar,
+            None,
+            (wx.ID_PRINT, _("&Imprimir…\tCtrl+P"), lambda _e: ventana.imprimir()),
+            None,
+            (wx.ID_CLOSE, _("Ce&rrar\tCtrl+W"), lambda _e: ventana.Close()),
+        ],
+        _("&Edición"): menu_edicion(ventana),
+        _("&Ver"): [
+            *menu_zoom(ventana, ventana.tecla_zoom), None, menu_linea_braille(ventana, principal),
+            None, *menu_revision(ventana), None, *menu_hojas(ventana), None,
+            (wx.ID_ANY, _("Cambiar entre el dib&ujo y la revisión\tF6"),
+             lambda _e: ventana.SetStatusText(
+                 cambiar_panel((ventana.vista, ventana.revision.panel), 1).GetName()))],
+        **propios,
+        _("A&ccesibilidad"): menu_accesibilidad(
+            lambda: principal.elegir_apariencia(ventana), lambda: elegir_idioma(ventana, principal),
+            lambda pasos: ventana.avisar(principal.apariencia.cambiar_letra(pasos))),
+    }
 
 
 def _acerca_de(ventana: "Ventana") -> None:
@@ -154,6 +202,11 @@ def abrir_manual(ventana: wx.Window) -> None:
 def menus_principales(ventana: "Ventana") -> dict[str, list[Elemento]]:
     """Menús de la ventana principal."""
     # Las ventanas que abren los asistentes también usan este módulo para sus menús.
+    from imabraille.gui.aula.apertura import abrir_editor
+    from imabraille.gui.aula.dialogo_alumnado import abrir_alumnado
+    from imabraille.gui.aula.preferencias_biblioteca import elegir_biblioteca
+    from imabraille.gui.aula.ventana_biblioteca import abrir_biblioteca
+    from imabraille.gui.aula.ventana_registro import abrir_registro
     from imabraille.gui.dialogo_lote import convertir_lote
     from imabraille.gui.estadistica.asistente_estadistica import nuevo_grafico
     from imabraille.gui.geometria.asistente_figura import nueva_figura
@@ -205,6 +258,19 @@ def menus_principales(ventana: "Ventana") -> dict[str, list[Elemento]]:
             (wx.ID_ANY, _("Nueva &figura…\tCtrl+Shift+M"), lambda _e: nueva_figura(ventana)),
             (wx.ID_ANY, _("Nuevo gráfico &estadístico…\tCtrl+Alt+M"),
              lambda _e: nuevo_grafico(ventana)),
+        ],
+        _("Au&la"): [
+            (wx.ID_ANY, _("&Alumnado…\tCtrl+Alt+A"), lambda _e: abrir_alumnado(ventana)),
+            (wx.ID_ANY, _("Nueva &ficha…\tCtrl+Alt+F"), lambda _e: abrir_editor(ventana)),
+            (wx.ID_ANY, _("A&brir ficha…"), lambda _e: abrir_editor(ventana, elegir=True)),
+            None,
+            (wx.ID_ANY, _("B&iblioteca…\tCtrl+Alt+B"), lambda _e: abrir_biblioteca(ventana)),
+            menu_guardar_biblioteca(ventana, ventana, ventana.archivo),
+            (wx.ID_ANY, _("&Preferencias de la biblioteca…"),
+             lambda _e: elegir_biblioteca(ventana, ventana)),
+            None,
+            (wx.ID_ANY, _("&Registro de impresiones…\tCtrl+Alt+R"),
+             lambda _e: abrir_registro(ventana)),
         ],
         _("A&ccesibilidad"): menu_accesibilidad(
             lambda: ventana.elegir_apariencia(ventana), lambda: elegir_idioma(ventana, ventana),

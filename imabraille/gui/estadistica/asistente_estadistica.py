@@ -16,6 +16,7 @@ from imabraille.nucleo.estadistica.datos import (
     EXTENSIONES_LIBRO, EXTENSIONES_TEXTO, ErrorEstadistica, hojas_de,
 )
 from imabraille.nucleo.estadistica.entrada import DatosEscritos, importar
+from imabraille.nucleo.estadistica.estado import EstadoEstadistica
 
 if TYPE_CHECKING:
     from imabraille.gui.ventana import Ventana
@@ -38,11 +39,11 @@ class AsistenteEstadistica(DialogoPasos):
 
     con_formulas = False
 
-    def __init__(self, principal: "Ventana") -> None:
+    def __init__(self, principal: "Ventana", padre: wx.Window | None = None) -> None:
         super().__init__(
             principal, _("Nuevo gráfico estadístico"),
             RecorridoEstadistica(
-                principal.pagina, principal.formulas, principal.archivo.idiomas.tabla))
+                principal.pagina, principal.formulas, principal.archivo.idiomas.tabla), padre)
 
     def crear_paneles(self, cuerpo: wx.Window) -> dict[Paso, PanelPaso]:
         recorrido = self.recorrido
@@ -85,6 +86,11 @@ class AsistenteEstadistica(DialogoPasos):
             self, _("Hoja con los datos:"), _("Elegir hoja"), hojas
         ) as dialogo:
             return dialogo.GetStringSelection() if dialogo.ShowModal() == wx.ID_OK else None
+
+    @property
+    def estado(self) -> EstadoEstadistica:
+        """Lo que ha elegido el usuario, si se terminó."""
+        return self.recorrido.terminado.estado
 
     def terminar(self) -> None:
         """El gráfico ya está dibujado desde el paso anterior."""

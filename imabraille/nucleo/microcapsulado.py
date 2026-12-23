@@ -63,6 +63,33 @@ class GraficoMicrocapsulado:
     sin_sitio: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class PaginaMixta:
+    """Texto con un gráfico debajo, que solo es posible en este papel.
+
+    La página del gráfico es la misma con el margen superior aumentado en lo que ocupa el texto.
+    """
+
+    texto: PaginaTexto
+    grafica: PaginaGrafica
+
+
+@dataclass(frozen=True)
+class HojaMixta:
+    """Una `PaginaMixta` lista para dibujar. El gráfico empieza a `desde_mm` del primer punto."""
+
+    texto: PaginaTexto
+    grafico: GraficoMicrocapsulado
+    desde_mm: float
+
+
+def grafica_de(hoja: PaginaBraille | PaginaMixta) -> PaginaGrafica | None:
+    """El gráfico de la página, si lo tiene."""
+    if isinstance(hoja, PaginaMixta):
+        return hoja.grafica
+    return hoja if isinstance(hoja, PaginaGrafica) else None
+
+
 def componer(
     pagina: PaginaGrafica, tabla: Tabla, grosor_mm: float, completos: bool
 ) -> GraficoMicrocapsulado:
@@ -97,20 +124,24 @@ def componer(
 
 
 def paginas_finales(
-    origen: Sequence[PaginaBraille], graficos: Mapping[int, GraficoMicrocapsulado], pagina: Pagina,
-    completos: bool,
-) -> list[PaginaTexto | GraficoMicrocapsulado]:
+    origen: Sequence[PaginaBraille | PaginaMixta], graficos: Mapping[int, GraficoMicrocapsulado],
+    pagina: Pagina, completos: bool,
+) -> list[PaginaTexto | GraficoMicrocapsulado | HojaMixta]:
     """Cada página con su gráfico, por su posición en `origen`.
 
     Con `completos`, la leyenda se maqueta otra vez sin los rótulos que ya se leen enteros en el
     dibujo, y desaparece si solo queda su título.
     """
     sobran = _frases_escritas(origen, graficos) if completos else frozenset()
-    hojas: list[PaginaTexto | GraficoMicrocapsulado] = []
+    hojas: list[PaginaTexto | GraficoMicrocapsulado | HojaMixta] = []
     repartidos = None
     for numero, hoja in enumerate(origen):
         if isinstance(hoja, PaginaGrafica):
             hojas.append(graficos[numero])
+        elif isinstance(hoja, PaginaMixta):
+            margen_mm = hoja.grafica.malla.pagina.margen_superior_mm
+            hojas.append(
+                HojaMixta(hoja.texto, graficos[numero], margen_mm - pagina.margen_superior_mm))
         elif not any(bloque.texto in sobran for bloque in hoja.bloques):
             hojas.append(hoja)
         elif hoja.bloques is not repartidos:  # las demás páginas del mismo texto ya van incluidas
@@ -122,14 +153,14 @@ def paginas_finales(
 
 
 def _frases_escritas(
-    origen: Sequence[PaginaBraille], graficos: Mapping[int, GraficoMicrocapsulado]
+    origen: Sequence[PaginaBraille | PaginaMixta], graficos: Mapping[int, GraficoMicrocapsulado]
 ) -> frozenset[str]:
     """Las de la leyenda de los rótulos que están enteros en todas las hojas en las que salen."""
     enteras: set[str] = set()
     faltan: set[str] = set()
     for numero, grafico in graficos.items():
         en_dibujo = {clave.texto for clave in grafico.vectorial.claves}
-        for rotulo in origen[numero].rotulos:
+        for rotulo in grafica_de(origen[numero]).rotulos:
             if rotulo.clave in en_dibujo:
                 resumido = rotulo.clave in grafico.resumidos
                 (faltan if resumido else enteras).add(frase_de(rotulo))

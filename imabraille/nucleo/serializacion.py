@@ -1,7 +1,7 @@
 """Paso de dataclasses a JSON y vuelta, con comprobación de tipos, y escritura segura."""
 
 import os
-import tempfile
+import uuid
 from dataclasses import fields, is_dataclass
 from enum import Enum
 from pathlib import Path
@@ -98,13 +98,15 @@ def escribir_seguro(ruta: Path, datos: bytes) -> None:
 
     Si algo falla (OSError), el archivo anterior queda intacto.
     """
-    descriptor, temporal = tempfile.mkstemp(prefix=f"{ruta.name}.", suffix=".tmp", dir=ruta.parent)
+    # Sin `tempfile`: en Windows se queda probando nombres si la carpeta no se puede escribir.
+    temporal = ruta.with_name(f"{ruta.name}.{uuid.uuid4().hex[:8]}.tmp")
+    archivo = temporal.open("xb")
     try:
-        with os.fdopen(descriptor, "wb") as archivo:
+        with archivo:
             archivo.write(datos)
             archivo.flush()
             os.fsync(archivo.fileno())
         os.replace(temporal, ruta)
     except BaseException:
-        Path(temporal).unlink(missing_ok=True)
+        temporal.unlink(missing_ok=True)
         raise

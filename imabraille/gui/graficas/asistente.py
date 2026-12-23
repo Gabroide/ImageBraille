@@ -16,7 +16,7 @@ from imabraille.gui.graficas.recorrido import Paso, Recorrido
 from imabraille.gui.graficas.recorrido_importado import RecorridoImportado
 from imabraille.gui.graficas.ventana_grafica import VentanaGrafica
 from imabraille.i18n import _
-from imabraille.nucleo.funciones.estado import GraficaTerminada
+from imabraille.nucleo.funciones.estado import EstadoGrafica, GraficaTerminada
 from imabraille.nucleo.importacion.geogebra import ImportacionGeogebra
 
 if TYPE_CHECKING:
@@ -38,14 +38,15 @@ class Asistente(DialogoPasos):
     """Termina con `wx.ID_OK` y la gráfica en `terminada`."""
 
     def __init__(
-        self, principal: "Ventana", importacion: ImportacionGeogebra | None = None
+        self, principal: "Ventana", importacion: ImportacionGeogebra | None = None,
+        padre: wx.Window | None = None,
     ) -> None:
         self.terminada: GraficaTerminada | None = None
         self._importacion = importacion
         super().__init__(
             principal, _("Nueva gráfica"),
             Recorrido(principal.formulas) if importacion is None
-            else RecorridoImportado(importacion, principal.pagina, principal.formulas))
+            else RecorridoImportado(importacion, principal.pagina, principal.formulas), padre)
 
     def crear_paneles(self, cuerpo: wx.Window) -> dict[Paso, PanelPaso]:
         recorrido, pagina = self.recorrido, self.principal.pagina
@@ -70,6 +71,11 @@ class Asistente(DialogoPasos):
 
     def terminar(self) -> None:
         self.terminada = self._ventana.terminar()
+
+    @property
+    def estado(self) -> EstadoGrafica:
+        """Lo que ha elegido el usuario, si se terminó."""
+        return self.terminada.estado
 
     def al_salir(self) -> None:
         self._estudio.tarea.cancelar()

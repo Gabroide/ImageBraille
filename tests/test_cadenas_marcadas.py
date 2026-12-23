@@ -12,11 +12,16 @@ from imabraille import i18n
 from imabraille.impresion.exportadores import Formato
 from imabraille.nucleo.ajustes_tinta import ModoTinta
 from imabraille.nucleo.apariencia import COLORES, EstiloFoco, Tema
+from imabraille.nucleo.aula.filas_registro import Periodo
+from imabraille.nucleo.biblioteca.busqueda import Orden
 from imabraille.nucleo.braille.tablas import Tabla
 from imabraille.nucleo.braille.tratamiento import Representacion
 from imabraille.nucleo.estadistica.entrada import PrimeraLinea
 from imabraille.nucleo.estadistica.estado import ModoIntervalos
 from imabraille.nucleo.estadistica.graficos import TipoGrafico
+from imabraille.nucleo.fichas.generacion import Versiones
+from imabraille.nucleo.fichas.modelo import Version
+from imabraille.nucleo.fichas.pautas import TipoPauta
 from imabraille.nucleo.filtros import PREAJUSTES, Situacion
 from imabraille.nucleo.funciones.modelo import Estilo
 from imabraille.nucleo.funciones.recorrido import TipoPaso
@@ -64,12 +69,16 @@ MARCAS_NUCLEO = {"M_", "MN_", "N_"}
 METODOS = {"t", "nt"}  # de `Contenido`
 SIN_MOSTRAR = {"anotar", "IndexError"}  # registro y errores de programación
 ARCHIVOS = sorted((PAQUETE / "gui").rglob("*.py")) + sorted((PAQUETE / "impresion").glob("*.py"))
+_SQL = re.compile(
+    r"(SELECT|INSERT INTO|UPDATE|DELETE FROM|(CREATE|DROP)( VIRTUAL)? (TABLE|VIEW)|PRAGMA|BEGIN) ")
 NUCLEO = sorted((PAQUETE / "nucleo").rglob("*.py"))
 
 
 def _es_texto(cadena: str) -> bool:
     """Si tiene letras acentuadas, signos del castellano, un atajo o palabras separadas."""
     if cadena.strip() in ("«", "…"):  # solo el signo
+        return False
+    if _SQL.match(cadena):
         return False
     return bool(re.search(
         r"[áéíóúüñÁÉÍÓÚÑ¿¡«…]|&[^\W\d_]|^[A-Z][a-z]+:$|[^\W\d_]{2,}[:.,]? |[ .] ?[^\W\d_]{2,} ", cadena))
@@ -111,6 +120,7 @@ def test_detector() -> None:
     assert sin_marcar('wx.Button(p, label="Con&vertir")') == [(1, "Con&vertir")]
     assert sin_marcar('avisar(f"Quedan {n} puntos")') == [(1, "Quedan ")]
     assert sin_marcar('"""Título."""\navisar(_("Opción no válida"))\nanotar("Error al leer", e)') == []
+    assert sin_marcar('base.execute("DELETE FROM alumnos WHERE id=?")') == []
 
 
 @pytest.mark.parametrize("ruta", ARCHIVOS, ids=lambda ruta: f"{ruta.parent.name}/{ruta.name}")
@@ -159,7 +169,8 @@ def test_nombres_visibles_en_la_plantilla() -> None:
     valores = {
         e.value for clase in (
             ModoTinta, EstiloFoco, Tema, Situacion, Escritura, Color, Orientacion, Trama, Confianza,
-            TipoGrafico, PrimeraLinea, ModoIntervalos, TipoPaso, Estilo)
+            TipoGrafico, PrimeraLinea, ModoIntervalos, TipoPaso, Estilo, Version, Versiones,
+            TipoPauta, Orden, Periodo)
         for e in clase}
     nombres = {e.nombre for clase in (Formato, Tabla, Representacion) for e in clase}
     opciones = {

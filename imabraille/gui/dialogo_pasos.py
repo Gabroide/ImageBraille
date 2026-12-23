@@ -21,14 +21,18 @@ _ANCHO_MIN = 480  # para que el título de cada paso quepa en una línea
 class DialogoPasos(wx.Dialog):
     """Un panel por paso de `recorrido`. Termina con `wx.ID_OK` si `terminar` no falla.
 
-    `nombre` es el del asistente, para el título de la ventana.
+    `nombre` es el del asistente, para el título de la ventana. `padre` es la ventana que lo abre,
+    si no es la principal.
     """
 
     con_formulas = True  # si algún paso las tiene y se puede elegir cómo se ven
 
-    def __init__(self, principal: "Ventana", nombre: str, recorrido: RecorridoPasos) -> None:
+    def __init__(
+        self, principal: "Ventana", nombre: str, recorrido: RecorridoPasos,
+        padre: wx.Window | None = None,
+    ) -> None:
         super().__init__(
-            principal, title=nombre, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            padre or principal, title=nombre, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.principal, self._apariencia = principal, principal.apariencia
         self._nombre, self.recorrido = nombre, recorrido
         self._titulo = Aviso(self)

@@ -5,9 +5,12 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 
+from imabraille.i18n import Mensaje
+from imabraille.impresion.anotacion import registrar
 from imabraille.impresion.canales import CanalArchivo
 from imabraille.impresion.decodificador import decodificar
 from imabraille.impresion.exportadores import FORMATOS_IMAGEN, Formato, completar_ruta, exportar
+from imabraille.nucleo.aula.registro import Procedencia
 from imabraille.nucleo.braille.tablas import Tabla
 from imabraille.nucleo.funciones.estudio import estudiar
 from imabraille.nucleo.funciones.expresiones import interpretar, leer_numero
@@ -69,6 +72,12 @@ def _limite(valor: str, signo: str) -> Limite:
     return Limite(leer_numero(valor), incluido=signo.endswith("="))
 
 
+def escribir_aviso(aviso: Mensaje | None) -> None:
+    """Escribe en la consola el aviso de que algo no se ha podido anotar, si lo hay."""
+    if aviso is not None:
+        print(f"Aviso: {aviso}")
+
+
 def orden_grafica(argumentos: argparse.Namespace, _preguntar: Callable[[str], str]) -> int:
     """Guarda el estudio y la gráfica; sin rango, con la ventana automática."""
     pagina = Pagina.desde_formato(argumentos.papel)
@@ -86,6 +95,8 @@ def orden_grafica(argumentos: argparse.Namespace, _preguntar: Callable[[str], st
     if formato is Formato.IBE:
         decodificar(datos).a_paginas(pagina)
     CanalArchivo(salida).enviar(datos, "Gráfica")
+    if formato is Formato.IBE:
+        escribir_aviso(registrar([datos], Procedencia("Gráfica"), pagina.modelo))
     for aviso in grafica.avisos:
         print(f"Aviso: {aviso}")
     print(f"Guardado en {salida}: {len(paginas) - 1} página(s) de texto y la gráfica.")

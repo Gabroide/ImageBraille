@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from imabraille.i18n import MN_, M_, Mensaje, unir
+from imabraille.nucleo.aula.registro import Procedencia
 from imabraille.nucleo.documento_braille import PaginaBraille, PaginaGrafica, tramos
 from imabraille.nucleo.legibilidad.resumen import Legibilidad, reunir
 
@@ -31,6 +32,11 @@ class ResultadoArchivo:
     def puntos(self) -> int:
         """Puntos de las páginas gráficas."""
         return sum(h.malla.contar() for h in self.paginas if isinstance(h, PaginaGrafica))
+
+    @property
+    def procedencia(self) -> Procedencia:
+        """Con lo que se anota en el registro de impresiones."""
+        return Procedencia.de(self.origen.stem, self.origen, self.legibilidad)
 
     def renglones(self) -> list[str]:
         """Datos del archivo para el informe."""
@@ -107,6 +113,11 @@ class InformeLote:
     def documentos(self) -> tuple[tuple[PaginaBraille, ...], ...]:
         """Páginas de cada archivo convertido."""
         return tuple(r.paginas for r in self.resultados if r.paginas)
+
+    @property
+    def procedencias(self) -> tuple[Procedencia, ...]:
+        """De qué archivo es cada uno de los `documentos`."""
+        return tuple(r.procedencia for r in self.resultados if r.paginas)
 
     @property
     def avisos(self) -> list[str]:

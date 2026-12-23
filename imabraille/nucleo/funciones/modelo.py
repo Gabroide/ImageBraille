@@ -1,7 +1,8 @@
 """Función definida por uno o varios tramos y gráfica de una o varias funciones."""
 
+from collections.abc import Collection
 from dataclasses import dataclass, field, replace
-from enum import Enum
+from enum import Enum, auto
 from functools import cmp_to_key
 from itertools import combinations
 
@@ -72,6 +73,19 @@ class Estilo(Enum):
     PUNTEADA = "punteada"
 
 
+class Ocultos(Enum):
+    """Qué se hace con lo que está oculto en la versión del alumno."""
+
+    IGUAL = auto()  # se dibuja como lo demás
+    SIN_DIBUJAR = auto()
+    DESTACADOS = auto()  # con otro estilo de línea, si queda alguno libre
+
+
+def estilo_libre(propio: Estilo, usados: Collection[Estilo]) -> Estilo:
+    """El propio si no lo usa nadie más; si no, el primero libre o, sin ninguno, el propio."""
+    return next((e for e in (propio, *Estilo) if e not in usados), propio)
+
+
 @dataclass(frozen=True)
 class Curva:
     """Función de una gráfica con su estilo. La clave que la identifica es su nombre."""
@@ -87,12 +101,16 @@ class Curva:
 
 @dataclass(frozen=True)
 class Grafica:
-    """De 1 a 3 funciones. Si hay varias, cada una lleva una clave y un estilo distintos."""
+    """De 1 a 3 funciones. Si hay varias, cada una lleva una clave y un estilo distintos.
+
+    Si es `parcial`, faltan funciones que no se dibujan, y puede no quedar ninguna: solo los ejes.
+    """
 
     curvas: tuple[Curva, ...]
+    parcial: bool = False
 
     def __post_init__(self) -> None:
-        if not 1 <= len(self.curvas) <= MAX_FUNCIONES:
+        if not (0 if self.parcial else 1) <= len(self.curvas) <= MAX_FUNCIONES:
             raise ErrorFuncion(M_(
                 "Una gráfica lleva entre 1 y {max_funciones} funciones", max_funciones=MAX_FUNCIONES))
         if not self.varias:
@@ -121,7 +139,11 @@ class Grafica:
     @property
     def varias(self) -> bool:
         """Si hay más de una función, y entonces hacen falta claves y leyenda."""
-        return len(self.curvas) > 1
+        return self.parcial or len(self.curvas) > 1
+
+    def sin(self, claves: Collection[str]) -> "Grafica":
+        """Sin las funciones de esas claves. Las demás conservan la suya."""
+        return Grafica(tuple(c for c in self.curvas if c.clave not in claves), parcial=True)
 
 
 def _comprobar_par(i: int, uno: Tramo, j: int, otro: Tramo) -> None:

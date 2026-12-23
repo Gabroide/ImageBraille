@@ -1,6 +1,5 @@
 """Filtros que deciden qué líneas detectadas se convierten en puntos."""
 
-import unicodedata
 from dataclasses import dataclass, field, replace
 from enum import Enum
 
@@ -8,6 +7,7 @@ import cv2
 import numpy as np
 
 from imabraille.i18n import M_, N_
+from imabraille.nucleo.comparacion import sin_tildes
 from imabraille.nucleo.linea import Color, Linea, Orientacion
 from imabraille.nucleo.preproceso import OpcionesPreproceso, Umbral
 from imabraille.nucleo.trazado import ModoDeteccion
@@ -92,16 +92,11 @@ PREAJUSTES: dict[str, Preajuste] = {
 }
 
 
-def _sin_tildes(texto: str) -> str:
-    descompuesto = unicodedata.normalize("NFD", texto.casefold())
-    return "".join(c for c in descompuesto if not unicodedata.combining(c))
-
-
 def buscar_preajuste(texto: str) -> Preajuste:
     """Preajuste cuyo nombre empieza por el texto, sin distinguir tildes ni mayúsculas."""
-    buscado = _sin_tildes(texto.strip())
+    buscado = sin_tildes(texto.strip())
     encontrados = [
-        p for n, p in PREAJUSTES.items() if buscado and _sin_tildes(n).startswith(buscado)
+        p for n, p in PREAJUSTES.items() if buscado and sin_tildes(n).startswith(buscado)
     ]
     if len(encontrados) != 1:
         nombres = ", ".join(f"«{n}»" for n in PREAJUSTES)

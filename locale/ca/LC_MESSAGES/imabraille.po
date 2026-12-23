@@ -1,9 +1,9 @@
 # Traducción de ImaBraille.
 msgid ""
 msgstr ""
-"Project-Id-Version: ImaBraille 0.2.0\n"
+"Project-Id-Version: ImaBraille 0.3.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 12:28+0100\n"
+"POT-Creation-Date: 2026-12-23 18:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ca\n"
@@ -69,15 +69,6 @@ msgstr "Documents ({patron})|{patron}"
 
 #: imabraille/gui/archivo.py
 #, python-brace-format
-msgid "No se recuperan las últimas opciones: {error}"
-msgstr "No es recuperen les últimes opcions: {error}"
-
-#: imabraille/gui/archivo.py
-msgid "No se pueden recordar las opciones"
-msgstr "No es poden recordar les opcions"
-
-#: imabraille/gui/archivo.py
-#, python-brace-format
 msgid "Hay cambios sin guardar en «{nombre}». ¿Guardarlos?"
 msgstr "Hi ha canvis sense desar a «{nombre}». Vols desar-los?"
 
@@ -127,38 +118,33 @@ msgstr "No s'ha pogut desar el projecte"
 msgid "Proyecto guardado en {archivo}."
 msgstr "Projecte desat a {archivo}."
 
-#: imabraille/gui/archivo.py imabraille/gui/ventana_dibujo.py imabraille/gui/ventana_texto.py
-msgid "Cambios sin guardar"
-msgstr "Canvis sense desar"
+#: imabraille/gui/aula/apertura.py
+msgid "Abrir ficha"
+msgstr "Obrir fitxa"
 
-#: imabraille/gui/archivo.py imabraille/gui/ventana_dibujo.py imabraille/gui/ventana_texto.py
-msgid "&Guardar"
-msgstr "&Desa"
+#: imabraille/gui/aula/apertura.py
+msgid "No se puede abrir la ficha"
+msgstr "No es pot obrir la fitxa"
 
-#: imabraille/gui/archivo.py imabraille/gui/ventana_dibujo.py imabraille/gui/ventana_texto.py
-msgid "&No guardar"
-msgstr "&No desis"
+#: imabraille/gui/aula/apertura.py
+msgid "¿En qué ficha?"
+msgstr "En quina fitxa?"
 
-#: imabraille/gui/archivo.py imabraille/gui/ventana_dibujo.py imabraille/gui/ventana_texto.py
-msgid "&Cancelar"
-msgstr "&Cancel·la"
+#: imabraille/gui/aula/apertura.py
+msgid "Usar en una ficha"
+msgstr "Usa en una fitxa"
 
-#: imabraille/gui/caras.py
-msgid "Revisar la legi&bilidad"
-msgstr "Revisar la llegi&bilitat"
+#: imabraille/gui/aula/apertura.py
+msgid "Una ficha nueva"
+msgstr "Una fitxa nova"
 
-#: imabraille/gui/caras.py
-msgid "&Doble cara (solo texto)"
-msgstr "&Doble cara (només text)"
+#: imabraille/gui/aula/buscador.py
+#, python-brace-format
+msgid "Se ha buscado en la última lista leída, que puede no estar al día. {causa}"
+msgstr "S'ha cercat en l'última llista llegida, que pot no estar al dia. {causa}"
 
-#: imabraille/gui/caras.py
-msgid "Numerar pá&ginas"
-msgstr "Numerar pà&gines"
-
-#: imabraille/gui/caras.py
-msgid "Opciones de la exportación"
-msgstr "Opcions de l'exportació"
-
+#: imabraille/gui/aula/controles.py imabraille/gui/aula/dialogo_generar.py
+#: imabraille/gui/aula/dialogo_reimprimir.py imabraille/gui/aula/dialogos_datos.py
 #: imabraille/gui/caras.py imabraille/gui/dialogo_apariencia.py imabraille/gui/dialogo_hojas.py
 #: imabraille/gui/dialogo_idioma.py imabraille/gui/dialogo_imprimir.py imabraille/gui/dialogo_pasos.py
 #: imabraille/gui/dialogo_sonido.py imabraille/gui/dialogo_tinta.py
@@ -167,15 +153,1262 @@ msgstr "Opcions de l'exportació"
 msgid "Cancelar"
 msgstr "Cancel·la"
 
-#: imabraille/gui/caras.py imabraille/gui/dialogo_apariencia.py imabraille/gui/dialogo_hojas.py
+#: imabraille/gui/aula/controles.py imabraille/gui/aula/dialogos_datos.py imabraille/gui/caras.py
+#: imabraille/gui/dialogo_apariencia.py imabraille/gui/dialogo_hojas.py
 #: imabraille/gui/dialogo_idioma.py imabraille/gui/dialogo_sonido.py imabraille/gui/dialogo_tinta.py
 #: imabraille/gui/microcapsulado.py imabraille/gui/ventana_texto.py
 msgid "Aceptar"
 msgstr "D'acord"
 
+#: imabraille/gui/aula/controles_cabecera.py
+msgid "&Fecha:"
+msgstr "&Data:"
+
+#: imabraille/gui/aula/controles_cabecera.py
+msgid "Tabla braille, si no es para un alumno:"
+msgstr "Taula braille, si no és per a un alumne:"
+
+#: imabraille/gui/aula/controles_cabecera.py imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "Tít&ulo:"
+msgstr "Tít&ol:"
+
+#: imabraille/gui/aula/controles_cabecera.py imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "Cu&rso:"
+msgstr "C&urs:"
+
+#: imabraille/gui/aula/controles_cabecera.py imabraille/gui/aula/dialogo_guardar_biblioteca.py
+#: imabraille/gui/aula/filtros_registro.py
+msgid "A&signatura:"
+msgstr "A&ssignatura:"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Datos legibles (*.json)|*.json"
+msgstr "Dades llegibles (*.json)|*.json"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+#, python-brace-format
+msgid "Se borrará a {alumno}: su nombre, su tabla, su perfil y sus notas."
+msgstr "S'esborrarà {alumno}: el nom, la taula, el perfil i les notes."
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+#, python-brace-format
+msgid "También {n} anotación del registro de impresiones."
+msgid_plural "También {n} anotaciones del registro de impresiones."
+msgstr[0] "També {n} anotació del registre d'impressions."
+msgstr[1] "També {n} anotacions del registre d'impressions."
+msgstr[2] "També {n} anotacions del registre d'impressions."
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "No tiene anotaciones en el registro de impresiones."
+msgstr "No té anotacions al registre d'impressions."
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+#, python-brace-format
+msgid "También {n} copia exacta de lo impreso."
+msgid_plural "También {n} copias exactas de lo impreso."
+msgstr[0] "També {n} còpia exacta del que s'ha imprès."
+msgstr[1] "També {n} còpies exactes del que s'ha imprès."
+msgstr[2] "També {n} còpies exactes del que s'ha imprès."
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Alumnado"
+msgstr "Alumnat"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Grupos &y alumnos:"
+msgstr "Grups &i alumnes:"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Añadir &grupo…"
+msgstr "Afegeix un &grup…"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Añadir &alumno…"
+msgstr "Afegeix un &alumne…"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Archi&var grupo"
+msgstr "Ar&xiva el grup"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "&Borrar alumno…"
+msgstr "Es&borra l'alumne…"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "E&xportar sus datos…"
+msgstr "Expor&ta les seves dades…"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "&Cerrar"
+msgstr "Tan&ca"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "No hay ningún grupo. Pulse «Añadir grupo»."
+msgstr "No hi ha cap grup. Prem «Afegeix un grup»."
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Recuperar gr&upo"
+msgstr "Rec&upera el grup"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+#, python-brace-format
+msgid "Guardado: {nombre}."
+msgstr "Desat: {nombre}."
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Grupo archivado: ya no sale al imprimir ni al exportar."
+msgstr "Grup arxivat: ja no surt en imprimir ni en exportar."
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Grupo recuperado."
+msgstr "Grup recuperat."
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Los grupos no se borran: se archivan."
+msgstr "Els grups no s'esborren: s'arxiven."
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Borrar alumno"
+msgstr "Esborra l'alumne"
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+#, python-brace-format
+msgid "Borrado: {nombre}."
+msgstr "Esborrat: {nombre}."
+
+#: imabraille/gui/aula/dialogo_alumnado.py
+msgid "Exportar los datos del alumno"
+msgstr "Exporta les dades de l'alumne"
+
+#: imabraille/gui/aula/dialogo_alumnado.py imabraille/gui/aula/dialogos_datos.py
+msgid "No se puede guardar"
+msgstr "No es pot desar"
+
+#: imabraille/gui/aula/dialogo_alumnado.py imabraille/gui/aula/preferencias_registro.py
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "No se puede borrar"
+msgstr "No es pot esborrar"
+
+#: imabraille/gui/aula/dialogo_alumnado.py imabraille/gui/aula/selector.py
+msgid "No se puede leer el alumnado"
+msgstr "No es pot llegir l'alumnat"
+
+#: imabraille/gui/aula/dialogo_alumnado.py imabraille/gui/aula/ventana_registro.py
+#: imabraille/gui/graficas/sonido_grafica.py imabraille/gui/graficas/ventana_grafica.py
+#: imabraille/gui/salida.py
+#, python-brace-format
+msgid "Exportado a {archivo}."
+msgstr "Exportat a {archivo}."
+
+#: imabraille/gui/aula/dialogo_alumnado.py imabraille/gui/aula/ventana_registro.py
+#: imabraille/gui/graficas/sonido_grafica.py imabraille/gui/graficas/ventana_grafica.py
+#: imabraille/gui/salida.py
+msgid "No se pudo exportar"
+msgstr "No s'ha pogut exportar"
+
+#: imabraille/gui/aula/dialogo_alumnado.py imabraille/gui/geometria/pasos_figura.py
+#: imabraille/gui/graficas/paso_funciones.py imabraille/gui/graficas/pasos_funcion.py
+#: imabraille/gui/graficas/pasos_regiones.py
+msgid "&Editar…"
+msgstr "&Editar…"
+
+#: imabraille/gui/aula/dialogo_alumnado.py imabraille/nucleo/aula/filas_registro.py
+msgid "No se puede deshacer. ¿Borrar?"
+msgstr "No es pot desfer. Vols esborrar-ho?"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Añadir ejercicio"
+msgstr "Afegeix un exercici"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Editar ejercicio"
+msgstr "Edita l'exercici"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "En&unciado:"
+msgstr "En&unciat:"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Se &trabaja con:"
+msgstr "Es &treballa amb:"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "solo el enunciado"
+msgstr "només l'enunciat"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "un material: gráfica, figura, imagen o documento"
+msgstr "un material: gràfica, figura, imatge o document"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "&Líneas en blanco para la respuesta:"
+msgstr "&Línies en blanc per a la resposta:"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "&Solución escrita, solo para el solucionario:"
+msgstr "&Solució escrita, només per al solucionari:"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "&Material:"
+msgstr "&Material:"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Elegir &archivo…"
+msgstr "Tria un f&itxer…"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Crear &gráfica…"
+msgstr "Crea una &gràfica…"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Crear &figura…"
+msgstr "Crea una &figura…"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Crear gráfico &estadístico…"
+msgstr "Crea un gràfic &estadístic…"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "gráfico estadístico"
+msgstr "gràfic estadístic"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Archivo o asistente"
+msgstr "Fitxer o assistent"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Datos que cambian en cada alumno:"
+msgstr "Dades que canvien en cada alumne:"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "&Variantes…"
+msgstr "&Variants…"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "No se puede usar el material"
+msgstr "No es pot fer servir el material"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+#, python-brace-format
+msgid "Material: {material}."
+msgstr "Material: {material}."
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Se han quitado las variantes, que eran del material anterior."
+msgstr "S'han tret les variants, que eren del material anterior."
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Elegir material"
+msgstr "Tria el material"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "P&oner como material"
+msgstr "&Posa com a material"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "Elija el material o cree uno."
+msgstr "Tria el material o crea'n un."
+
+#: imabraille/gui/aula/dialogo_ejercicio.py
+msgid "El ejercicio no está completo"
+msgstr "L'exercici no està complet"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py imabraille/gui/aula/dialogo_generar.py
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py imabraille/gui/aula/editor_ficha.py
+#: imabraille/gui/aula/selector.py imabraille/gui/geometria/pasos_figura.py
+#: imabraille/gui/graficas/pasos_funcion.py
+msgid "ninguno"
+msgstr "cap"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py imabraille/gui/aula/preferencias_biblioteca.py
+msgid "Biblioteca"
+msgstr "Biblioteca"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py imabraille/gui/aula/ventana_biblioteca.py
+msgid "No hay ningún trabajo elegido."
+msgstr "No hi ha cap treball triat."
+
+#: imabraille/gui/aula/dialogo_ejercicio.py imabraille/gui/geometria/ventana_figura.py
+msgid "figura"
+msgstr "figura"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py imabraille/gui/graficas/apertura.py
+#: imabraille/gui/graficas/ventana_grafica.py
+msgid "gráfica"
+msgstr "gràfica"
+
+#: imabraille/gui/aula/dialogo_ejercicio.py imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "pauta: {pauta}"
+msgstr "pauta: {pauta}"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "Generar fichas"
+msgstr "Genera les fitxes"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "&Para:"
+msgstr "&Per a:"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "&Numerar páginas"
+msgstr "&Numera les pàgines"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "Preparar y contar las &hojas"
+msgstr "Prepara i compta els f&ulls"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "&Formato de los archivos:"
+msgstr "&Format dels fitxers:"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "&Carpeta de salida:"
+msgstr "&Carpeta de sortida:"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "&Imprimir todo…"
+msgstr "&Imprimeix-ho tot…"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "&Exportar a la carpeta"
+msgstr "&Exporta a la carpeta"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "Exportar e i&mprimir…"
+msgstr "Exporta i i&mprimeix…"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "No se pudieron generar las fichas"
+msgstr "No s'han pogut generar les fitxes"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "No se pueden generar las fichas"
+msgstr "No es poden generar les fitxes"
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "Cancelado. No hay nada preparado."
+msgstr "Cancel·lat. No hi ha res preparat."
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "Fichas enviadas."
+msgstr "Fitxes enviades."
+
+#: imabraille/gui/aula/dialogo_generar.py
+msgid "No se puede exportar"
+msgstr "No es pot exportar"
+
+#: imabraille/gui/aula/dialogo_generar.py imabraille/gui/aula/dialogo_reimprimir.py
 #: imabraille/gui/caras.py imabraille/gui/dialogo_imprimir.py imabraille/gui/panel_documento.py
 msgid "&Resumen:"
 msgstr "&Resum:"
+
+#: imabraille/gui/aula/dialogo_generar.py imabraille/gui/aula/preferencias_biblioteca.py
+#: imabraille/gui/dialogo_imprimir.py imabraille/gui/dialogo_lote.py
+msgid "E&xaminar…"
+msgstr "E&xamina…"
+
+#: imabraille/gui/aula/dialogo_generar.py imabraille/gui/aula/vista_previa.py
+msgid "&Versión:"
+msgstr "&Versió:"
+
+#: imabraille/gui/aula/dialogo_generar.py imabraille/gui/caras.py
+msgid "&Doble cara (solo texto)"
+msgstr "&Doble cara (només text)"
+
+#: imabraille/gui/aula/dialogo_generar.py imabraille/gui/dialogo_lote.py
+msgid "Progreso:"
+msgstr "Progrés:"
+
+#: imabraille/gui/aula/dialogo_generar.py imabraille/gui/dialogo_lote.py
+msgid "Carpeta de salida"
+msgstr "Carpeta de sortida"
+
+#: imabraille/gui/aula/dialogo_generar.py imabraille/gui/dialogo_lote.py
+msgid "Escriba la ruta completa de la carpeta de salida o elíjala con Examinar."
+msgstr "Escriu el camí complet de la carpeta de sortida o tria-la amb Examina."
+
+#: imabraille/gui/aula/dialogo_generar.py imabraille/gui/dialogo_lote.py
+msgid "Cerrar"
+msgstr "Tanca"
+
+#: imabraille/gui/aula/dialogo_generar.py imabraille/gui/dialogo_lote.py
+msgid "Cancelando…"
+msgstr "S'està cancel·lant…"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "No se puede guardar en la biblioteca"
+msgstr "No es pot desar a la biblioteca"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+#, python-brace-format
+msgid "Guardado en la biblioteca: «{titulo}», versión {n}."
+msgstr "Desat a la biblioteca: «{titulo}», versió {n}."
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "Guardar en la biblioteca"
+msgstr "Desa a la biblioteca"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "&Guardar como:"
+msgstr "&Desa com a:"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+#, python-brace-format
+msgid "versión nueva de «{titulo}»"
+msgstr "versió nova de «{titulo}»"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "trabajo nuevo, aparte del anterior"
+msgstr "treball nou, a part de l'anterior"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "&Descripción:"
+msgstr "Desc&ripció:"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "Tomar la asignatura &y el curso del grupo:"
+msgstr "Agafa l'assignatura i el curs del &grup:"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "&Etiquetas, separadas por comas:"
+msgstr "&Etiquetes, separades per comes:"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "&Autor:"
+msgstr "&Autor:"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "&Idioma:"
+msgstr "&Idioma:"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "&Perfil de lector recomendado:"
+msgstr "&Perfil de lector recomanat:"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "Tabla &braille y legibilidad:"
+msgstr "Taula &braille i llegibilitat:"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "Puestos la asignatura y el curso del grupo."
+msgstr "S'han posat l'assignatura i el curs del grup."
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "calculando la legibilidad…"
+msgstr "s'està calculant la llegibilitat…"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "Sin gráficos que revisar."
+msgstr "Sense gràfics per revisar."
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "No se ha podido calcular la legibilidad."
+msgstr "No s'ha pogut calcular la llegibilitat."
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "Los datos no están completos"
+msgstr "Les dades no estan completes"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py
+msgid "Guardando en la biblioteca…"
+msgstr "S'està desant a la biblioteca…"
+
+#: imabraille/gui/aula/dialogo_guardar_biblioteca.py imabraille/gui/dialogo_apariencia.py
+msgid "&Tema:"
+msgstr "&Tema:"
+
+#: imabraille/gui/aula/dialogo_reimprimir.py
+msgid "Reimprimir"
+msgstr "Reimpressió"
+
+#: imabraille/gui/aula/dialogo_reimprimir.py
+#, python-brace-format
+msgid "La impresora de aquella vez, «{impresora}», ya no está: compruebe la elegida."
+msgstr "La impressora d'aquella vegada, «{impresora}», ja no hi és: comprova la triada."
+
+#: imabraille/gui/aula/dialogo_reimprimir.py
+msgid "Reim&primir"
+msgstr "Reim&primeix"
+
+#: imabraille/gui/aula/dialogo_reimprimir.py imabraille/gui/aula/filtros_registro.py
+#: imabraille/gui/dialogo_imprimir.py
+msgid "&Impresora:"
+msgstr "&Impressora:"
+
+#: imabraille/gui/aula/dialogo_reimprimir.py imabraille/gui/dialogo_imprimir.py
+msgid "archivo .prn"
+msgstr "fitxer .prn"
+
+#: imabraille/gui/aula/dialogo_reimprimir.py imabraille/gui/dialogo_imprimir.py
+msgid "Guardar el trabajo"
+msgstr "Desar el treball"
+
+#: imabraille/gui/aula/dialogo_reimprimir.py imabraille/gui/dialogo_imprimir.py
+msgid "Enviando…"
+msgstr "S'està enviant…"
+
+#: imabraille/gui/aula/dialogo_reimprimir.py imabraille/gui/dialogo_imprimir.py
+msgid "No se pudo enviar"
+msgstr "No s'ha pogut enviar"
+
+#: imabraille/gui/aula/dialogo_reimprimir.py imabraille/gui/salida.py
+msgid "Registro de impresiones"
+msgstr "Registre d'impressions"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "Dato que cambia"
+msgstr "Dada que canvia"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "&Nombre, por ejemplo a:"
+msgstr "&Nom, per exemple a:"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "&Desde:"
+msgstr "&Des de:"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "&Hasta:"
+msgstr "&Fins a:"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "&Paso, de un valor al siguiente:"
+msgstr "&Pas, d'un valor al següent:"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "O solo estos &valores, separados por punto y coma:"
+msgstr "O només aquests &valors, separats per punt i coma:"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "Que no pueda ser &0"
+msgstr "Que no pugui ser &0"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+#, python-brace-format
+msgid "Ya hay un dato que se llama «{nombre}»."
+msgstr "Ja hi ha una dada que es diu «{nombre}»."
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "El dato no es válido"
+msgstr "La dada no és vàlida"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "Variantes"
+msgstr "Variants"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "Da&tos que cambian:"
+msgstr "Da&des que canvien:"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "&Campos del proyecto:"
+msgstr "&Camps del projecte:"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "Ca&mbiar el campo…"
+msgstr "Ca&nvia el camp…"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "Con di&scriminante mayor que 0"
+msgstr "Amb di&scriminant més gran que 0"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "Con &raíces enteras"
+msgstr "Amb a&rrels enteres"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "&Probar"
+msgstr "&Prova"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+#, python-brace-format
+msgid "Escriba {dato} en los campos del proyecto, en el enunciado o en la solución."
+msgstr "Escriu {dato} als camps del projecte, a l'enunciat o a la solució."
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "No hay ningún dato. Use Añadir."
+msgstr "No hi ha cap dada. Usa Afegeix."
+
+#: imabraille/gui/aula/dialogo_variantes.py
+#, python-brace-format
+msgid "Eliminado el dato {nombre}."
+msgstr "Eliminada la dada {nombre}."
+
+#: imabraille/gui/aula/dialogo_variantes.py
+#, python-brace-format
+msgid "{campo}. Escriba los datos entre llaves, por ejemplo {ejemplo}:"
+msgstr "{campo}. Escriu les dades entre claus, per exemple {ejemplo}:"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "Campo del proyecto"
+msgstr "Camp del projecte"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "El campo ya no cambia."
+msgstr "El camp ja no canvia."
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "No hay variantes: todas las fichas serán iguales."
+msgstr "No hi ha variants: totes les fitxes seran iguals."
+
+#: imabraille/gui/aula/dialogo_variantes.py
+msgid "Las variantes no son válidas"
+msgstr "Les variants no són vàlides"
+
+#: imabraille/gui/aula/dialogo_variantes.py
+#, python-brace-format
+msgid "Por ejemplo: {datos}."
+msgstr "Per exemple: {datos}."
+
+#: imabraille/gui/aula/dialogo_variantes.py imabraille/gui/aula/editor_ficha.py
+msgid "Aña&dir…"
+msgstr "&Afegeix…"
+
+#: imabraille/gui/aula/dialogo_variantes.py imabraille/gui/aula/editor_ficha.py
+msgid "Ed&itar…"
+msgstr "&Edita…"
+
+#: imabraille/gui/aula/dialogo_variantes.py imabraille/gui/aula/editor_ficha.py
+#: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/paso_funciones.py
+#: imabraille/gui/graficas/pasos_funcion.py imabraille/gui/graficas/pasos_regiones.py
+msgid "E&liminar"
+msgstr "E&liminar"
+
+#: imabraille/gui/aula/dialogos_datos.py
+msgid "Editar grupo"
+msgstr "Edita el grup"
+
+#: imabraille/gui/aula/dialogos_datos.py
+msgid "Añadir grupo"
+msgstr "Afegeix un grup"
+
+#: imabraille/gui/aula/dialogos_datos.py
+msgid "&Nombre del grupo:"
+msgstr "&Nom del grup:"
+
+#: imabraille/gui/aula/dialogos_datos.py
+msgid "&Curso (opcional):"
+msgstr "&Curs (opcional):"
+
+#: imabraille/gui/aula/dialogos_datos.py
+msgid "A&signatura (opcional):"
+msgstr "A&ssignatura (opcional):"
+
+#: imabraille/gui/aula/dialogos_datos.py
+msgid "Editar alumno"
+msgstr "Edita l'alumne"
+
+#: imabraille/gui/aula/dialogos_datos.py
+msgid "Añadir alumno"
+msgstr "Afegeix un alumne"
+
+#: imabraille/gui/aula/dialogos_datos.py
+msgid "&Nombre o alias:"
+msgstr "&Nom o àlies:"
+
+#: imabraille/gui/aula/dialogos_datos.py
+msgid "Tabla &braille:"
+msgstr "Taula &braille:"
+
+#: imabraille/gui/aula/dialogos_datos.py
+msgid "&Perfil de lector:"
+msgstr "&Perfil de lector:"
+
+#: imabraille/gui/aula/dialogos_datos.py
+msgid "N&otas breves (opcional; sin datos de salud ni de contacto):"
+msgstr "N&otes breus (opcional; sense dades de salut ni de contacte):"
+
+#: imabraille/gui/aula/dialogos_datos.py imabraille/gui/aula/filtros_registro.py
+msgid "&Grupo:"
+msgstr "&Grup:"
+
+#: imabraille/gui/aula/editor_ficha.py
+#, python-brace-format
+msgid "Ficha de ImaBraille ({patron})|{patron}"
+msgstr "Fitxa d'ImaBraille ({patron})|{patron}"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "Ejercici&os:"
+msgstr "E&xercicis:"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "Su&bir"
+msgstr "&Puja"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "Ba&jar"
+msgstr "&Baixa"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "&Vista previa…"
+msgstr "Pre&visualització…"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "&Generar…"
+msgstr "&Genera…"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "&Guardar ficha\tCtrl+S"
+msgstr "&Desar fitxa\tCtrl+S"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "Guardar ficha &como…\tCtrl+Shift+S"
+msgstr "Desar fitxa co&m a…\tCtrl+Shift+S"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "&Vista previa…\tF5"
+msgstr "&Previsualització…\tF5"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "G&enerar, imprimir o exportar…\tCtrl+P"
+msgstr "&Generar, imprimir o exportar…\tCtrl+P"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "La ficha no tiene ningún ejercicio. Use Añadir."
+msgstr "La fitxa no té cap exercici. Usa Afegeix."
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "La ficha no está completa"
+msgstr "La fitxa no està completa"
+
+#: imabraille/gui/aula/editor_ficha.py
+#, python-brace-format
+msgid "«{nombre}», que no se puede leer"
+msgstr "«{nombre}», que no es pot llegir"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "Papel no válido"
+msgstr "Paper no vàlid"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "No hay ningún ejercicio. Use Añadir."
+msgstr "No hi ha cap exercici. Usa Afegeix."
+
+#: imabraille/gui/aula/editor_ficha.py
+#, python-brace-format
+msgid "Añadido el ejercicio {n}."
+msgstr "Afegit l'exercici {n}."
+
+#: imabraille/gui/aula/editor_ficha.py
+#, python-brace-format
+msgid "Cambiado el ejercicio {n}."
+msgstr "Canviat l'exercici {n}."
+
+#: imabraille/gui/aula/editor_ficha.py
+#, python-brace-format
+msgid "¿Eliminar el ejercicio {n}?"
+msgstr "Vols eliminar l'exercici {n}?"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "Eliminar ejercicio"
+msgstr "Elimina l'exercici"
+
+#: imabraille/gui/aula/editor_ficha.py
+#, python-brace-format
+msgid "Eliminado el ejercicio {n}. Quedan: {quedan}."
+msgstr "Eliminat l'exercici {n}. Queden: {quedan}."
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "Ya es el primer ejercicio."
+msgstr "Ja és el primer exercici."
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "Ya es el último ejercicio."
+msgstr "Ja és l'últim exercici."
+
+#: imabraille/gui/aula/editor_ficha.py
+#, python-brace-format
+msgid "Ahora es el ejercicio {n} de {total}."
+msgstr "Ara és l'exercici {n} de {total}."
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "nueva"
+msgstr "nova"
+
+#: imabraille/gui/aula/editor_ficha.py
+#, python-brace-format
+msgid "Ficha: {nombre} - ImaBraille"
+msgstr "Fitxa: {nombre} - ImaBraille"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "Guardar ficha"
+msgstr "Desar fitxa"
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "No se pudo guardar la ficha"
+msgstr "No s'ha pogut desar la fitxa"
+
+#: imabraille/gui/aula/editor_ficha.py
+#, python-brace-format
+msgid "Ficha guardada en {archivo}."
+msgstr "Fitxa desada a {archivo}."
+
+#: imabraille/gui/aula/editor_ficha.py
+msgid "Hay cambios sin guardar en la ficha. ¿Guardarlos?"
+msgstr "Hi ha canvis sense desar a la fitxa. Vols desar-los?"
+
+#: imabraille/gui/aula/editor_ficha.py imabraille/gui/aula/ventana_biblioteca.py
+#: imabraille/gui/aula/ventana_registro.py imabraille/gui/menus.py
+#: imabraille/gui/ventana_linea_braille.py imabraille/gui/ventana_texto.py
+msgid "A&ccesibilidad"
+msgstr "A&ccessibilitat"
+
+#: imabraille/gui/aula/editor_ficha.py imabraille/gui/aula/ventana_biblioteca.py
+#: imabraille/gui/aula/ventana_registro.py imabraille/gui/menus.py imabraille/gui/ventana_texto.py
+msgid "&Archivo"
+msgstr "&Fitxer"
+
+#: imabraille/gui/aula/editor_ficha.py imabraille/gui/aula/ventana_biblioteca.py
+#: imabraille/gui/aula/ventana_registro.py imabraille/gui/menus.py imabraille/gui/ventana_texto.py
+msgid "Ce&rrar\tCtrl+W"
+msgstr "&Tancar\tCtrl+W"
+
+#: imabraille/gui/aula/filtros_registro.py
+msgid "&Periodo:"
+msgstr "&Període:"
+
+#: imabraille/gui/aula/filtros_registro.py
+msgid "&Desde, por ejemplo 1/9/2026:"
+msgstr "&Des de, per exemple 1/9/2026:"
+
+#: imabraille/gui/aula/filtros_registro.py
+msgid "&Hasta, por ejemplo 30/6/2027:"
+msgstr "Fins &a, per exemple 30/6/2027:"
+
+#: imabraille/gui/aula/filtros_registro.py
+msgid "A&lumno:"
+msgstr "A&lumne:"
+
+#: imabraille/gui/aula/filtros_registro.py
+msgid "archivo"
+msgstr "fitxer"
+
+#: imabraille/gui/aula/filtros_registro.py imabraille/gui/aula/panel_busqueda.py
+msgid "cualquiera"
+msgstr "qualsevol"
+
+#: imabraille/gui/aula/panel_busqueda.py
+msgid "&Buscar:"
+msgstr "Cerc&a:"
+
+#: imabraille/gui/aula/panel_busqueda.py
+msgid "&Resultados:"
+msgstr "&Resultats:"
+
+#: imabraille/gui/aula/panel_busqueda.py
+msgid "&Detalles:"
+msgstr "&Detalls:"
+
+#: imabraille/gui/aula/panel_busqueda.py
+msgid "Asignatura:"
+msgstr "Assignatura:"
+
+#: imabraille/gui/aula/panel_busqueda.py
+msgid "Curso:"
+msgstr "Curs:"
+
+#: imabraille/gui/aula/panel_busqueda.py
+msgid "Tema:"
+msgstr "Tema:"
+
+#: imabraille/gui/aula/panel_busqueda.py
+msgid "Etiqueta:"
+msgstr "Etiqueta:"
+
+#: imabraille/gui/aula/panel_busqueda.py
+msgid "Idioma:"
+msgstr "Idioma:"
+
+#: imabraille/gui/aula/panel_busqueda.py
+msgid "Orden:"
+msgstr "Ordre:"
+
+#: imabraille/gui/aula/panel_busqueda.py
+#, python-brace-format
+msgid "No se puede buscar en la biblioteca. {error}"
+msgstr "No es pot cercar a la biblioteca. {error}"
+
+#: imabraille/gui/aula/panel_busqueda.py imabraille/gui/panel_revision.py
+msgid "Perfil de lector:"
+msgstr "Perfil de lector:"
+
+#: imabraille/gui/aula/panel_pauta.py
+#, python-brace-format
+msgid "{campo} (vacío, automático)"
+msgstr "{campo} (buit, automàtic)"
+
+#: imabraille/gui/aula/panel_pauta.py
+msgid "&Puntos en su orden, uno por línea (x; y):"
+msgstr "&Punts en el seu ordre, un per línia (x; y):"
+
+#: imabraille/gui/aula/panel_pauta.py
+msgid "Unir también el último con el p&rimero"
+msgstr "Uneix també l'últim amb el p&rimer"
+
+#: imabraille/gui/aula/panel_pauta.py
+msgid "Con e&jes"
+msgstr "Amb ei&xos"
+
+#: imabraille/gui/aula/preferencias_biblioteca.py
+#, python-brace-format
+msgid "{error} ¿Elegir otra carpeta?"
+msgstr "{error} Vols triar una altra carpeta?"
+
+#: imabraille/gui/aula/preferencias_biblioteca.py
+msgid "Preferencias de la biblioteca"
+msgstr "Preferències de la biblioteca"
+
+#: imabraille/gui/aula/preferencias_biblioteca.py
+msgid "&Carpeta de la biblioteca, en este equipo o en la red del centro:"
+msgstr "&Carpeta de la biblioteca, en aquest ordinador o a la xarxa del centre:"
+
+#: imabraille/gui/aula/preferencias_biblioteca.py
+msgid "&Probar el acceso"
+msgstr "&Prova l'accés"
+
+#: imabraille/gui/aula/preferencias_biblioteca.py
+msgid "&Su nombre, que verán los demás docentes:"
+msgstr "El &teu nom, que veuran els altres docents:"
+
+#: imabraille/gui/aula/preferencias_biblioteca.py
+msgid "Carpeta de la biblioteca"
+msgstr "Carpeta de la biblioteca"
+
+#: imabraille/gui/aula/preferencias_biblioteca.py
+msgid "Escriba la ruta completa de la carpeta o elíjala con Examinar."
+msgstr "Escriu el camí complet de la carpeta o tria-la amb Examina."
+
+#: imabraille/gui/aula/preferencias_biblioteca.py
+msgid "No se puede usar la carpeta"
+msgstr "No es pot fer servir la carpeta"
+
+#: imabraille/gui/aula/preferencias_biblioteca.py
+msgid "Biblioteca de solo lectura"
+msgstr "Biblioteca només de lectura"
+
+#: imabraille/gui/aula/preferencias_registro.py
+#, python-brace-format
+msgid "Borrada {n} anotación antigua del registro de impresiones."
+msgid_plural "Borradas {n} anotaciones antiguas del registro de impresiones."
+msgstr[0] "S'ha esborrat {n} anotació antiga del registre d'impressions."
+msgstr[1] "S'han esborrat {n} anotacions antigues del registre d'impressions."
+msgstr[2] "S'han esborrat {n} anotacions antigues del registre d'impressions."
+
+#: imabraille/gui/aula/preferencias_registro.py
+msgid "Preferencias del registro"
+msgstr "Preferències del registre"
+
+#: imabraille/gui/aula/preferencias_registro.py
+msgid "&Guardar una copia exacta de lo que se imprime, para reimprimirlo"
+msgstr "&Desa una còpia exacta del que s'imprimeix, per reimprimir-ho"
+
+#: imabraille/gui/aula/preferencias_registro.py
+msgid "Al empezar cada curso, el 1 de septiembre, borrar lo de c&ursos anteriores"
+msgstr "En començar cada curs, l'1 de setembre, esborrar el de c&ursos anteriors"
+
+#: imabraille/gui/aula/preferencias_registro.py
+msgid "&Meses que se conserva; lo anterior se borra al abrir el programa:"
+msgstr "&Mesos que es conserva; el que és anterior s'esborra en obrir el programa:"
+
+#: imabraille/gui/aula/preferencias_registro.py
+msgid "&Borrar ahora lo antiguo…"
+msgstr "&Esborra ara el que és antic…"
+
+#: imabraille/gui/aula/preferencias_registro.py
+msgid "No hay nada tan antiguo que borrar."
+msgstr "No hi ha res tan antic per esborrar."
+
+#: imabraille/gui/aula/preferencias_registro.py
+msgid "Borrar del registro"
+msgstr "Esborrar del registre"
+
+#: imabraille/gui/aula/selector.py
+msgid "Para:"
+msgstr "Per a:"
+
+#: imabraille/gui/aula/selector.py
+msgid "Para un grupo no cambian la tabla braille ni el perfil."
+msgstr "Per a un grup no canvien la taula braille ni el perfil."
+
+#: imabraille/gui/aula/selector.py imabraille/gui/ventana_dibujo.py
+msgid "No se puede traducir a braille"
+msgstr "No es pot traduir a braille"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+#, python-brace-format
+msgid "Paquete de la biblioteca ({patron})|{patron}"
+msgstr "Paquet de la biblioteca ({patron})|{patron}"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+#, python-brace-format
+msgid "Biblioteca de solo lectura: {carpeta} - ImaBraille"
+msgstr "Biblioteca només de lectura: {carpeta} - ImaBraille"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+#, python-brace-format
+msgid "Biblioteca: {carpeta} - ImaBraille"
+msgstr "Biblioteca: {carpeta} - ImaBraille"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "Abrir co&pia"
+msgstr "&Obre una còpia"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "Usar en &ficha…"
+msgstr "&Usa en una fitxa…"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "&Imprimir…"
+msgstr "&Imprimeix…"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "Duplicar &y editar"
+msgstr "Duplica i &edita"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "B&orrar…"
+msgstr "E&sborra…"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "E&xportar paquete…"
+msgstr "E&xporta un paquet…"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "I&mportar paquete…"
+msgstr "I&mporta un paquet…"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "No se puede abrir la copia"
+msgstr "No es pot obrir la còpia"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "No se puede usar en una ficha"
+msgstr "No es pot fer servir en una fitxa"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "No se puede imprimir"
+msgstr "No es pot imprimir"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "Borrar de la biblioteca"
+msgstr "Esborra de la biblioteca"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+#, python-brace-format
+msgid "Borrado: «{titulo}»."
+msgstr "Esborrat: «{titulo}»."
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "No se puede exportar el paquete"
+msgstr "No es pot exportar el paquet"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "¿Qué lleva el paquete?"
+msgstr "Què porta el paquet?"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "Exportar paquete"
+msgstr "Exporta un paquet"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+#, python-brace-format
+msgid "Solo «{titulo}»"
+msgstr "Només «{titulo}»"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+#, python-brace-format
+msgid "Los {n} resultados de la búsqueda"
+msgstr "Els {n} resultats de la cerca"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "biblioteca"
+msgstr "biblioteca"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+#, python-brace-format
+msgid "Exportado {n} trabajo a {archivo}."
+msgid_plural "Exportados {n} trabajos a {archivo}."
+msgstr[0] "S'ha exportat {n} treball a {archivo}."
+msgstr[1] "S'han exportat {n} treballs a {archivo}."
+msgstr[2] "S'han exportat {n} de treballs a {archivo}."
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "Importar paquete"
+msgstr "Importa un paquet"
+
+#: imabraille/gui/aula/ventana_biblioteca.py
+msgid "No se puede importar el paquete"
+msgstr "No es pot importar el paquet"
+
+#: imabraille/gui/aula/ventana_biblioteca.py imabraille/gui/aula/ventana_registro.py
+msgid "Ac&tualizar la lista\tF5"
+msgstr "&Actualitza la llista\tF5"
+
+#: imabraille/gui/aula/ventana_biblioteca.py imabraille/gui/aula/ventana_registro.py
+#: imabraille/gui/salida.py imabraille/gui/ventana_dibujo.py imabraille/gui/ventana_texto.py
+msgid "Trabajo enviado."
+msgstr "Treball enviat."
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "Tabla CSV (*.csv)|*.csv"
+msgstr "Taula CSV (*.csv)|*.csv"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "Libro de Excel (*.xlsx)|*.xlsx"
+msgstr "Llibre d'Excel (*.xlsx)|*.xlsx"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "Registro de impresiones - ImaBraille"
+msgstr "Registre d'impressions - ImaBraille"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "Impresiones"
+msgstr "Impressions"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "Totales"
+msgstr "Totals"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "&Reimprimir…"
+msgstr "&Reimprimeix…"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "Abrir el pro&yecto original"
+msgstr "&Obre el projecte original"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "E&xportar la lista…"
+msgstr "E&xporta la llista…"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "Pre&ferencias…"
+msgstr "Pr&eferències…"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "I&mpresiones, primero las últimas:"
+msgstr "I&mpressions, primer les últimes:"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "&Totales de hojas:"
+msgstr "&Totals de fulls:"
+
+#: imabraille/gui/aula/ventana_registro.py
+#, python-brace-format
+msgid "No se puede leer el registro. {error}"
+msgstr "No es pot llegir el registre. {error}"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "No hay ninguna impresión elegida."
+msgstr "No hi ha cap impressió triada."
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "No se puede reimprimir"
+msgstr "No es pot reimprimir"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "Se imprimió sin guardar el proyecto: no hay archivo que abrir."
+msgstr "Es va imprimir sense desar el projecte: no hi ha cap fitxer per obrir."
+
+#: imabraille/gui/aula/ventana_registro.py
+#, python-brace-format
+msgid "El archivo ya no está en su sitio: {archivo}."
+msgstr "El fitxer ja no és al seu lloc: {archivo}."
+
+#: imabraille/gui/aula/ventana_registro.py
+#, python-brace-format
+msgid ""
+"Salió de un archivo que no es un proyecto. Ábralo desde el menú Archivo de la ventana principal: "
+"{archivo}."
+msgstr ""
+"Va sortir d'un fitxer que no és un projecte. Obre'l des del menú Fitxer de la finestra principal:"
+" {archivo}."
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "No hay nada que exportar."
+msgstr "No hi ha res per exportar."
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "Excel (XLSX), sin nombres de alumnos ni de docentes"
+msgstr "Excel (XLSX), sense noms d'alumnes ni de docents"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "CSV, sin nombres de alumnos ni de docentes"
+msgstr "CSV, sense noms d'alumnes ni de docents"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "Excel (XLSX), con los nombres"
+msgstr "Excel (XLSX), amb els noms"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "CSV, con los nombres"
+msgstr "CSV, amb els noms"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "¿Cómo se exporta la lista?"
+msgstr "Com s'exporta la llista?"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "Exportar el registro"
+msgstr "Exportar el registre"
+
+#: imabraille/gui/aula/ventana_registro.py
+msgid "registro"
+msgstr "registre"
+
+#: imabraille/gui/aula/vista_previa.py
+msgid "Vista previa de la ficha"
+msgstr "Previsualització de la fitxa"
+
+#: imabraille/gui/aula/vista_previa.py
+msgid "&Contenido de la página:"
+msgstr "&Contingut de la pàgina:"
+
+#: imabraille/gui/aula/vista_previa.py
+msgid "&Braille:"
+msgstr "&Braille:"
+
+#: imabraille/gui/aula/vista_previa.py
+msgid "Página &anterior"
+msgstr "Pàgina &anterior"
+
+#: imabraille/gui/aula/vista_previa.py
+msgid "Página &siguiente"
+msgstr "Pàgina &següent"
+
+#: imabraille/gui/aula/vista_previa.py
+msgid "Ce&rrar"
+msgstr "&Tanca"
+
+#: imabraille/gui/aula/vista_previa.py
+msgid "Preparando la vista previa…"
+msgstr "S'està preparant la previsualització…"
+
+#: imabraille/gui/aula/vista_previa.py
+#, python-brace-format
+msgid "No se puede componer la ficha. {error}"
+msgstr "No es pot compondre la fitxa. {error}"
+
+#: imabraille/gui/aula/vista_previa.py
+msgid "Ya es la primera página."
+msgstr "Ja és la primera pàgina."
+
+#: imabraille/gui/aula/vista_previa.py
+msgid "Ya es la última página."
+msgstr "Ja és l'última pàgina."
+
+#: imabraille/gui/caras.py
+msgid "Revisar la legi&bilidad"
+msgstr "Revisar la llegi&bilitat"
+
+#: imabraille/gui/caras.py
+msgid "Numerar pá&ginas"
+msgstr "Numerar pà&gines"
+
+#: imabraille/gui/caras.py
+msgid "Opciones de la exportación"
+msgstr "Opcions de l'exportació"
 
 #: imabraille/gui/dialogo_apariencia.py
 msgid "Apariencia"
@@ -188,10 +1421,6 @@ msgstr "&Restableix"
 #: imabraille/gui/dialogo_apariencia.py
 msgid "el del tema"
 msgstr "el del tema"
-
-#: imabraille/gui/dialogo_apariencia.py
-msgid "&Tema:"
-msgstr "&Tema:"
 
 #: imabraille/gui/dialogo_apariencia.py
 msgid "Tamaño de &letra:"
@@ -403,10 +1632,6 @@ msgid "red"
 msgstr "xarxa"
 
 #: imabraille/gui/dialogo_imprimir.py
-msgid "archivo .prn"
-msgstr "fitxer .prn"
-
-#: imabraille/gui/dialogo_imprimir.py
 msgid "Elija una impresora."
 msgstr "Tria una impressora."
 
@@ -438,10 +1663,6 @@ msgid "&Enviar por:"
 msgstr "&Envia per:"
 
 #: imabraille/gui/dialogo_imprimir.py
-msgid "&Impresora:"
-msgstr "&Impressora:"
-
-#: imabraille/gui/dialogo_imprimir.py
 msgid "&Nombre o dirección en la red:"
 msgstr "&Nom o adreça a la xarxa:"
 
@@ -466,31 +1687,9 @@ msgid "En&viar"
 msgstr "En&via"
 
 #: imabraille/gui/dialogo_imprimir.py
-msgid "Guardar el trabajo"
-msgstr "Desar el treball"
-
-#: imabraille/gui/dialogo_imprimir.py
 #, python-brace-format
 msgid "{total} archivos, de «{primero}» a «{ultimo}»"
 msgstr "{total} fitxers, de «{primero}» a «{ultimo}»"
-
-#: imabraille/gui/dialogo_imprimir.py
-#, python-brace-format
-msgid "Ya existe: {archivos}. ¿Sustituir?"
-msgstr "Ja existeix: {archivos}. Vols substituir-ho?"
-
-#: imabraille/gui/dialogo_imprimir.py
-msgid "Enviando…"
-msgstr "S'està enviant…"
-
-#: imabraille/gui/dialogo_imprimir.py
-#, python-brace-format
-msgid ""
-"Se entregaron {entregados} de {total} trabajos; los demás no. Si vuelve a enviar, se repiten "
-"todos. {error}"
-msgstr ""
-"S'han lliurat {entregados} de {total} treballs; els altres no. Si tornes a enviar, es repeteixen "
-"tots. {error}"
 
 #: imabraille/gui/dialogo_imprimir.py
 #, python-brace-format
@@ -500,21 +1699,6 @@ msgstr "Lliurat. Destinació: {destino}."
 #: imabraille/gui/dialogo_imprimir.py
 msgid "Envío terminado"
 msgstr "Enviament acabat"
-
-#: imabraille/gui/dialogo_imprimir.py
-msgid "No se pudo enviar"
-msgstr "No s'ha pogut enviar"
-
-#: imabraille/gui/dialogo_imprimir.py imabraille/gui/dialogo_lote.py
-msgid "E&xaminar…"
-msgstr "E&xamina…"
-
-#: imabraille/gui/dialogo_imprimir.py imabraille/gui/dialogo_pasos.py
-#: imabraille/gui/dialogos_archivo.py imabraille/gui/documento.py
-#: imabraille/gui/estadistica/asistente_estadistica.py imabraille/gui/panel_importados.py
-#: imabraille/gui/ventana_texto.py
-msgid "Confirmar"
-msgstr "Confirmació"
 
 #: imabraille/gui/dialogo_lote.py
 #, python-brace-format
@@ -566,10 +1750,6 @@ msgid "F&ormato de salida:"
 msgstr "F&ormat de sortida:"
 
 #: imabraille/gui/dialogo_lote.py
-msgid "Progreso:"
-msgstr "Progrés:"
-
-#: imabraille/gui/dialogo_lote.py
 msgid "Resu&ltado:"
 msgstr "R&esultat:"
 
@@ -606,16 +1786,8 @@ msgstr[1] "{n} fitxers per convertir."
 msgstr[2] "{n} fitxers per convertir."
 
 #: imabraille/gui/dialogo_lote.py
-msgid "Carpeta de salida"
-msgstr "Carpeta de sortida"
-
-#: imabraille/gui/dialogo_lote.py
 msgid "Elija antes una carpeta o archivos que convertir."
 msgstr "Tria abans una carpeta o uns fitxers per convertir."
-
-#: imabraille/gui/dialogo_lote.py
-msgid "Escriba la ruta completa de la carpeta de salida o elíjala con Examinar."
-msgstr "Escriu el camí complet de la carpeta de sortida o tria-la amb Examina."
 
 #: imabraille/gui/dialogo_lote.py
 msgid "No se puede empezar"
@@ -637,14 +1809,6 @@ msgstr "Lot acabat."
 #: imabraille/gui/dialogo_lote.py
 msgid "No se pudo convertir."
 msgstr "No s'ha pogut convertir."
-
-#: imabraille/gui/dialogo_lote.py
-msgid "Cerrar"
-msgstr "Tanca"
-
-#: imabraille/gui/dialogo_lote.py
-msgid "Cancelando…"
-msgstr "S'està cancel·lant…"
 
 #: imabraille/gui/dialogo_lote.py
 msgid "No se puede abrir"
@@ -681,6 +1845,12 @@ msgstr "Aca&ba"
 #: imabraille/gui/dialogo_pasos.py
 msgid "Se perderá lo que ha escrito. ¿Salir del asistente?"
 msgstr "Es perdrà el que has escrit. Vols sortir de l'assistent?"
+
+#: imabraille/gui/dialogo_pasos.py imabraille/gui/dialogos_archivo.py imabraille/gui/documento.py
+#: imabraille/gui/envio.py imabraille/gui/estadistica/asistente_estadistica.py
+#: imabraille/gui/panel_importados.py imabraille/gui/ventana_texto.py
+msgid "Confirmar"
+msgstr "Confirmació"
 
 #: imabraille/gui/dialogo_sonido.py
 msgid "Opciones de sonido"
@@ -789,6 +1959,22 @@ msgstr "«{archivo}» ja existeix. Vols substituir-lo?"
 #: imabraille/gui/dialogos_archivo.py
 msgid "Cambiar el papel, la distancia o el tamaño borra los puntos editados a mano. ¿Continuar?"
 msgstr "Canviar el paper, la distància o la mida esborra els punts editats a mà. Vols continuar?"
+
+#: imabraille/gui/dialogos_archivo.py imabraille/gui/ventana_texto.py
+msgid "Cambios sin guardar"
+msgstr "Canvis sense desar"
+
+#: imabraille/gui/dialogos_archivo.py imabraille/gui/ventana_texto.py
+msgid "&Guardar"
+msgstr "&Desa"
+
+#: imabraille/gui/dialogos_archivo.py imabraille/gui/ventana_texto.py
+msgid "&No guardar"
+msgstr "&No desis"
+
+#: imabraille/gui/dialogos_archivo.py imabraille/gui/ventana_texto.py
+msgid "&Cancelar"
+msgstr "&Cancel·la"
 
 #: imabraille/gui/documento.py
 msgid "Sin convertir. Pulse F5."
@@ -941,6 +2127,20 @@ msgstr "&Esborrar selecció\tSupr"
 msgid "&Leer entorno\tCtrl+E"
 msgstr "&Llegir l'entorn\tCtrl+E"
 
+#: imabraille/gui/envio.py
+#, python-brace-format
+msgid "Ya existe: {archivos}. ¿Sustituir?"
+msgstr "Ja existeix: {archivos}. Vols substituir-ho?"
+
+#: imabraille/gui/envio.py
+#, python-brace-format
+msgid ""
+"Se entregaron {entregados} de {total} trabajos; los demás no. Si vuelve a enviar, se repiten "
+"todos. {error}"
+msgstr ""
+"S'han lliurat {entregados} de {total} treballs; els altres no. Si tornes a enviar, es repeteixen "
+"tots. {error}"
+
 #: imabraille/gui/errores.py
 #, python-brace-format
 msgid ""
@@ -1087,12 +2287,12 @@ msgid "terminado"
 msgstr "acabat"
 
 #: imabraille/gui/estadistica/ventana_estadistica.py
-msgid "gráfico"
-msgstr "gràfic"
-
-#: imabraille/gui/estadistica/ventana_estadistica.py
 msgid "No se puede abrir el gráfico"
 msgstr "No es pot obrir el gràfic"
+
+#: imabraille/gui/estadistica/ventana_estadistica.py imabraille/nucleo/fichas/filas.py
+msgid "gráfico"
+msgstr "gràfic"
 
 #: imabraille/gui/geometria/asistente_figura.py
 msgid "Nueva figura"
@@ -1129,6 +2329,10 @@ msgstr "&Element:"
 #: imabraille/gui/geometria/dialogo_elemento.py
 msgid "&Definido por:"
 msgstr "&Definit per:"
+
+#: imabraille/gui/geometria/dialogo_elemento.py
+msgid "&Oculto en la versión del alumno de las fichas"
+msgstr "&Ocult a la versió de l'alumne de les fitxes"
 
 #: imabraille/gui/geometria/dialogo_elemento.py
 msgid "&Aceptar"
@@ -1209,26 +2413,12 @@ msgstr "totes les propietats"
 
 #: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/paso_funciones.py
 #: imabraille/gui/graficas/pasos_funcion.py imabraille/gui/graficas/pasos_regiones.py
-msgid "E&liminar"
-msgstr "E&liminar"
-
-#: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/paso_funciones.py
-#: imabraille/gui/graficas/pasos_funcion.py imabraille/gui/graficas/pasos_regiones.py
 msgid "Añad&ir…"
 msgstr "Afe&gir…"
-
-#: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/paso_funciones.py
-#: imabraille/gui/graficas/pasos_funcion.py imabraille/gui/graficas/pasos_regiones.py
-msgid "&Editar…"
-msgstr "&Editar…"
 
 #: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/paso_ventana.py
 msgid "Tabla &braille e idioma del texto:"
 msgstr "Taula &braille i idioma del text:"
-
-#: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/pasos_funcion.py
-msgid "ninguno"
-msgstr "cap"
 
 #: imabraille/gui/geometria/pasos_figura.py imabraille/gui/graficas/pasos_funcion.py
 msgid "S&ubir"
@@ -1253,6 +2443,11 @@ msgstr "Propietats"
 #: imabraille/gui/geometria/recorrido_figura.py
 msgid "La figura no tiene ningún elemento. Use Añadir."
 msgstr "La figura no té cap element. Usa Afegir."
+
+#: imabraille/gui/geometria/recorrido_figura.py
+#, python-brace-format
+msgid "{elemento}; oculto en la versión del alumno"
+msgstr "{elemento}; ocult a la versió de l'alumne"
 
 #: imabraille/gui/geometria/recorrido_figura.py
 msgid "No se puede cambiar"
@@ -1294,10 +2489,6 @@ msgstr "l'element nou"
 #, python-brace-format
 msgid "{n} más"
 msgstr "{n} més"
-
-#: imabraille/gui/geometria/ventana_figura.py
-msgid "figura"
-msgstr "figura"
 
 #: imabraille/gui/geometria/ventana_figura.py
 #, python-brace-format
@@ -1399,12 +2590,21 @@ msgid "No se pudo hacer el estudio. Vuelva atrás y cambie la función."
 msgstr "No s'ha pogut fer l'estudi. Torna enrere i canvia la funció."
 
 #: imabraille/gui/graficas/paso_funciones.py
+#, python-brace-format
+msgid "{funcion}, oculta en la versión del alumno"
+msgstr "{funcion}, oculta a la versió de l'alumne"
+
+#: imabraille/gui/graficas/paso_funciones.py
 msgid "&Funciones:"
 msgstr "&Funcions:"
 
 #: imabraille/gui/graficas/paso_funciones.py
 msgid "Cam&biar estilo"
 msgstr "Can&viar l'estil"
+
+#: imabraille/gui/graficas/paso_funciones.py
+msgid "&Ocultar o mostrar al alumno"
+msgstr "&Oculta o mostra a l'alumne"
 
 #: imabraille/gui/graficas/paso_funciones.py
 msgid "No hay ninguna función. Use Añadir."
@@ -1428,6 +2628,16 @@ msgstr "Regions eliminades, perquè la usaven: {n}."
 #, python-brace-format
 msgid "{nombre}: línea {estilo}"
 msgstr "{nombre}: línia {estilo}"
+
+#: imabraille/gui/graficas/paso_funciones.py
+#, python-brace-format
+msgid "{nombre}: en las fichas, solo sale en el solucionario."
+msgstr "{nombre}: a les fitxes, només surt al solucionari."
+
+#: imabraille/gui/graficas/paso_funciones.py
+#, python-brace-format
+msgid "{nombre}: en las fichas, sale en las dos versiones."
+msgstr "{nombre}: a les fitxes, surt a totes dues versions."
 
 #: imabraille/gui/graficas/paso_funciones.py
 #, python-brace-format
@@ -1722,17 +2932,6 @@ msgstr "Exportar l'escombratge"
 msgid "Sin audio"
 msgstr "Sense àudio"
 
-#: imabraille/gui/graficas/sonido_grafica.py imabraille/gui/graficas/ventana_grafica.py
-#: imabraille/gui/salida.py
-#, python-brace-format
-msgid "Exportado a {archivo}."
-msgstr "Exportat a {archivo}."
-
-#: imabraille/gui/graficas/sonido_grafica.py imabraille/gui/graficas/ventana_grafica.py
-#: imabraille/gui/salida.py
-msgid "No se pudo exportar"
-msgstr "No s'ha pogut exportar"
-
 #: imabraille/gui/graficas/ventana_grafica.py
 msgid "Imagen PNG (*.png)|*.png"
 msgstr "Imatge PNG (*.png)|*.png"
@@ -1741,10 +2940,6 @@ msgstr "Imatge PNG (*.png)|*.png"
 #, python-brace-format
 msgid "funciones {claves}"
 msgstr "funcions {claves}"
-
-#: imabraille/gui/graficas/ventana_grafica.py
-msgid "gráfica"
-msgstr "gràfica"
 
 #: imabraille/gui/graficas/ventana_grafica.py
 msgid "E&xplorar"
@@ -1879,6 +3074,10 @@ msgid "Exportar para papel &microcapsulado…"
 msgstr "E&xportar per a paper microcapsulat…"
 
 #: imabraille/gui/menus.py
+msgid "Guardar en &la biblioteca…\tCtrl+Alt+G"
+msgstr "Desa a &la biblioteca…\tCtrl+Alt+G"
+
+#: imabraille/gui/menus.py
 msgid "&Hallazgo siguiente\tF2"
 msgstr "Troballa &següent\tF2"
 
@@ -1889,6 +3088,34 @@ msgstr "Troballa ante&rior\tShift+F2"
 #: imabraille/gui/menus.py
 msgid "Ver en línea &braille\tCtrl+L"
 msgstr "Veure en línia &braille\tCtrl+L"
+
+#: imabraille/gui/menus.py
+msgid "&Guardar proyecto\tCtrl+S"
+msgstr "&Desar projecte\tCtrl+S"
+
+#: imabraille/gui/menus.py
+msgid "Guardar proyecto &como…\tCtrl+Shift+S"
+msgstr "Desar projecte co&m a…\tCtrl+Shift+S"
+
+#: imabraille/gui/menus.py
+msgid "&Exportar…\tCtrl+Shift+X"
+msgstr "&Exportar…\tCtrl+Shift+X"
+
+#: imabraille/gui/menus.py
+msgid "&Imprimir…\tCtrl+P"
+msgstr "&Imprimir…\tCtrl+P"
+
+#: imabraille/gui/menus.py
+msgid "&Edición"
+msgstr "&Edició"
+
+#: imabraille/gui/menus.py
+msgid "&Ver"
+msgstr "&Visualització"
+
+#: imabraille/gui/menus.py
+msgid "Cambiar entre el dib&ujo y la revisión\tF6"
+msgstr "Canviar entre el dib&uix i la revisió\tF6"
 
 #: imabraille/gui/menus.py
 #, python-brace-format
@@ -1997,6 +3224,34 @@ msgid "Nuevo gráfico &estadístico…\tCtrl+Alt+M"
 msgstr "Gràfic &estadístic nou…\tCtrl+Alt+M"
 
 #: imabraille/gui/menus.py
+msgid "Au&la"
+msgstr "Au&la"
+
+#: imabraille/gui/menus.py
+msgid "&Alumnado…\tCtrl+Alt+A"
+msgstr "&Alumnat…\tCtrl+Alt+A"
+
+#: imabraille/gui/menus.py
+msgid "Nueva &ficha…\tCtrl+Alt+F"
+msgstr "Nova &fitxa…\tCtrl+Alt+F"
+
+#: imabraille/gui/menus.py
+msgid "A&brir ficha…"
+msgstr "&Obrir fitxa…"
+
+#: imabraille/gui/menus.py
+msgid "B&iblioteca…\tCtrl+Alt+B"
+msgstr "&Biblioteca…\tCtrl+Alt+B"
+
+#: imabraille/gui/menus.py
+msgid "&Preferencias de la biblioteca…"
+msgstr "&Preferències de la biblioteca…"
+
+#: imabraille/gui/menus.py
+msgid "&Registro de impresiones…\tCtrl+Alt+R"
+msgstr "&Registre d'impressions…\tCtrl+Alt+R"
+
+#: imabraille/gui/menus.py
 msgid "Ay&uda"
 msgstr "Aj&uda"
 
@@ -2008,40 +3263,7 @@ msgstr "&Manual\tF1"
 msgid "&Acerca de ImaBraille"
 msgstr "&Quant a ImaBraille"
 
-#: imabraille/gui/menus.py imabraille/gui/ventana_dibujo.py
-msgid "&Guardar proyecto\tCtrl+S"
-msgstr "&Desar projecte\tCtrl+S"
-
-#: imabraille/gui/menus.py imabraille/gui/ventana_dibujo.py
-msgid "Guardar proyecto &como…\tCtrl+Shift+S"
-msgstr "Desar projecte co&m a…\tCtrl+Shift+S"
-
-#: imabraille/gui/menus.py imabraille/gui/ventana_dibujo.py
-msgid "&Exportar…\tCtrl+Shift+X"
-msgstr "&Exportar…\tCtrl+Shift+X"
-
-#: imabraille/gui/menus.py imabraille/gui/ventana_dibujo.py
-msgid "&Imprimir…\tCtrl+P"
-msgstr "&Imprimir…\tCtrl+P"
-
-#: imabraille/gui/menus.py imabraille/gui/ventana_dibujo.py
-msgid "&Edición"
-msgstr "&Edició"
-
-#: imabraille/gui/menus.py imabraille/gui/ventana_dibujo.py
-msgid "&Ver"
-msgstr "&Visualització"
-
-#: imabraille/gui/menus.py imabraille/gui/ventana_dibujo.py imabraille/gui/ventana_linea_braille.py
-#: imabraille/gui/ventana_texto.py
-msgid "A&ccesibilidad"
-msgstr "A&ccessibilitat"
-
-#: imabraille/gui/menus.py imabraille/gui/ventana_dibujo.py imabraille/gui/ventana_texto.py
-msgid "&Archivo"
-msgstr "&Fitxer"
-
-#: imabraille/gui/menus.py imabraille/gui/ventana_dibujo.py imabraille/gui/ventana_texto.py
+#: imabraille/gui/menus.py imabraille/gui/ventana_texto.py
 msgid "Exportar copia en ti&nta…\tCtrl+Shift+E"
 msgstr "Exportar còpia en ti&nta…\tCtrl+Shift+E"
 
@@ -2195,7 +3417,7 @@ msgid "El bloque elegido no es una imagen."
 msgstr "El bloc triat no és una imatge."
 
 #: imabraille/gui/panel_documento.py imabraille/gui/panel_lineas.py imabraille/gui/ventana_dibujo.py
-#: imabraille/nucleo/cursor.py
+#: imabraille/nucleo/cursor.py imabraille/nucleo/fichas/filas.py
 #, python-brace-format
 msgid "{n} punto"
 msgid_plural "{n} puntos"
@@ -2734,10 +3956,6 @@ msgid "Hallazgos (Entrar aplica la propuesta):"
 msgstr "Troballes (Retorn aplica la proposta):"
 
 #: imabraille/gui/panel_revision.py
-msgid "Perfil de lector:"
-msgstr "Perfil de lector:"
-
-#: imabraille/gui/panel_revision.py
 msgid "Aplicar la propuesta"
 msgstr "Aplicar la proposta"
 
@@ -2931,6 +4149,15 @@ msgstr "horitzontal"
 msgid "vertical"
 msgstr "vertical"
 
+#: imabraille/gui/preferencias.py
+#, python-brace-format
+msgid "No se recuperan las últimas opciones: {error}"
+msgstr "No es recuperen les últimes opcions: {error}"
+
+#: imabraille/gui/preferencias.py
+msgid "No se pueden recordar las opciones"
+msgstr "No es poden recordar les opcions"
+
 #: imabraille/gui/resumen_impresion.py
 msgid "a medida"
 msgstr "a mida"
@@ -2994,17 +4221,17 @@ msgid "Avisos: ninguno."
 msgstr "Avisos: cap."
 
 #: imabraille/gui/resumen_impresion.py
-#, python-brace-format
-msgid "Trabajos: {n}. El texto y los gráficos se envían por separado, en orden."
-msgstr "Treballs: {n}. El text i els gràfics s'envien per separat, en ordre."
-
-#: imabraille/gui/resumen_impresion.py
 msgid "Con más copias se repite la serie entera."
 msgstr "Amb més còpies es repeteix tota la sèrie."
 
 #: imabraille/gui/resumen_impresion.py
 msgid "No envíe nada más a la impresora hasta que terminen."
 msgstr "No enviïs res més a la impressora fins que acabin."
+
+#: imabraille/gui/resumen_impresion.py imabraille/impresion/reimpresion.py
+#, python-brace-format
+msgid "Trabajos: {n}. El texto y los gráficos se envían por separado, en orden."
+msgstr "Treballs: {n}. El text i els gràfics s'envien per separat, en ordre."
 
 #: imabraille/gui/revision.py
 msgid "Sin revisar."
@@ -3232,10 +4459,6 @@ msgstr "No es pot calibrar"
 msgid "calibración"
 msgstr "calibratge"
 
-#: imabraille/gui/salida.py imabraille/gui/ventana_dibujo.py imabraille/gui/ventana_texto.py
-msgid "Trabajo enviado."
-msgstr "Treball enviat."
-
 #: imabraille/gui/selector_color.py
 #, python-brace-format
 msgid "Otro color para {elemento}…"
@@ -3359,17 +4582,9 @@ msgid "Primer punto del dibujo"
 msgstr "Primer punt del dibuix"
 
 #: imabraille/gui/ventana_dibujo.py
-msgid "Cambiar entre el dib&ujo y la revisión\tF6"
-msgstr "Canviar entre el dib&uix i la revisió\tF6"
-
-#: imabraille/gui/ventana_dibujo.py
 #, python-brace-format
 msgid "{que} {terminado}, {puntos}."
 msgstr "{que} {terminado}, {puntos}."
-
-#: imabraille/gui/ventana_dibujo.py
-msgid "No se puede traducir a braille"
-msgstr "No es pot traduir a braille"
 
 #: imabraille/gui/ventana_dibujo.py
 #, python-brace-format
@@ -3380,10 +4595,6 @@ msgstr "Exportar {que}"
 #, python-brace-format
 msgid "{que}: hay cambios sin guardar. ¿Guardar el proyecto?"
 msgstr "{que}: hi ha canvis sense desar. Vols desar el projecte?"
-
-#: imabraille/gui/ventana_dibujo.py imabraille/gui/ventana_texto.py
-msgid "Ce&rrar\tCtrl+W"
-msgstr "&Tancar\tCtrl+W"
 
 #: imabraille/gui/ventana_linea_braille.py
 msgid "No hay puntos que mostrar."
@@ -3622,6 +4833,14 @@ msgstr "Basc"
 #: imabraille/i18n.py imabraille/nucleo/braille/tablas.py
 msgid "Gallego"
 msgstr "Gallec"
+
+#: imabraille/impresion/anotacion.py
+msgid ""
+"El trabajo se ha entregado, pero no se ha podido anotar en el registro de impresiones. Los "
+"detalles están en el registro de errores del programa."
+msgstr ""
+"El treball s'ha lliurat, però no s'ha pogut anotar en el registre d'impressions. Els detalls són "
+"al registre d'errors del programa."
 
 #: imabraille/impresion/calibracion.py
 #, python-brace-format
@@ -3952,6 +5171,38 @@ msgstr "La {modelo} no admet «{modo}»."
 msgid "Modelo de impresora desconocido: «{clave}»."
 msgstr "Model d'impressora desconegut: «{clave}»."
 
+#: imabraille/impresion/reimpresion.py
+#, python-brace-format
+msgid "Se imprimirá otra vez: {hojas}."
+msgstr "Es tornarà a imprimir: {hojas}."
+
+#: imabraille/impresion/reimpresion.py
+#, python-brace-format
+msgid "Anotación: {fila}."
+msgstr "Anotació: {fila}."
+
+#: imabraille/impresion/reimpresion.py
+#, python-brace-format
+msgid "Son las hojas de {n} copia."
+msgid_plural "Son las hojas de {n} copias."
+msgstr[0] "Són els fulls de {n} còpia."
+msgstr[1] "Són els fulls de {n} còpies."
+msgstr[2] "Són els fulls de {n} còpies."
+
+#: imabraille/impresion/reimpresion.py
+msgid "Es la copia exacta de lo que se entregó, aunque el proyecto haya cambiado."
+msgstr "És la còpia exacta del que es va lliurar, encara que el projecte hagi canviat."
+
+#: imabraille/impresion/reimpresion.py
+#, python-brace-format
+msgid "Ponga el mismo papel que entonces: {ch} caracteres por línea y {lp} líneas por página."
+msgstr "Posa el mateix paper que aleshores: {ch} caràcters per línia i {lp} línies per pàgina."
+
+#: imabraille/impresion/reimpresion.py
+#, python-brace-format
+msgid "Atención: el trabajo se hizo para {hecho} y esta impresora es {suyo}."
+msgstr "Atenció: el treball es va fer per a {hecho} i aquesta impressora és {suyo}."
+
 #: imabraille/impresion/tinta_pdf.py
 msgid "Sin las medidas de la calibración, la superposición puede no coincidir con la hoja braille."
 msgstr "Sense les mesures del calibratge, la superposició pot no coincidir amb el full braille."
@@ -4138,6 +5389,795 @@ msgstr "blau"
 msgid "verde"
 msgstr "verd"
 
+#: imabraille/nucleo/aula/alumnado.py
+msgid "braille integral"
+msgstr "braille integral"
+
+#: imabraille/nucleo/aula/alumnado.py
+msgid "braille contraído"
+msgstr "braille contret"
+
+#: imabraille/nucleo/aula/alumnado.py
+msgid "braille en catalán"
+msgstr "braille en català"
+
+#: imabraille/nucleo/aula/alumnado.py
+msgid "braille en euskera"
+msgstr "braille en basc"
+
+#: imabraille/nucleo/aula/alumnado.py
+msgid "braille en gallego"
+msgstr "braille en gallec"
+
+#: imabraille/nucleo/aula/alumnado.py
+msgid "Escriba el nombre."
+msgstr "Escriu el nom."
+
+#: imabraille/nucleo/aula/alumnado.py
+#, python-brace-format
+msgid "{n} alumno"
+msgid_plural "{n} alumnos"
+msgstr[0] "{n} alumne"
+msgstr[1] "{n} alumnes"
+msgstr[2] "{n} alumnes"
+
+#: imabraille/nucleo/aula/alumnado.py
+msgid "archivado"
+msgstr "arxivat"
+
+#: imabraille/nucleo/aula/alumnado.py
+#, python-brace-format
+msgid "Tabla braille desconocida: «{tabla}»."
+msgstr "Taula braille desconeguda: «{tabla}»."
+
+#: imabraille/nucleo/aula/alumnado.py
+#, python-brace-format
+msgid "Ya existe el grupo «{grupo}»."
+msgstr "Ja existeix el grup «{grupo}»."
+
+#: imabraille/nucleo/aula/alumnado.py
+#, python-brace-format
+msgid "Ya hay alguien llamado «{nombre}» en el grupo «{grupo}». Añada una inicial o use un alias."
+msgstr ""
+"Ja hi ha algú que es diu «{nombre}» al grup «{grupo}». Afegeix-hi una inicial o fes servir un "
+"àlies."
+
+#: imabraille/nucleo/aula/alumnado.py imabraille/nucleo/biblioteca/entrada.py
+#, python-brace-format
+msgid "Hay un texto de {largo} caracteres y caben {maximo}. Acórtelo."
+msgstr "Hi ha un text de {largo} caràcters i n'hi caben {maximo}. Escurça'l."
+
+#: imabraille/nucleo/aula/alumnado.py imabraille/nucleo/biblioteca/entrada.py
+#: imabraille/nucleo/configuracion.py
+#, python-brace-format
+msgid "Perfil de lector desconocido: «{perfil}»."
+msgstr "Perfil de lector desconegut: «{perfil}»."
+
+#: imabraille/nucleo/aula/alumnado.py imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "perfil {perfil}"
+msgstr "perfil {perfil}"
+
+#: imabraille/nucleo/aula/base_datos.py
+#, python-brace-format
+msgid ""
+"No se puede usar la base de datos del alumnado ({ruta}): {error}. Cierre las demás ventanas de "
+"ImaBraille e inténtelo de nuevo."
+msgstr ""
+"No es pot fer servir la base de dades de l'alumnat ({ruta}): {error}. Tanca les altres finestres "
+"d'ImaBraille i torna-ho a provar."
+
+#: imabraille/nucleo/aula/base_datos.py
+msgid "Los datos del alumnado son de una versión más reciente de ImaBraille. Actualice el programa."
+msgstr "Les dades de l'alumnat són d'una versió més recent d'ImaBraille. Actualitza el programa."
+
+#: imabraille/nucleo/aula/destinatario.py
+#, python-brace-format
+msgid "Grupo {grupo}"
+msgstr "Grup {grupo}"
+
+#: imabraille/nucleo/aula/destinatario.py
+#, python-brace-format
+msgid "Perfil {perfil}."
+msgstr "Perfil {perfil}."
+
+#: imabraille/nucleo/aula/destinatario.py
+#, python-brace-format
+msgid "Texto en {braille}."
+msgstr "Text en {braille}."
+
+#: imabraille/nucleo/aula/destinatario.py
+#, python-brace-format
+msgid "Cambia la paginación: antes, {antes} páginas; ahora, {ahora}."
+msgstr "Canvia la paginació: abans, {antes} pàgines; ara, {ahora}."
+
+#: imabraille/nucleo/aula/destinatario.py
+msgid "Cambia la paginación: hay las mismas páginas, pero no empiezan en el mismo sitio."
+msgstr "Canvia la paginació: hi ha les mateixes pàgines, però no comencen al mateix lloc."
+
+#: imabraille/nucleo/aula/destinatario.py
+msgid "La paginación no cambia."
+msgstr "La paginació no canvia."
+
+#: imabraille/nucleo/aula/destinatario.py
+msgid "El braille abierto de un archivo o cambiado a mano conserva su tabla."
+msgstr "El braille obert d'un fitxer o canviat a mà conserva la seva taula."
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Ruta"
+msgstr "Ruta"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Fecha"
+msgstr "Data"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Docente"
+msgstr "Docent"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Alumno"
+msgstr "Alumne"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Grupo"
+msgstr "Grup"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Curso"
+msgstr "Curs"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Asignatura"
+msgstr "Assignatura"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Título"
+msgstr "Títol"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Impresora"
+msgstr "Impressora"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Modelo"
+msgstr "Model"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Hojas"
+msgstr "Fulls"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Caras"
+msgstr "Cares"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Copias"
+msgstr "Còpies"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Puntos"
+msgstr "Punts"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Legibilidad"
+msgstr "Llegibilitat"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Huella"
+msgstr "Empremta"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "Registro"
+msgstr "Registre"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+#, python-brace-format
+msgid "Docente {n}"
+msgstr "Docent {n}"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+#, python-brace-format
+msgid "Alumno {n}"
+msgstr "Alumne {n}"
+
+#: imabraille/nucleo/aula/exportar_registro.py
+msgid "(título oculto)"
+msgstr "(títol ocult)"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "enero"
+msgstr "gener"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "febrero"
+msgstr "febrer"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "marzo"
+msgstr "març"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "abril"
+msgstr "abril"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "mayo"
+msgstr "maig"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "junio"
+msgstr "juny"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "julio"
+msgstr "juliol"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "agosto"
+msgstr "agost"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "septiembre"
+msgstr "setembre"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "octubre"
+msgstr "octubre"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "noviembre"
+msgstr "novembre"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "diciembre"
+msgstr "desembre"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "Por mes"
+msgstr "Per mes"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "Por grupo"
+msgstr "Per grup"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "Por asignatura"
+msgstr "Per assignatura"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "cualquier fecha"
+msgstr "qualsevol data"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "este mes"
+msgstr "aquest mes"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "el mes pasado"
+msgstr "el mes passat"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "este curso, desde el 1 de septiembre"
+msgstr "aquest curs, des de l'1 de setembre"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "entre dos fechas"
+msgstr "entre dues dates"
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "«{texto}» no es una fecha. Escriba el día, el mes y el año, por ejemplo 12/3/2026."
+msgstr "«{texto}» no és una data. Escriu el dia, el mes i l'any, per exemple 12/3/2026."
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "La primera fecha es posterior a la última."
+msgstr "La primera data és posterior a l'última."
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "{n} copia"
+msgid_plural "{n} copias"
+msgstr[0] "{n} còpia"
+msgstr[1] "{n} còpies"
+msgstr[2] "{n} còpies"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "guardado en un archivo"
+msgstr "desat en un fitxer"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "sin copia exacta"
+msgstr "sense còpia exacta"
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "para {nombre}"
+msgstr "per a {nombre}"
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "{n} hoja a doble cara"
+msgid_plural "{n} hojas a doble cara"
+msgstr[0] "{n} full a doble cara"
+msgstr[1] "{n} fulls a doble cara"
+msgstr[2] "{n} fulls a doble cara"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "No hay ninguna anotación. Cambie las fechas o los demás filtros."
+msgstr "No hi ha cap anotació. Canvia les dates o els altres filtres."
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "el grupo que más, {grupo} con {n}"
+msgstr "el grup que més, {grupo} amb {n}"
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "los grupos que más, con {n} cada uno: {grupos}"
+msgstr "els grups que més, amb {n} cadascun: {grupos}"
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "En {mes}: {detalle}."
+msgstr "Mes ({mes}): {detalle}."
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "En total: {detalle}."
+msgstr "En total: {detalle}."
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "De ellas, {n} hoja no se imprimió: es de archivos guardados."
+msgid_plural "De ellas, {n} hojas no se imprimieron: son de archivos guardados."
+msgstr[0] "D'aquests, {n} full no es va imprimir: és de fitxers desats."
+msgstr[1] "D'aquests, {n} fulls no es van imprimir: són de fitxers desats."
+msgstr[2] "D'aquests, {n} fulls no es van imprimir: són de fitxers desats."
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "{mes} de {anio}"
+msgstr "{mes} de {anio}"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "sin grupo"
+msgstr "sense grup"
+
+#: imabraille/nucleo/aula/filas_registro.py
+msgid "sin asignatura"
+msgstr "sense assignatura"
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "{nombre}: {hojas} en {veces}"
+msgstr "{nombre}: {hojas} en {veces}"
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "{n} anotación"
+msgid_plural "{n} anotaciones"
+msgstr[0] "{n} anotació"
+msgstr[1] "{n} anotacions"
+msgstr[2] "{n} anotacions"
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "{n} anotación."
+msgid_plural "{n} anotaciones."
+msgstr[0] "{n} anotació."
+msgstr[1] "{n} anotacions."
+msgstr[2] "{n} anotacions."
+
+#: imabraille/nucleo/aula/filas_registro.py
+#, python-brace-format
+msgid "Se borrará {n} anotación anterior al {dia}, con su copia exacta."
+msgid_plural "Se borrarán {n} anotaciones anteriores al {dia}, con sus copias exactas."
+msgstr[0] "S'esborrarà {n} anotació anterior al {dia}, amb la seva còpia exacta."
+msgstr[1] "S'esborraran {n} anotacions anteriors al {dia}, amb les seves còpies exactes."
+msgstr[2] "S'esborraran {n} anotacions anteriors al {dia}, amb les seves còpies exactes."
+
+#: imabraille/nucleo/aula/filas_registro.py imabraille/nucleo/fichas/generacion.py
+#: imabraille/nucleo/informe_lote.py
+#, python-brace-format
+msgid "{n} hoja"
+msgid_plural "{n} hojas"
+msgstr[0] "{n} full"
+msgstr[1] "{n} fulls"
+msgstr[2] "{n} fulls"
+
+#: imabraille/nucleo/aula/registro.py
+msgid "De esta impresión no se guardó la copia exacta."
+msgstr "D'aquesta impressió no es va desar la còpia exacta."
+
+#: imabraille/nucleo/aula/registro.py
+msgid "La copia exacta está dañada y no se puede volver a imprimir."
+msgstr "La còpia exacta està malmesa i no es pot tornar a imprimir."
+
+#: imabraille/nucleo/aula/registro.py
+msgid "El registro se conserva al menos un mes."
+msgstr "El registre es conserva com a mínim un mes."
+
+#: imabraille/nucleo/aula/registro.py
+msgid "Son demasiados meses."
+msgstr "Són massa mesos."
+
+#: imabraille/nucleo/biblioteca/almacen.py
+#, python-brace-format
+msgid ""
+"La ruta de la biblioteca es demasiado larga: tiene {largo} caracteres y caben {maximo}. Elija una"
+" carpeta con una ruta más corta."
+msgstr ""
+"La ruta de la biblioteca és massa llarga: té {largo} caràcters i n'hi caben {maximo}. Tria una "
+"carpeta amb una ruta més curta."
+
+#: imabraille/nucleo/biblioteca/almacen.py
+#, python-brace-format
+msgid ""
+"La biblioteca «{ruta}» es de solo lectura: puede buscar y abrir trabajos, pero no guardar ni "
+"borrar. Pida permiso de escritura a quien administra la carpeta."
+msgstr ""
+"La biblioteca «{ruta}» és només de lectura: pots cercar i obrir treballs, però no desar ni "
+"esborrar. Demana permís d'escriptura a qui administra la carpeta."
+
+#: imabraille/nucleo/biblioteca/almacen.py
+#, python-brace-format
+msgid "No se puede usar la biblioteca «{ruta}». {causa}"
+msgstr "No es pot usar la biblioteca «{ruta}». {causa}"
+
+#: imabraille/nucleo/biblioteca/almacen.py
+#, python-brace-format
+msgid ""
+"«{titulo}» es una ficha y no puede ser el material de un ejercicio. Ábrala con «Abrir copia» y "
+"cámbiela."
+msgstr ""
+"«{titulo}» és una fitxa i no pot ser el material d'un exercici. Obre-la amb «Obre una còpia» i "
+"canvia-la."
+
+#: imabraille/nucleo/biblioteca/almacen.py
+#, python-brace-format
+msgid ""
+"La entrada ya no está en la biblioteca o le falta «{nombre}». Puede que otra persona la haya "
+"borrado."
+msgstr ""
+"L'entrada ja no és a la biblioteca o li falta «{nombre}». Pot ser que una altra persona l'hagi "
+"esborrada."
+
+#: imabraille/nucleo/biblioteca/almacen.py
+#, python-brace-format
+msgid "No se puede guardar «{titulo}» en la biblioteca. {causa}"
+msgstr "No es pot desar «{titulo}» a la biblioteca. {causa}"
+
+#: imabraille/nucleo/biblioteca/almacen.py imabraille/nucleo/biblioteca/entrada.py
+msgid "El identificador de la entrada no es válido."
+msgstr "L'identificador de l'entrada no és vàlid."
+
+#: imabraille/nucleo/biblioteca/busqueda.py
+msgid "Los más parecidos primero"
+msgstr "Els més semblants primer"
+
+#: imabraille/nucleo/biblioteca/busqueda.py
+msgid "Los más recientes primero"
+msgstr "Els més recents primer"
+
+#: imabraille/nucleo/biblioteca/entrada.py
+msgid "Escriba el título."
+msgstr "Escriu el títol."
+
+#: imabraille/nucleo/biblioteca/entrada.py
+#, python-brace-format
+msgid "Caben {maximo} etiquetas como mucho."
+msgstr "Hi caben {maximo} etiquetes com a màxim."
+
+#: imabraille/nucleo/biblioteca/entrada.py
+#, python-brace-format
+msgid "Idioma desconocido: «{idioma}»."
+msgstr "Idioma desconegut: «{idioma}»."
+
+#: imabraille/nucleo/biblioteca/entrada.py
+msgid "La legibilidad debe estar entre 0 y 100."
+msgstr "La llegibilitat ha d'estar entre 0 i 100."
+
+#: imabraille/nucleo/biblioteca/entrada.py
+msgid "La versión de la entrada no es válida."
+msgstr "La versió de l'entrada no és vàlida."
+
+#: imabraille/nucleo/biblioteca/entrada.py
+msgid "La fecha de la entrada no es válida."
+msgstr "La data de l'entrada no és vàlida."
+
+#: imabraille/nucleo/biblioteca/entrada.py
+#, python-brace-format
+msgid ""
+"La entrada «{id}» se guardó con una versión más nueva de ImaBraille. Actualice el programa para "
+"usarla."
+msgstr ""
+"L'entrada «{id}» es va desar amb una versió més nova d'ImaBraille. Actualitza el programa per "
+"usar-la."
+
+#: imabraille/nucleo/biblioteca/entrada.py
+#, python-brace-format
+msgid "La entrada «{id}» de la biblioteca está dañada."
+msgstr "L'entrada «{id}» de la biblioteca està malmesa."
+
+#: imabraille/nucleo/biblioteca/entrada.py imabraille/nucleo/proyecto.py
+#: imabraille/nucleo/serializacion.py
+#, python-brace-format
+msgid "Valor no válido en «{nombre}»."
+msgstr "Valor no vàlid a «{nombre}»."
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de enero"
+msgstr "{dia} de gener"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de febrero"
+msgstr "{dia} de febrer"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de marzo"
+msgstr "{dia} de març"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de abril"
+msgstr "{dia} d'abril"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de mayo"
+msgstr "{dia} de maig"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de junio"
+msgstr "{dia} de juny"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de julio"
+msgstr "{dia} de juliol"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de agosto"
+msgstr "{dia} d'agost"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de septiembre"
+msgstr "{dia} de setembre"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de octubre"
+msgstr "{dia} d'octubre"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de noviembre"
+msgstr "{dia} de novembre"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{dia} de diciembre"
+msgstr "{dia} de desembre"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{fecha} de {anio}"
+msgstr "{fecha} de {anio}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+msgid "ficha"
+msgstr "fitxa"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "legibilidad {n}"
+msgstr "llegibilitat {n}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "de {autor}"
+msgstr "de {autor}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Título: {texto}"
+msgstr "Títol: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+msgid "Es una ficha de ejercicios."
+msgstr "És una fitxa d'exercicis."
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Descripción: {texto}"
+msgstr "Descripció: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Asignatura: {texto}"
+msgstr "Assignatura: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Curso: {texto}"
+msgstr "Curs: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Tema: {texto}"
+msgstr "Tema: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Etiquetas: {texto}"
+msgstr "Etiquetes: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Autor: {texto}"
+msgstr "Autor: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Fecha: {texto}"
+msgstr "Data: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Versión: {texto}"
+msgstr "Versió: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Idioma: {texto}"
+msgstr "Idioma: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Tabla braille: {texto}"
+msgstr "Taula braille: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Perfil de lector: {texto}"
+msgstr "Perfil de lector: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Legibilidad: {texto}"
+msgstr "Llegibilitat: {texto}"
+
+#: imabraille/nucleo/biblioteca/filas.py
+msgid "sin gráficos que revisar"
+msgstr "sense gràfics per revisar"
+
+#: imabraille/nucleo/biblioteca/filas.py
+msgid "La biblioteca está vacía. Guarde un trabajo con Control+Alt+G."
+msgstr "La biblioteca és buida. Desa un treball amb Control+Alt+G."
+
+#: imabraille/nucleo/biblioteca/filas.py
+msgid "Ningún resultado. Cambie el texto o los filtros."
+msgstr "Cap resultat. Canvia el text o els filtres."
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "{n} resultado."
+msgid_plural "{n} resultados."
+msgstr[0] "{n} resultat."
+msgstr[1] "{n} resultats."
+msgstr[2] "{n} de resultats."
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Hay {n} entrada que no se puede leer."
+msgid_plural "Hay {n} entradas que no se pueden leer."
+msgstr[0] "Hi ha {n} entrada que no es pot llegir."
+msgstr[1] "Hi ha {n} entrades que no es poden llegir."
+msgstr[2] "Hi ha {n} d'entrades que no es poden llegir."
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid ""
+"Se borrará «{titulo}» para todo el centro. Pasa a la papelera de la biblioteca, que se vacía a "
+"los {dias} días."
+msgstr ""
+"S'esborrarà «{titulo}» per a tot el centre. Passa a la paperera de la biblioteca, que es buida al"
+" cap de {dias} dies."
+
+#: imabraille/nucleo/biblioteca/filas.py
+msgid "También se borran sus versiones anteriores."
+msgstr "També se n'esborren les versions anteriors."
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Atención: no la guardó usted, sino {autor}."
+msgstr "Atenció: no la vas desar tu, sinó {autor}."
+
+#: imabraille/nucleo/biblioteca/filas.py
+msgid "Atención: no dice quién la guardó."
+msgstr "Atenció: no diu qui la va desar."
+
+#: imabraille/nucleo/biblioteca/filas.py
+msgid "¿Borrar?"
+msgstr "Vols esborrar-ho?"
+
+#: imabraille/nucleo/biblioteca/filas.py
+#, python-brace-format
+msgid "Entradas, con las versiones anteriores: {n}."
+msgstr "Entrades, amb les versions anteriors: {n}."
+
+#: imabraille/nucleo/biblioteca/filas.py
+msgid ""
+"La carpeta es de solo lectura: podrá buscar y abrir trabajos, pero no guardar ni borrar. Para "
+"guardar, pida permiso de escritura a quien administra la carpeta."
+msgstr ""
+"La carpeta és només de lectura: podràs cercar i obrir treballs, però no desar ni esborrar. Per "
+"desar, demana permís d'escriptura a qui administra la carpeta."
+
+#: imabraille/nucleo/biblioteca/filas.py
+msgid "La carpeta se puede leer y escribir."
+msgstr "La carpeta es pot llegir i escriure."
+
+#: imabraille/nucleo/biblioteca/indice.py
+#, python-brace-format
+msgid ""
+"No se puede usar el índice de la biblioteca ({ruta}): {error}. Cierre las demás ventanas de "
+"ImaBraille e inténtelo de nuevo."
+msgstr ""
+"No es pot usar l'índex de la biblioteca ({ruta}): {error}. Tanca les altres finestres "
+"d'ImaBraille i torna-ho a provar."
+
+#: imabraille/nucleo/biblioteca/paquetes.py
+#, python-brace-format
+msgid "{n} entrada importada."
+msgid_plural "{n} entradas importadas."
+msgstr[0] "{n} entrada importada."
+msgstr[1] "{n} entrades importades."
+msgstr[2] "{n} d'entrades importades."
+
+#: imabraille/nucleo/biblioteca/paquetes.py
+#, python-brace-format
+msgid "Ya estaban en la biblioteca y no se han cambiado: {titulos}."
+msgstr "Ja eren a la biblioteca i no s'han canviat: {titulos}."
+
+#: imabraille/nucleo/biblioteca/paquetes.py
+msgid "Elija al menos una entrada para el paquete."
+msgstr "Tria almenys una entrada per al paquet."
+
+#: imabraille/nucleo/biblioteca/paquetes.py
+#, python-brace-format
+msgid "No se puede guardar «{ruta}». {causa}"
+msgstr "No es pot desar «{ruta}». {causa}"
+
+#: imabraille/nucleo/biblioteca/paquetes.py
+#, python-brace-format
+msgid ""
+"«{nombre}» está dañado o no es un paquete de la biblioteca de ImaBraille. Pida que se lo envíen "
+"de nuevo."
+msgstr ""
+"«{nombre}» està malmès o no és un paquet de la biblioteca d'ImaBraille. Demana que te'l tornin a "
+"enviar."
+
+#: imabraille/nucleo/biblioteca/paquetes.py imabraille/nucleo/fichas/formato.py
+#: imabraille/nucleo/fichas/material.py imabraille/nucleo/imagen.py imabraille/nucleo/lectura/carga.py
+#: imabraille/nucleo/lotes.py imabraille/nucleo/proyecto.py
+#, python-brace-format
+msgid "No se puede leer «{ruta}». {causa}"
+msgstr "No es pot llegir «{ruta}». {causa}"
+
+#: imabraille/nucleo/biblioteca/paquetes.py imabraille/nucleo/fichas/formato.py
+#: imabraille/nucleo/proyecto.py
+#, python-brace-format
+msgid "«{nombre}» se guardó con una versión más nueva de ImaBraille. Actualice el programa para abrirlo."
+msgstr "«{nombre}» es va desar amb una versió més nova d'ImaBraille. Actualitza el programa per obrir-lo."
+
 #: imabraille/nucleo/braille/celdas.py
 #, python-brace-format
 msgid "El byte {byte:02X} no es una celda de 6 puntos."
@@ -4273,8 +6313,8 @@ msgstr "Idioma dels textos desconegut: «{contenidos}»."
 
 #: imabraille/nucleo/configuracion.py
 #, python-brace-format
-msgid "Perfil de lector desconocido: «{perfil}»."
-msgstr "Perfil de lector desconegut: «{perfil}»."
+msgid "El registro se conserva entre 1 y {maximo} meses."
+msgstr "El registre es conserva entre 1 i {maximo} mesos."
 
 #: imabraille/nucleo/configuracion.py
 #, python-brace-format
@@ -4334,10 +6374,6 @@ msgid "líneas {numeros} y {ultimo}"
 msgstr "línies {numeros} i {ultimo}"
 
 #: imabraille/nucleo/cursor.py
-msgid "vacío"
-msgstr "buit"
-
-#: imabraille/nucleo/cursor.py
 msgid "punto añadido a mano"
 msgstr "punt afegit a mà"
 
@@ -4393,6 +6429,10 @@ msgstr "A baix: {celdas}"
 #: imabraille/nucleo/cursor.py
 msgid "fuera"
 msgstr "fora"
+
+#: imabraille/nucleo/cursor.py imabraille/nucleo/fichas/filas.py
+msgid "vacío"
+msgstr "buit"
 
 #: imabraille/nucleo/cursor.py imabraille/nucleo/geometria/textos.py
 msgid "punto"
@@ -5016,6 +7056,380 @@ msgstr "Eix {eje}: {que}"
 msgid "Claves"
 msgstr "Claus"
 
+#: imabraille/nucleo/fichas/composicion.py
+msgid "Nombre:"
+msgstr "Nom:"
+
+#: imabraille/nucleo/fichas/composicion.py
+#, python-brace-format
+msgid "Solucionario de {nombre}"
+msgstr "Solucionari de {nombre}"
+
+#: imabraille/nucleo/fichas/composicion.py
+#, python-brace-format
+msgid "Solución: {solucion}"
+msgstr "Solució: {solucion}"
+
+#: imabraille/nucleo/fichas/composicion.py
+#, python-brace-format
+msgid "Ejercicio {n}"
+msgstr "Exercici {n}"
+
+#: imabraille/nucleo/fichas/composicion.py imabraille/nucleo/fichas/formato.py
+#, python-brace-format
+msgid "Ejercicio {n}: {error}"
+msgstr "Exercici {n}: {error}"
+
+#: imabraille/nucleo/fichas/composicion.py imabraille/nucleo/fichas/modelo.py
+msgid "Solucionario"
+msgstr "Solucionari"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "figura: {elementos}"
+msgstr "figura: {elementos}"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "gráfico estadístico, {tipo}"
+msgstr "gràfic estadístic, {tipo}"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "documento «{nombre}»"
+msgstr "document «{nombre}»"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "imagen «{nombre}»"
+msgstr "imatge «{nombre}»"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "{material}, con partes ocultas al alumno"
+msgstr "{material}, amb parts ocultes a l'alumne"
+
+#: imabraille/nucleo/fichas/filas.py
+msgid "una función a trozos"
+msgstr "una funció a trossos"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "gráfica de {formulas}"
+msgstr "gràfica de {formulas}"
+
+#: imabraille/nucleo/fichas/filas.py
+msgid "con ejes"
+msgstr "amb eixos"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "Ejercicio {n}: {enunciado}"
+msgstr "Exercici {n}: {enunciado}"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "material: {material}"
+msgstr "material: {material}"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "{n} línea de respuesta"
+msgid_plural "{n} líneas de respuesta"
+msgstr[0] "{n} línia de resposta"
+msgstr[1] "{n} línies de resposta"
+msgstr[2] "{n} línies de resposta"
+
+#: imabraille/nucleo/fichas/filas.py
+msgid "con solución escrita"
+msgstr "amb solució escrita"
+
+#: imabraille/nucleo/fichas/filas.py
+msgid "con variantes"
+msgstr "amb variants"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "{nombre}: uno de estos valores: {valores}"
+msgstr "{nombre}: un d'aquests valors: {valores}"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "{nombre}: de {desde} a {hasta}, de {paso} en {paso}"
+msgstr "{nombre}: de {desde} a {hasta}, de {paso} en {paso}"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "{campo}: {valor}, no cambia"
+msgstr "{campo}: {valor}, no canvia"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "{campo}: cambia, {texto}"
+msgstr "{campo}: canvia, {texto}"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "función {clave}"
+msgstr "funció {clave}"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "tramo {n}"
+msgstr "tram {n}"
+
+#: imabraille/nucleo/fichas/filas.py
+#, python-brace-format
+msgid "Página {n} de {total}: {que}"
+msgstr "Pàgina {n} de {total}: {que}"
+
+#: imabraille/nucleo/fichas/filas.py imabraille/nucleo/fichas/variantes.py
+msgid "distinto de 0"
+msgstr "diferent de 0"
+
+#: imabraille/nucleo/fichas/filas.py imabraille/nucleo/importacion/geogebra.py
+msgid "texto"
+msgstr "text"
+
+#: imabraille/nucleo/fichas/formato.py
+#, python-brace-format
+msgid "«{nombre}» está dañado o no es una ficha de ImaBraille. Pruebe con una copia anterior."
+msgstr "«{nombre}» està malmès o no és una fitxa d'ImaBraille. Prova amb una còpia anterior."
+
+#: imabraille/nucleo/fichas/formato.py imabraille/nucleo/proyecto.py
+#, python-brace-format
+msgid "«{nombre}» está dañado: le falta «{falta}». Pruebe con una copia anterior."
+msgstr "«{nombre}» està malmès: hi falta «{falta}». Prova amb una còpia anterior."
+
+#: imabraille/nucleo/fichas/formato.py imabraille/nucleo/proyecto.py
+#, python-brace-format
+msgid "«{nombre}» tiene datos no válidos. {error}"
+msgstr "«{nombre}» té dades no vàlides. {error}"
+
+#: imabraille/nucleo/fichas/generacion.py
+msgid "la del alumno"
+msgstr "la de l'alumne"
+
+#: imabraille/nucleo/fichas/generacion.py
+msgid "el solucionario"
+msgstr "el solucionari"
+
+#: imabraille/nucleo/fichas/generacion.py
+msgid "las dos"
+msgstr "totes dues"
+
+#: imabraille/nucleo/fichas/generacion.py
+#, python-brace-format
+msgid "{n} ficha"
+msgid_plural "{n} fichas"
+msgstr[0] "{n} fitxa"
+msgstr[1] "{n} fitxes"
+msgstr[2] "{n} fitxes"
+
+#: imabraille/nucleo/fichas/generacion.py
+#, python-brace-format
+msgid "{n} solucionario"
+msgid_plural "{n} solucionarios"
+msgstr[0] "{n} solucionari"
+msgstr[1] "{n} solucionaris"
+msgstr[2] "{n} solucionaris"
+
+#: imabraille/nucleo/fichas/generacion.py
+#, python-brace-format
+msgid "Con error, y no se harán: {n}."
+msgstr "Amb error, i no es faran: {n}."
+
+#: imabraille/nucleo/fichas/generacion.py
+msgid "La ficha no tiene ningún ejercicio. Añada uno."
+msgstr "La fitxa no té cap exercici. Afegeix-ne un."
+
+#: imabraille/nucleo/fichas/generacion.py
+#, python-brace-format
+msgid "El grupo «{grupo}» no tiene alumnos. Añádalos en Aula, Alumnado."
+msgstr "El grup «{grupo}» no té alumnes. Afegeix-los a Aula, Alumnat."
+
+#: imabraille/nucleo/fichas/generacion.py
+#, python-brace-format
+msgid "Página {n}: {aviso}"
+msgstr "Pàgina {n}: {aviso}"
+
+#: imabraille/nucleo/fichas/generacion.py imabraille/nucleo/lotes.py
+#, python-brace-format
+msgid "No se puede usar la carpeta de salida «{ruta}». {causa}"
+msgstr "No es pot usar la carpeta de sortida «{ruta}». {causa}"
+
+#: imabraille/nucleo/fichas/identificador.py
+msgid "El gráfico no deja sitio para el número del ejercicio. Reduzca el dibujo."
+msgstr "El gràfic no deixa lloc per al número de l'exercici. Redueix el dibuix."
+
+#: imabraille/nucleo/fichas/material.py
+#, python-brace-format
+msgid ""
+"«{nombre}» tiene puntos editados a mano y está hecho para otro papel. Use en la ficha el mismo "
+"papel, márgenes y distancia entre puntos, o quite la edición."
+msgstr ""
+"«{nombre}» té punts editats a mà i està fet per a un altre paper. Fes servir a la fitxa el mateix"
+" paper, marges i distància entre punts, o treu l'edició."
+
+#: imabraille/nucleo/fichas/modelo.py
+msgid "Versión del alumno"
+msgstr "Versió de l'alumne"
+
+#: imabraille/nucleo/fichas/modelo.py
+msgid "Escriba el título de la ficha."
+msgstr "Escriu el títol de la fitxa."
+
+#: imabraille/nucleo/fichas/modelo.py
+msgid "Escriba el enunciado del ejercicio."
+msgstr "Escriu l'enunciat de l'exercici."
+
+#: imabraille/nucleo/fichas/modelo.py
+#, python-brace-format
+msgid "Las líneas de respuesta deben ser entre 0 y {maximo}."
+msgstr "Les línies de resposta han de ser entre 0 i {maximo}."
+
+#: imabraille/nucleo/fichas/modelo.py
+msgid "Un ejercicio lleva un material o una pauta, no los dos."
+msgstr "Un exercici porta un material o una pauta, no tots dos."
+
+#: imabraille/nucleo/fichas/modelo.py
+msgid "Las variantes necesitan una gráfica o una figura como material."
+msgstr "Les variants necessiten una gràfica o una figura com a material."
+
+#: imabraille/nucleo/fichas/pautas.py
+#, python-brace-format
+msgid "Cuadrícula con un punto cada {mm} milímetros."
+msgstr "Quadrícula amb un punt cada {mm} mil·límetres."
+
+#: imabraille/nucleo/fichas/pautas.py
+msgid "Una los puntos en el orden de sus números."
+msgstr "Uneix els punts en l'ordre dels seus números."
+
+#: imabraille/nucleo/fichas/pautas.py
+msgid "Una los puntos en este orden:"
+msgstr "Uneix els punts en aquest ordre:"
+
+#: imabraille/nucleo/fichas/pautas.py
+msgid "Una también el último con el primero."
+msgstr "Uneix també l'últim amb el primer."
+
+#: imabraille/nucleo/fichas/pautas.py
+msgid "ejes vacíos"
+msgstr "eixos buits"
+
+#: imabraille/nucleo/fichas/pautas.py
+msgid "cuadrícula de puntos"
+msgstr "quadrícula de punts"
+
+#: imabraille/nucleo/fichas/pautas.py
+msgid "puntos para unir"
+msgstr "punts per unir"
+
+#: imabraille/nucleo/fichas/pautas.py
+#, python-brace-format
+msgid "Escriba al menos {minimo} puntos para unir."
+msgstr "Escriu almenys {minimo} punts per unir."
+
+#: imabraille/nucleo/fichas/pautas.py
+#, python-brace-format
+msgid "Los puntos {i} y {j} están en el mismo sitio."
+msgstr "Els punts {i} i {j} són al mateix lloc."
+
+#: imabraille/nucleo/fichas/pautas.py
+#, python-brace-format
+msgid "Punto {n}: {error}."
+msgstr "Punt {n}: {error}."
+
+#: imabraille/nucleo/fichas/pautas.py
+#, python-brace-format
+msgid "Los puntos {i} y {j} quedan demasiado juntos en el papel. Sepárelos o quite los más alejados."
+msgstr "Els punts {i} i {j} queden massa junts al paper. Separeu-los o traieu els més allunyats."
+
+#: imabraille/nucleo/fichas/soluciones.py
+#, python-brace-format
+msgid "No está en la versión del alumno: {que}."
+msgstr "No és a la versió de l'alumne: {que}."
+
+#: imabraille/nucleo/fichas/soluciones.py
+#, python-brace-format
+msgid "No está en la versión del alumno: {que}, con línea {estilo}."
+msgstr "No és a la versió de l'alumne: {que}, amb línia {estilo}."
+
+#: imabraille/nucleo/fichas/soluciones.py imabraille/nucleo/funciones/estado.py
+#: imabraille/nucleo/funciones/grafica.py
+msgid "la curva"
+msgstr "la corba"
+
+#: imabraille/nucleo/fichas/soluciones.py imabraille/nucleo/funciones/grafica.py
+#, python-brace-format
+msgid "la curva {clave}"
+msgstr "la corba {clave}"
+
+#: imabraille/nucleo/fichas/variantes.py
+#, python-brace-format
+msgid "«{nombre}» no vale como nombre de un dato: use letras y, detrás, números."
+msgstr "«{nombre}» no serveix com a nom d'una dada: usa lletres i, darrere, números."
+
+#: imabraille/nucleo/fichas/variantes.py
+#, python-brace-format
+msgid "Dato {nombre}: {error}."
+msgstr "Dada {nombre}: {error}."
+
+#: imabraille/nucleo/fichas/variantes.py
+#, python-brace-format
+msgid "Dato {nombre}: el paso debe ser mayor que 0 y el final del rango, mayor o igual que el principio."
+msgstr ""
+"Dada {nombre}: el pas ha de ser més gran que 0 i el final de l'interval, més gran o igual que el "
+"principi."
+
+#: imabraille/nucleo/fichas/variantes.py
+#, python-brace-format
+msgid "Dato {nombre}: el rango tiene más de {maximo} valores. Use un paso mayor."
+msgstr "Dada {nombre}: l'interval té més de {maximo} valors. Usa un pas més gran."
+
+#: imabraille/nucleo/fichas/variantes.py
+msgid "discriminante mayor que 0"
+msgstr "discriminant més gran que 0"
+
+#: imabraille/nucleo/fichas/variantes.py
+msgid "raíces enteras"
+msgstr "arrels enteres"
+
+#: imabraille/nucleo/fichas/variantes.py
+msgid "Las variantes necesitan al menos un dato, con nombres distintos."
+msgstr "Les variants necessiten almenys una dada, amb noms diferents."
+
+#: imabraille/nucleo/fichas/variantes.py
+#, python-brace-format
+msgid "Las variantes no tienen el dato «{nombre}»."
+msgstr "Les variants no tenen la dada «{nombre}»."
+
+#: imabraille/nucleo/fichas/variantes.py
+msgid "Las variantes solo se pueden usar con gráficas de funciones y figuras geométricas."
+msgstr "Les variants només es poden usar amb gràfiques de funcions i figures geomètriques."
+
+#: imabraille/nucleo/fichas/variantes.py
+msgid ""
+"El proyecto tiene puntos editados a mano, que no valen para otros datos. Quite la edición o las "
+"variantes."
+msgstr ""
+"El projecte té punts editats a mà, que no serveixen per a altres dades. Traieu l'edició o les "
+"variants."
+
+#: imabraille/nucleo/fichas/variantes.py
+#, python-brace-format
+msgid "No hay ninguna variante válida en {n} intentos. Revise los rangos y las restricciones."
+msgstr "No hi ha cap variant vàlida en {n} intents. Revisa els intervals i les restriccions."
+
+#: imabraille/nucleo/fichas/variantes.py
+#, python-brace-format
+msgid "El proyecto no tiene el campo «{campo}» que cambian las variantes."
+msgstr "El projecte no té el camp «{campo}» que canvien les variants."
+
+#: imabraille/nucleo/fichas/variantes.py
+msgid "El discriminante y las raíces solo se pueden pedir en una gráfica de funciones."
+msgstr "El discriminant i les arrels només es poden demanar en una gràfica de funcions."
+
 #: imabraille/nucleo/filtros.py
 msgid "solo contornos exteriores"
 msgstr "només contorns exteriors"
@@ -5234,10 +7648,6 @@ msgstr "l'eix x"
 msgid "el eje y"
 msgstr "l'eix y"
 
-#: imabraille/nucleo/funciones/estado.py imabraille/nucleo/funciones/grafica.py
-msgid "la curva"
-msgstr "la corba"
-
 #: imabraille/nucleo/funciones/estudio_grafica.py
 #, python-brace-format
 msgid "Se han buscado con {rango}, el rango que se propone para la gráfica."
@@ -5316,11 +7726,6 @@ msgstr "Sobren valors a «{texto}»"
 #, python-brace-format
 msgid "{formula}, si {condicion}"
 msgstr "{formula}, si {condicion}"
-
-#: imabraille/nucleo/funciones/grafica.py
-#, python-brace-format
-msgid "la curva {clave}"
-msgstr "la corba {clave}"
 
 #: imabraille/nucleo/funciones/grafica.py
 #, python-brace-format
@@ -6927,14 +9332,6 @@ msgid "{nombre}: debe ser mayor que 0"
 msgstr "{nombre}: ha de ser més gran que 0"
 
 #: imabraille/nucleo/geometria/figura.py
-msgid "La figura no tiene ningún elemento"
-msgstr "La figura no té cap element"
-
-#: imabraille/nucleo/geometria/figura.py
-msgid "La escala debe ser mayor que 0 mm por unidad"
-msgstr "L'escala ha de ser més gran que 0 mm per unitat"
-
-#: imabraille/nucleo/geometria/figura.py
 #, python-brace-format
 msgid "Fuera de la ventana, no se dibujan: {nombres}."
 msgstr "Fora de la finestra, no es dibuixen: {nombres}."
@@ -7521,6 +9918,14 @@ msgstr[2] "Porten la mateixa marca, amb {n} traços, i no mesuren el mateix: {la
 msgid "Lleva marca de paralelo y no hay otro marcado paralelo a él: {lado}."
 msgstr "Porta marca de paral·lel i no n'hi ha cap altre de marcat com a paral·lel: {lado}."
 
+#: imabraille/nucleo/geometria/modelo_figura.py
+msgid "La figura no tiene ningún elemento"
+msgstr "La figura no té cap element"
+
+#: imabraille/nucleo/geometria/modelo_figura.py
+msgid "La escala debe ser mayor que 0 mm por unidad"
+msgstr "L'escala ha de ser més gran que 0 mm per unitat"
+
 #: imabraille/nucleo/geometria/poligonos.py
 #, python-brace-format
 msgid "La base mayor, {mayor}, debe ser mayor que la base menor, {menor}"
@@ -8081,12 +10486,6 @@ msgstr "«{nombre}» no és una imatge reconeixible. Usa PNG, JPG, BMP, TIFF o W
 msgid "La imagen debe tener al menos un píxel de ancho y de alto."
 msgstr "La imatge ha de tenir almenys un píxel d'amplada i d'alçada."
 
-#: imabraille/nucleo/imagen.py imabraille/nucleo/lectura/carga.py imabraille/nucleo/lotes.py
-#: imabraille/nucleo/proyecto.py
-#, python-brace-format
-msgid "No se puede leer «{ruta}». {causa}"
-msgstr "No es pot llegir «{ruta}». {causa}"
-
 #: imabraille/nucleo/importacion/arbol_svg.py
 #, python-brace-format
 msgid ""
@@ -8168,10 +10567,6 @@ msgstr "imatge"
 #: imabraille/nucleo/importacion/geogebra.py
 msgid "lugar geométrico"
 msgstr "lloc geomètric"
-
-#: imabraille/nucleo/importacion/geogebra.py
-msgid "texto"
-msgstr "text"
 
 #: imabraille/nucleo/importacion/geogebra.py
 msgid "función"
@@ -8411,14 +10806,6 @@ msgid_plural "{n} trabajos"
 msgstr[0] "{n} treball"
 msgstr[1] "{n} treballs"
 msgstr[2] "{n} treballs"
-
-#: imabraille/nucleo/informe_lote.py
-#, python-brace-format
-msgid "{n} hoja"
-msgid_plural "{n} hojas"
-msgstr[0] "{n} full"
-msgstr[1] "{n} fulls"
-msgstr[2] "{n} fulls"
 
 #: imabraille/nucleo/informe_lote.py
 #, python-brace-format
@@ -8703,15 +11090,6 @@ msgid "No hay imágenes ni documentos que convertir."
 msgstr "No hi ha imatges ni documents per convertir."
 
 #: imabraille/nucleo/lotes.py
-#, python-brace-format
-msgid "No se puede usar la carpeta de salida «{ruta}». {causa}"
-msgstr "No es pot usar la carpeta de sortida «{ruta}». {causa}"
-
-#: imabraille/nucleo/lotes.py
-msgid "Error inesperado. Los detalles están en el registro del programa."
-msgstr "Error inesperat. Els detalls són al registre del programa."
-
-#: imabraille/nucleo/lotes.py
 msgid "No tiene ningún punto y su página saldrá en blanco. Pruebe otro preajuste."
 msgstr "No té cap punt i la seva pàgina sortirà en blanc. Prova un altre preajust."
 
@@ -8779,30 +11157,14 @@ msgstr ""
 msgid "«{nombre}» está dañado: no indica una versión de proyecto válida. Pruebe con una copia anterior."
 msgstr "«{nombre}» està malmès: no indica una versió de projecte vàlida. Prova amb una còpia anterior."
 
-#: imabraille/nucleo/proyecto.py
-#, python-brace-format
-msgid "«{nombre}» se guardó con una versión más nueva de ImaBraille. Actualice el programa para abrirlo."
-msgstr "«{nombre}» es va desar amb una versió més nova d'ImaBraille. Actualitza el programa per obrir-lo."
-
-#: imabraille/nucleo/proyecto.py
-#, python-brace-format
-msgid "«{nombre}» está dañado: le falta «{falta}». Pruebe con una copia anterior."
-msgstr "«{nombre}» està malmès: hi falta «{falta}». Prova amb una còpia anterior."
-
-#: imabraille/nucleo/proyecto.py
-#, python-brace-format
-msgid "«{nombre}» tiene datos no válidos. {error}"
-msgstr "«{nombre}» té dades no vàlides. {error}"
-
-#: imabraille/nucleo/proyecto.py imabraille/nucleo/serializacion.py
-#, python-brace-format
-msgid "Valor no válido en «{nombre}»."
-msgstr "Valor no vàlid a «{nombre}»."
-
 #: imabraille/nucleo/proyecto_contenido.py
 #, python-brace-format
 msgid "Bloque desconocido: «{tipo}»."
 msgstr "Bloc desconegut: «{tipo}»."
+
+#: imabraille/nucleo/recorrido_lote.py
+msgid "Error inesperado. Los detalles están en el registro del programa."
+msgstr "Error inesperat. Els detalls són al registre del programa."
 
 #: imabraille/nucleo/regiones/modelo.py
 msgid "punteado disperso"
@@ -9044,4 +11406,7 @@ msgstr "{nombre} ha d'estar entre {minimo} i {maximo}."
 #~ " la còpia en tinta usa reportlab, amb llicència"
 #~ " BSD. Els avisos i les llicències són a la"
 #~ " carpeta «licencias» del programa."
+
+#~ msgid "&Borrar ahora lo anterior a esos meses…"
+#~ msgstr "&Esborra ara el que és anterior a aquests mesos…"
 

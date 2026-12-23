@@ -113,6 +113,14 @@ def textos_grafica(
     ]
 
 
+def frases_lectura(grafica: GraficaTactil, idioma: Contenido) -> list[str]:
+    """Escala, líneas y regiones: lo necesario para leer el dibujo, sin nada del estudio."""
+    frases = _ventana(grafica, idioma)[1:]  # la primera dice en qué página está
+    if grafica.modelo.varias:
+        frases += _lineas(grafica, idioma)
+    return frases + [_region(r, idioma) for r in grafica.regiones]
+
+
 def _lineas(grafica: GraficaTactil, idioma: Contenido) -> list[str]:
     """Estilo de cada función y cómo se reconoce en el dibujo."""
     frases = [

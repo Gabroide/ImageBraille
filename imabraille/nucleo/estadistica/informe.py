@@ -32,6 +32,13 @@ def redactar_grafico(
     return _Informe(grafico, idioma).redactar(con_tabla)
 
 
+def frases_lectura(grafico: GraficoTactil, idioma: Contenido) -> list[str]:
+    """Ejes, series y claves: lo necesario para leer el dibujo, sin medidas ni datos."""
+    informe = _Informe(grafico, idioma)
+    lectura = informe._lectura()[1][1:]  # la primera dice en qué página está
+    return [*lectura, *informe._series()[1], *informe._claves()[1]]
+
+
 def componer_grafico(
     grafico: GraficoTactil, tabla: Tabla, titulo: str = "", con_tabla: bool = True
 ) -> list[PaginaBraille]:

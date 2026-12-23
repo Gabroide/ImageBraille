@@ -9,6 +9,7 @@ import wx
 from imabraille.gui.dialogos_archivo import mostrar_error
 from imabraille.gui.ventana_dibujo import VentanaDibujo
 from imabraille.i18n import _, interfaz
+from imabraille.nucleo.biblioteca.entrada import Entrada
 from imabraille.nucleo.braille.traductor import ErrorTraduccion
 from imabraille.nucleo.documento_braille import PaginaBraille
 from imabraille.nucleo.funciones.descripcion import enumerar
@@ -55,7 +56,9 @@ class VentanaFigura(VentanaDibujo):
         return componer_figura(replace(t.dibujo, malla=malla), t.estado.tabla)
 
 
-def abrir_figura(principal: "Ventana", estado: EstadoFigura, ruta: Path) -> None:
+def abrir_figura(
+    principal: "Ventana", estado: EstadoFigura, ruta: Path | None, entrada: Entrada | None = None
+) -> None:
     """Dibuja una figura guardada y la muestra en su ventana."""
     try:
         with wx.BusyCursor():
@@ -63,4 +66,4 @@ def abrir_figura(principal: "Ventana", estado: EstadoFigura, ruta: Path) -> None
     except (ValueError, ErrorTraduccion) as error:
         mostrar_error(principal, _("No se puede abrir la figura"), error)
         return
-    VentanaFigura(principal, terminada, ruta).mostrar()
+    VentanaFigura(principal, terminada, ruta).mostrar(entrada=entrada)

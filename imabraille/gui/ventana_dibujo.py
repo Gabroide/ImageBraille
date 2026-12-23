@@ -10,21 +10,19 @@ import numpy as np
 import wx
 
 from imabraille.gui.dialogo_hojas import elegir_hojas
-from imabraille.gui.dialogos_archivo import TIPOS_PROYECTO, elegir_ruta, mostrar_error
-from imabraille.gui.editor import Editor
-from imabraille.gui.dialogo_idioma import elegir_idioma
-from imabraille.gui.hojas import division_de, texto_reparto
-from imabraille.gui.menus import (
-    Elemento, menu_accesibilidad, menu_edicion, menu_hojas, menu_linea_braille,
-    menu_microcapsulado, menu_revision, menu_zoom, poner_menus,
+from imabraille.gui.dialogos_archivo import (
+    TIPOS_PROYECTO, elegir_ruta, mostrar_error, preguntar_guardar,
 )
-from imabraille.gui.microcapsulado import exportar_dibujo
+from imabraille.gui.editor import Editor
+from imabraille.gui.hojas import division_de, texto_reparto
+from imabraille.gui.menus import Elemento, menus_dibujo, poner_menus
 from imabraille.gui.revision import Revisor
-from imabraille.gui.teclas import cambiar_panel
 from imabraille.gui.vista import Vista
 from imabraille.i18n import _, ngettext, traducir
 from imabraille.impresion.exportadores import FORMATOS_IMAGEN
 from imabraille.nucleo.apariencia import Apariencia, Paleta
+from imabraille.nucleo.biblioteca.entrada import Entrada
+from imabraille.nucleo.biblioteca.propuesta import Trabajo
 from imabraille.nucleo.braille.traductor import ErrorTraduccion
 from imabraille.nucleo.conversion import Conversion
 from imabraille.nucleo.documento_braille import PaginaBraille
@@ -62,6 +60,7 @@ class VentanaDibujo(wx.Frame):
         self._principal, self._que, self._dibujado = principal, que, titulo
         self._inicial, self._avisos, self._ruta = estado, avisos, ruta
         self._guardado = None if ruta is None else estado
+        self._entrada: Entrada | None = None  # la de la biblioteca de la que viene
         self._poner_titulo()
         pagina = malla.pagina
         # El editor trabaja sobre una imagen: aquí, una en blanco del tamaño de la malla.
@@ -105,41 +104,20 @@ class VentanaDibujo(wx.Frame):
         self, propios: Mapping[str, Sequence[Elemento]], exportar: Sequence[Elemento] = ()
     ) -> dict[str | Enum, wx.MenuItem]:
         """Barra de menús, con los `propios` de la ventana y sus órdenes de exportar."""
-        principal = self._principal
-        return poner_menus(self, {
-            _("&Archivo"): [
-                (wx.ID_SAVE, _("&Guardar proyecto\tCtrl+S"), lambda _e: self.guardar()),
-                (wx.ID_SAVEAS, _("Guardar proyecto &como…\tCtrl+Shift+S"),
-                 lambda _e: self.guardar(elegir=True)),
-                None,
-                (wx.ID_ANY, _("&Exportar…\tCtrl+Shift+X"), lambda _e: self.exportar()),
-                (wx.ID_ANY, _("Exportar copia en ti&nta…\tCtrl+Shift+E"),
-                 lambda _e: self.exportar_copia()),
-                menu_microcapsulado(lambda: exportar_dibujo(self, principal)), *exportar,
-                None,
-                (wx.ID_PRINT, _("&Imprimir…\tCtrl+P"), lambda _e: self.imprimir()),
-                None,
-                (wx.ID_CLOSE, _("Ce&rrar\tCtrl+W"), lambda _e: self.Close()),
-            ],
-            _("&Edición"): menu_edicion(self),
-            _("&Ver"): [
-                *menu_zoom(self, self.tecla_zoom), None, menu_linea_braille(self, principal), None,
-                *menu_revision(self), None, *menu_hojas(self), None,
-                (wx.ID_ANY, _("Cambiar entre el dib&ujo y la revisión\tF6"),
-                 lambda _e: self.SetStatusText(
-                     cambiar_panel((self.vista, self.revision.panel), 1).GetName()))],
-            **propios,
-            _("A&ccesibilidad"): menu_accesibilidad(
-                lambda: principal.elegir_apariencia(self), lambda: elegir_idioma(self, principal),
-                lambda pasos: self.editor.voz.anunciar(principal.apariencia.cambiar_letra(pasos))),
-        })
+        return poner_menus(self, menus_dibujo(self, self._principal, propios, exportar))
+
+    def avisar(self, texto: str) -> None:
+        """Anuncia un mensaje y lo pone en la barra de estado."""
+        self.editor.voz.anunciar(texto)
 
     def poner_apariencia(self, apariencia: Apariencia, _paleta: Paleta) -> None:
         """La llama el gestor de apariencia al preparar la ventana y en cada cambio."""
         self.editor.breves = apariencia.anuncios_breves
 
-    def mostrar(self, aviso: str = "") -> None:
+    def mostrar(self, aviso: str = "", entrada: Entrada | None = None) -> None:
         """Muestra la ventana con el cursor en su sitio de inicio y anuncia los avisos."""
+        if entrada is not None:
+            self.poner_entrada(entrada)
         self.Show()
         self.vista.poner_imagen(self._proceso.imagen, self._proceso.encaje)
         self._al_editar(self._resultado)
@@ -187,13 +165,16 @@ class VentanaDibujo(wx.Frame):
         except (ErrorTraduccion, ValueError) as error:
             mostrar_error(self, _("No se puede repartir así"), error)
             return
-        nueva._guardado = self._guardado
+        nueva._guardado, nueva._entrada = self._guardado, self._entrada
+        nueva._poner_titulo()
         nueva.mostrar(aviso)
         self._descartar()
 
     # Proyecto.
     def _poner_titulo(self) -> None:
-        proyecto = "" if self._ruta is None else f" - {self._ruta.name}"
+        proyecto = ""
+        if self._ruta is not None or self._entrada is not None:
+            proyecto = f" - {self._entrada.datos.titulo if self._ruta is None else self._ruta.name}"
         self.SetTitle(f"{self._que.capitalize()}: {self._dibujado}{proyecto} - ImaBraille")
 
     @property
@@ -206,6 +187,18 @@ class VentanaDibujo(wx.Frame):
         edicion = self._proceso.edicion
         return replace(
             self._inicial, borrados=edicion.borrados, anadidos=edicion.anadidos)
+
+    def trabajo(self) -> Trabajo:
+        """Lo que se guarda en la biblioteca."""
+        titulo = f"{self._que}: {self._dibujado}" if self._ruta is None else self._ruta.stem
+        return Trabajo(titulo[:1].upper() + titulo[1:], self.estado(), self._entrada)
+
+    def poner_entrada(self, entrada: Entrada) -> None:
+        """Recuerda de qué entrada de la biblioteca es; si no tiene archivo, ya está guardado."""
+        self._entrada = entrada
+        if self._ruta is None:
+            self._guardado = self.estado()
+        self._poner_titulo()
 
     def guardar(self, elegir: bool = False) -> bool:
         """Guarda el proyecto y pide la ruta si no la hay. True si quedó guardado."""
@@ -248,7 +241,7 @@ class VentanaDibujo(wx.Frame):
             return
         destino = self._principal.salida.exportar_paginas(
             self, _("Exportar {que}").format(que=self._que), self.nombre, paginas,
-            self._inicial.pagina, FORMATOS_IMAGEN, self.revision.ir_al_primero)
+            self._inicial.pagina, FORMATOS_IMAGEN, self.revision.ir_al_primero, self._ruta)
         if destino is not None:
             self.editor.voz.anunciar(" ".join((_("Exportado a {archivo}. Páginas: {n}.").format(
                 archivo=destino[0].name, n=destino[2]), *map(traducir, avisos))))
@@ -266,7 +259,8 @@ class VentanaDibujo(wx.Frame):
         paginas, avisos = self.paginas()
         if paginas and self._principal.salida.imprimir_paginas(
             self, self.nombre, [paginas], self._inicial.pagina, [*self._avisos, *avisos],
-            self._principal.salida.legibilidad(paginas), self.revision.ir_al_primero
+            self._principal.salida.legibilidad(paginas), self.revision.ir_al_primero,
+            proyecto=self._ruta
         ):
             self.editor.voz.anunciar(_("Trabajo enviado."))
 
@@ -274,14 +268,9 @@ class VentanaDibujo(wx.Frame):
         """Ofrece guardar los cambios. False si el usuario cancela o no se pudo guardar."""
         if self.estado() == self._guardado:
             return True
-        with wx.MessageDialog(
+        respuesta = preguntar_guardar(
             self, _("{que}: hay cambios sin guardar. ¿Guardar el proyecto?").format(
-                que=self._que.capitalize()),
-            _("Cambios sin guardar"),
-            wx.YES_NO | wx.CANCEL | wx.ICON_WARNING,
-        ) as dialogo:
-            dialogo.SetYesNoCancelLabels(_("&Guardar"), _("&No guardar"), _("&Cancelar"))
-            respuesta = dialogo.ShowModal()
+                que=self._que.capitalize()))
         return respuesta == wx.ID_NO or (respuesta == wx.ID_YES and self.guardar())
 
     def _al_cerrar(self, evento: wx.CloseEvent) -> None:

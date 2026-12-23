@@ -9,6 +9,7 @@ from imabraille.nucleo.conversion import recorrido_de_mm
 from imabraille.nucleo.edicion import comprobar_puntos
 from imabraille.nucleo.geometria.definicion import DatosElemento, construir_elementos
 from imabraille.nucleo.geometria.figura import Figura, FiguraTactil, dibujar_encima
+from imabraille.nucleo.geometria.ocultos import estilos_visibles, repartir
 from imabraille.nucleo.hojas.ajustes import AjustesHojas, pagina_del_dibujo
 from imabraille.nucleo.legibilidad.origen import combinar
 from imabraille.nucleo.pagina import Pagina
@@ -17,6 +18,7 @@ from .definicion import DatosVentana
 from .definicion_grafica import DatosFuncion, DatosRegion, construir_grafica, construir_regiones
 from .estudio import estudiar
 from .grafica import GraficaTactil, OpcionesGrafica, dibujar
+from .modelo import Grafica, Ocultos, estilo_libre
 from .resultados import Estudio
 
 
@@ -62,27 +64,48 @@ class GraficaTerminada:
 
 
 def terminar(
-    estado: EstadoGrafica, estudios: Sequence[Estudio] | None = None
+    estado: EstadoGrafica, estudios: Sequence[Estudio] | None = None,
+    ocultos: Ocultos = Ocultos.IGUAL,
 ) -> GraficaTerminada:
     """Dibuja la gráfica. Sin `estudios`, los hace, y puede tardar. Lanza `ErrorVentana`.
 
-    Con geometría, también `ErrorTraduccion` si no hay braille para sus claves.
+    `estudios` son los de todas las funciones; el resultado lleva los de las dibujadas. Con geometría, también `ErrorTraduccion` si no hay braille para sus claves.
     """
-    modelo = construir_grafica(estado.funciones)
+    completo = construir_grafica(estado.funciones)
     pagina = pagina_del_dibujo(estado.pagina, estado.hojas)
     if estudios is None:
-        estudios = [estudiar(c.funcion) for c in modelo.curvas]
+        estudios = [estudiar(c.funcion) for c in completo.curvas]
+    modelo, regiones = completo, construir_regiones(estado.regiones, completo)
+    ocultas = {c.clave for c, d in zip(completo.curvas, estado.funciones) if d.oculta}
+    if ocultas and ocultos is Ocultos.SIN_DIBUJAR:
+        modelo = completo.sin(ocultas)
+        estudios = [e for c, e in zip(completo.curvas, estudios) if c.clave not in ocultas]
+        regiones = tuple(r for r in regiones if not {r.clave, r.otra} & ocultas)
+    elif ocultos is Ocultos.DESTACADOS:
+        modelo = _destacar(completo, ocultas, estado.elementos)
     grafica = dibujar(
-        modelo, estudios, estado.ventana.construir(pagina), estado.opciones,
-        pagina, construir_regiones(estado.regiones, modelo))
-    if not estado.elementos:
+        modelo, estudios, estado.ventana.construir(pagina), estado.opciones, pagina, regiones)
+    elementos, _ = repartir(estado.elementos, ocultos, {c.estilo for c in modelo.curvas})
+    if not elementos:
         return GraficaTerminada(estado, tuple(estudios), grafica)
-    figura = Figura(construir_elementos(estado.elementos), ejes=True)
+    figura = Figura(elementos, ejes=True)
     curvas = {M_("la curva"): [
         punto for trozo in grafica.curva for punto in recorrido_de_mm(trozo, grafica.malla)]}
-    usadas = len(modelo.curvas) if modelo.varias else 0
+    usadas = len(completo.curvas) if completo.varias else 0
     encima = dibujar_encima(figura, grafica.escala, grafica.malla, curvas, usadas)
     grafica = replace(
         grafica, malla=encima.malla, avisos=(*grafica.avisos, *encima.avisos),
         origen=combinar(encima.malla, grafica.origen, encima.origen))
     return GraficaTerminada(estado, tuple(estudios), grafica, encima)
+
+
+def _destacar(
+    grafica: Grafica, ocultas: set[str], elementos: Sequence[DatosElemento]
+) -> Grafica:
+    """Cambia el estilo de las curvas ocultas que lo comparten con la geometría a la vista."""
+    curvas, geometria = list(grafica.curvas), estilos_visibles(elementos)
+    for i, curva in enumerate(curvas):
+        if curva.clave in ocultas:
+            usados = geometria | {c.estilo for c in curvas if c is not curva}
+            curvas[i] = replace(curva, estilo=estilo_libre(curva.estilo, usados))
+    return Grafica(tuple(curvas))

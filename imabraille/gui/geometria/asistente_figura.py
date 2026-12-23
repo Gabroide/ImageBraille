@@ -11,6 +11,7 @@ from imabraille.gui.geometria.recorrido_figura import Paso, RecorridoFigura
 from imabraille.gui.geometria.ventana_figura import VentanaFigura
 from imabraille.gui.graficas.controles import PanelPaso
 from imabraille.i18n import _
+from imabraille.nucleo.geometria.estado import EstadoFigura
 from imabraille.nucleo.importacion.geogebra import ImportacionGeogebra
 
 if TYPE_CHECKING:
@@ -32,12 +33,13 @@ class AsistenteFigura(DialogoPasos):
     """Termina con `wx.ID_OK` y la figura en `recorrido.terminada`."""
 
     def __init__(
-        self, principal: "Ventana", importacion: ImportacionGeogebra | None = None
+        self, principal: "Ventana", importacion: ImportacionGeogebra | None = None,
+        padre: wx.Window | None = None,
     ) -> None:
         super().__init__(
             principal, _("Nueva figura"), RecorridoFigura(
                 principal.pagina, principal.formulas, principal.archivo.idiomas.tabla,
-                importacion))
+                importacion), padre)
 
     def crear_paneles(self, cuerpo: wx.Window) -> dict[Paso, PanelPaso]:
         recorrido = self.recorrido
@@ -49,6 +51,11 @@ class AsistenteFigura(DialogoPasos):
 
     def _abrir(self, indice: int | None) -> DialogoElemento:
         return DialogoElemento(self, self.principal.apariencia, self.recorrido, indice)
+
+    @property
+    def estado(self) -> EstadoFigura:
+        """Lo que ha elegido el usuario, si se terminó."""
+        return self.recorrido.terminada.estado
 
     def terminar(self) -> None:
         """La figura ya está dibujada desde el paso anterior."""

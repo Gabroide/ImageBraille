@@ -8,6 +8,7 @@ tamaño. La 10, una figura con ventana, estilos de línea o los elementos más n
 gráfica con geometría en los mismos ejes. La 12, una imagen o un dibujo ampliado o reducido. Cada una se guarda solo si hace falta; si no, la anterior.
 
 La 13 es cualquiera de las anteriores, salvo la 2, repartida en varias hojas: `version_base` dice cuál.
+La 14, una gráfica o una figura con algo oculto en la versión del alumno, también con `version_base`.
 """
 
 import io
@@ -34,6 +35,7 @@ from imabraille.nucleo.pagina import Pagina
 from imabraille.nucleo.preproceso import OpcionesPreproceso
 from imabraille.nucleo.proceso import Proceso
 from imabraille.nucleo.proyecto_contenido import ContenidoGuardado
+from imabraille.nucleo.proyecto_ocultos import hay_ocultos, poner_marcas, quitar_marcas
 from imabraille.nucleo.regiones.modelo import EleccionRegion
 from imabraille.nucleo.rotulos.modelo import Rotulo
 from imabraille.nucleo.serializacion import DatosNoValidos, a_json, desde_json, escribir_seguro
@@ -52,7 +54,8 @@ VERSION_FIGURA_VENTANA = 10
 VERSION_GEOMETRIA = 11
 VERSION_AMPLIACION = 12
 VERSION_HOJAS = 13
-_VERSIONES = range(VERSION_IMAGEN, VERSION_HOJAS + 1)
+VERSION_OCULTOS = 14
+_VERSIONES = range(VERSION_IMAGEN, VERSION_OCULTOS + 1)
 
 # Versión desde la que se guarda cada campo de una imagen y su valor en las anteriores.
 _DESDE_VERSION = {
@@ -144,10 +147,18 @@ def guardar_proyecto(
     proyecto: Proyecto | ProyectoDocumento | EstadoDibujo, ruta: Path
 ) -> None:
     """Guarda el proyecto sin dañar el archivo anterior si algo falla (OSError)."""
+    escribir_seguro(ruta, escribir_proyecto(proyecto))
+
+
+def escribir_proyecto(proyecto: Proyecto | ProyectoDocumento | EstadoDibujo) -> bytes:
+    """Contenido del archivo del proyecto."""
     sin_original = isinstance(proyecto, EstadoDibujo)
+    ocultos = isinstance(proyecto, EstadoGrafica | EstadoFigura) and hay_ocultos(proyecto)
     contenido = {
         "version": VERSION_IMAGEN, "estado": a_json(proyecto if sin_original else proyecto.estado)}
     entradas = {}
+    if sin_original and not ocultos:
+        quitar_marcas(contenido["estado"])
     if isinstance(proyecto, EstadoFigura):
         contenido["version"] = VERSION_FIGURA_VENTANA
         if proyecto.plano.ventana is None and not any(
@@ -160,8 +171,8 @@ def guardar_proyecto(
         contenido["version"] = VERSION_GEOMETRIA if proyecto.elementos else VERSION_VARIAS
         if not proyecto.elementos:
             del contenido["estado"]["elementos"]
-        if contenido["version"] == VERSION_VARIAS and len(proyecto.funciones) == 1 and not proyecto.regiones and (
-            proyecto.funciones[0].estilo is Estilo.CONTINUA):
+        if contenido["version"] == VERSION_VARIAS and len(proyecto.funciones) == 1 and not (
+            proyecto.regiones or ocultos) and proyecto.funciones[0].estilo is Estilo.CONTINUA:
             contenido["version"] = VERSION_GRAFICA
             estado = contenido["estado"]
             del estado["regiones"]
@@ -180,7 +191,9 @@ def guardar_proyecto(
             if contenido["version"] < version:
                 del contenido["estado"][campo]
     if contenido["version"] != VERSION_DOCUMENTO:
-        if contenido["estado"]["hojas"] is None:
+        if ocultos:
+            contenido |= {"version": VERSION_OCULTOS, "version_base": contenido["version"]}
+        elif contenido["estado"]["hojas"] is None:
             del contenido["estado"]["hojas"]
         else:
             contenido |= {"version": VERSION_HOJAS, "version_base": contenido["version"]}
@@ -189,7 +202,7 @@ def guardar_proyecto(
         archivo.writestr(_ENTRADA_JSON, json.dumps(contenido, ensure_ascii=False, indent=1))
         for nombre, datos in entradas.items():
             archivo.writestr(nombre, datos)
-    escribir_seguro(ruta, memoria.getvalue())
+    return memoria.getvalue()
 
 
 def _version_imagen(estado: EstadoProyecto) -> int:
@@ -205,33 +218,41 @@ def _version_imagen(estado: EstadoProyecto) -> int:
 def abrir_proyecto(ruta: Path) -> Proyecto | ProyectoDocumento | EstadoDibujo:
     """Lee y valida un proyecto. Lanza `ProyectoNoValido`."""
     try:
-        with zipfile.ZipFile(ruta) as archivo:
-            contenido = json.loads(archivo.read(_ENTRADA_JSON).decode("utf-8"))
-            entradas = {n: archivo.read(n) for n in archivo.namelist() if n != _ENTRADA_JSON}
+        datos = ruta.read_bytes()
     except OSError as error:
         raise ProyectoNoValido(M_(
             "No se puede leer «{ruta}». {causa}", ruta=ruta, causa=explicar_archivo(error),
         )) from error
+    return leer_proyecto(datos, ruta.name)
+
+
+def leer_proyecto(datos: bytes, nombre: str) -> Proyecto | ProyectoDocumento | EstadoDibujo:
+    """Como `abrir_proyecto`, con el contenido del archivo; `nombre` es para los mensajes."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(datos)) as archivo:
+            contenido = json.loads(archivo.read(_ENTRADA_JSON).decode("utf-8"))
+            entradas = {n: archivo.read(n) for n in archivo.namelist() if n != _ENTRADA_JSON}
     except (zipfile.BadZipFile, zlib.error, KeyError, EOFError, ValueError, RuntimeError) as error:
         raise ProyectoNoValido(M_(
             "«{nombre}» está dañado o no es un proyecto de ImaBraille. "
             "Pruebe con una copia anterior o abra de nuevo el archivo original.",
-            nombre=ruta.name)) from error
+            nombre=nombre)) from error
     version = contenido.get("version") if isinstance(contenido, dict) else None
     if type(version) is not int or version < 1:
         raise ProyectoNoValido(M_(
             "«{nombre}» está dañado: no indica una versión de proyecto válida. "
-            "Pruebe con una copia anterior.", nombre=ruta.name))
+            "Pruebe con una copia anterior.", nombre=nombre))
     if version not in _VERSIONES:
         raise ProyectoNoValido(M_(
             "«{nombre}» se guardó con una versión más nueva de ImaBraille. "
-            "Actualice el programa para abrirlo.", nombre=ruta.name))
+            "Actualice el programa para abrirlo.", nombre=nombre))
     try:
         estado = contenido.get("estado")
-        if version == VERSION_HOJAS:
+        con_ocultos = version == VERSION_OCULTOS
+        if version in (VERSION_HOJAS, VERSION_OCULTOS):
             version = contenido.get("version_base")
             if type(version) is not int or version not in _VERSIONES or version in (
-                VERSION_DOCUMENTO, VERSION_HOJAS):
+                VERSION_DOCUMENTO, VERSION_HOJAS, VERSION_OCULTOS):
                 raise DatosNoValidos(M_("Valor no válido en «{nombre}».", nombre="version_base"))
         elif version != VERSION_DOCUMENTO and isinstance(estado, dict):
             estado = {**estado, "hojas": None}
@@ -240,6 +261,8 @@ def abrir_proyecto(ruta: Path) -> Proyecto | ProyectoDocumento | EstadoDibujo:
         if version == VERSION_GRAFICA and isinstance(estado, dict) and "tramos" in estado:
             funcion = {"tramos": estado.pop("tramos"), "estilo": Estilo.CONTINUA.value}
             estado = {**estado, "funciones": [funcion], "regiones": []}
+        if isinstance(estado, dict) and not con_ocultos:
+            estado = poner_marcas(estado)
         if version in (VERSION_GRAFICA, VERSION_VARIAS, VERSION_GEOMETRIA):
             return desde_json(EstadoGrafica, estado)
         plano = estado.get("plano") if isinstance(estado, dict) else None
@@ -258,10 +281,10 @@ def abrir_proyecto(ruta: Path) -> Proyecto | ProyectoDocumento | EstadoDibujo:
     except KeyError as error:
         raise ProyectoNoValido(M_(
             "«{nombre}» está dañado: le falta «{falta}». Pruebe con una copia anterior.",
-            nombre=ruta.name, falta=error.args[0])) from error
+            nombre=nombre, falta=error.args[0])) from error
     except DatosNoValidos as error:
         raise ProyectoNoValido(M_(
-            "«{nombre}» tiene datos no válidos. {error}", nombre=ruta.name, error=error)) from error
+            "«{nombre}» tiene datos no válidos. {error}", nombre=nombre, error=error)) from error
 
 
 def _leer_documento(contenido: dict, entradas: dict[str, bytes]) -> ProyectoDocumento:

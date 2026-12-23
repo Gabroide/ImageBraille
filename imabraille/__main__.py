@@ -9,6 +9,7 @@ from pathlib import Path
 
 from imabraille import __version__
 from imabraille.i18n import activar
+from imabraille.impresion.anotacion import registrar
 from imabraille.impresion.calibracion import pagina_calibracion
 from imabraille.impresion.canales import (
     PUERTO_PREDETERMINADO,
@@ -22,6 +23,7 @@ from imabraille.impresion.canales import (
 from imabraille.impresion.decodificador import decodificar
 from imabraille.impresion.exportadores import FORMATOS_IMAGEN, Formato, completar_ruta, exportar
 from imabraille.impresion.index_v5 import generar_trabajo
+from imabraille.nucleo.aula.registro import Procedencia
 from imabraille.nucleo.braille.traductor import ErrorTraduccion
 from imabraille.nucleo.configuracion import cargar_configuracion, ruta_configuracion, ruta_registro
 from imabraille.nucleo.conversion_documento import ConversorDocumento, EstadoDocumento
@@ -31,7 +33,7 @@ from imabraille.nucleo.filtros import Preajuste, buscar_preajuste
 from imabraille.nucleo.lectura.carga import EXTENSIONES, cargar
 from imabraille.nucleo.pagina import DISTANCIAS_MM, FORMATOS, Pagina
 from imabraille.nucleo.proceso import Proceso
-from imabraille.orden_grafica import TABLAS, anadir_orden, orden_grafica
+from imabraille.orden_grafica import TABLAS, anadir_orden, escribir_aviso, orden_grafica
 from imabraille.orden_lote import anadir_lote, orden_lote
 from imabraille.orden_pruebas import ORDENES_PRUEBA, anadir_pruebas
 
@@ -128,6 +130,7 @@ def _orden_convertir(argumentos: argparse.Namespace, _preguntar: Callable[[str],
     datos = generar_trabajo(resultado.malla, pagina)
     decodificar(datos).a_malla(pagina)
     CanalArchivo(argumentos.salida).enviar(datos, argumentos.origen.stem)
+    escribir_aviso(registrar([datos], _procedencia(argumentos.origen), pagina.modelo))
     if argumentos.vista:
         # Al redirigir la salida, Windows usa una codificación sin signos braille.
         sys.stdout.reconfigure(encoding="utf-8")
@@ -169,9 +172,15 @@ def _convertir_documento(
     if formato is Formato.IBE:
         decodificar(datos).a_paginas(pagina)
     CanalArchivo(salida).enviar(datos, argumentos.origen.stem)
+    if formato is Formato.IBE:
+        escribir_aviso(registrar([datos], _procedencia(argumentos.origen), pagina.modelo))
     print(resultado.resumen())
     print(f"Guardado en {salida}.")
     return 0
+
+
+def _procedencia(origen: Path) -> Procedencia:
+    return Procedencia.de(origen.stem, origen.resolve())
 
 
 def _canal_red(texto: str, tiempo: float) -> CanalTCP:
@@ -205,6 +214,9 @@ def _orden_imprimir(argumentos: argparse.Namespace, preguntar: Callable[[str], s
         print("Envío cancelado.")
         return 1
     canal.enviar(datos, argumentos.archivo.stem)
+    # El archivo no dice para qué modelo se hizo.
+    escribir_aviso(registrar(
+        [datos], _procedencia(argumentos.archivo), "", canal, trabajo.copias))
     print(f"Enviado a {destino}.")
     return 0
 

@@ -1,6 +1,7 @@
 """Diálogo con los datos y las marcas de un elemento de la figura."""
 
 from collections.abc import Callable
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import wx
@@ -115,6 +116,10 @@ class DialogoElemento(wx.Dialog):
         self.elemento.Set([traducir(e) for e in _ELEMENTOS])
         self.definicion = self._lista(caja, _("&Definido por:"))
         self._poner_formas(datos.forma)
+        self.oculto = wx.CheckBox(
+            self._cuerpo, label=_("&Oculto en la versión del alumno de las fichas"))
+        self.oculto.SetValue(datos.oculto)
+        caja.Add(self.oculto, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.campos = PanelCampos(self._cuerpo, recorrido, datos, indice, self._al_escribir)
         caja.Add(self.campos, 1, wx.EXPAND)
         self._cuerpo.SetupScrolling()
@@ -174,9 +179,9 @@ class DialogoElemento(wx.Dialog):
 
     def aceptar(self) -> None:
         """Guarda y cierra o, si algo no es válido, lo dice y se queda."""
-        datos = self.campos.datos()
+        datos = replace(self.campos.datos(), oculto=self.oculto.GetValue())
         if self._solucion:
-            datos = DatosElemento(datos.forma, {**datos.campos, _SOLUCION: self._solucion})
+            datos = replace(datos, campos={**datos.campos, _SOLUCION: self._solucion})
         try:
             self._recorrido.guardar(datos, self._indice)
         except DosSoluciones as error:

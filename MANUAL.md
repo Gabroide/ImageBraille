@@ -434,7 +434,7 @@ Si la línea no muestra los puntos, elija en NVDA una tabla de salida que admita
 |---|---|
 | Español | Grado 1, letra a letra. Es la predeterminada y la más fiable en los dos sentidos |
 | Español contraído | Estenografía. De braille a texto es poco fiable: revise el resultado, sobre todo los números |
-| Catalán | Textos en catalán. Algunos signos que no son catalanes, como «á», «ñ», «º» o «#», salen como códigos. De braille a texto, revise el punto, la interrogación final y la «l·l» |
+| Catalán | Textos en catalán. Algunos signos que no son catalanes, como «á», «ñ», «º» o «#», salen como códigos: escriba «3r» y no «3.º». De braille a texto, revise el punto, la interrogación final y la «l·l» |
 | Euskera | Textos en euskera. Hoy usa el mismo braille que el español de grado 1 |
 | Gallego | Textos en gallego. Hoy usa el mismo braille que el español de grado 1 |
 
@@ -501,6 +501,145 @@ La elección se recuerda. Los formatos `.brf` y `.bra`, la copia en tinta y la l
 
 Antes de usar la doble cara en un trabajo largo, pruebe con pocas páginas: todavía no se ha comprobado en papel.
 
+## Menú Aula: alumnado y grupos
+«Alumnado» (Ctrl+Alt+A) guarda los grupos y sus alumnos en este equipo, para preparar el material de cada uno sin elegir cada vez su tabla braille. Es opcional: sin alumnado, el resto del programa funciona igual.
+
+1. Pulse «Añadir grupo» y escriba su nombre y, si quiere, el curso y la asignatura.
+2. Pulse «Añadir alumno» y escriba su nombre o un alias. Elija su grupo, su tabla braille y su perfil de lector: vea «Perfil de lector».
+3. Las notas son opcionales y breves. No escriba en ellas datos de salud ni de contacto.
+
+Los grupos no se borran: «Archivar grupo» los quita de las listas y «Recuperar grupo» los devuelve. En un mismo grupo no puede haber dos nombres iguales: añada una inicial o use un alias.
+
+Cuando hay alumnado, los diálogos de imprimir y de exportar tienen la lista «Para:».
+- **Un alumno**: el texto se traduce con su tabla y la legibilidad se mide con su perfil. Si cambia el número de páginas, el programa lo dice. El braille abierto de un archivo o cambiado a mano no se toca.
+- **Un grupo**: no cambia nada en las páginas; solo queda anotado en el registro.
+
+![Diálogo Alumnado. El árbol de grupos y alumnos tiene el grupo 3.º B, 3.º ESO, Matemáticas, con Alias 1, Alias 2 y Alias 3, cada uno con su braille y su perfil. Debajo, los botones Añadir grupo, Añadir alumno, Editar, Archivar grupo, Borrar alumno y Exportar sus datos y Cerrar.](manual/capturas/es/alumnado.png)
+
+### Datos del alumnado: qué se guarda, dónde y cómo se borra
+Esta sección describe lo que hace el programa, para que el centro lo tenga en cuenta en su registro de actividades de tratamiento. No es un consejo legal: consulte a quien lleve la protección de datos en su centro.
+
+| Qué se guarda | Dónde |
+|---|---|
+| Nombre o alias, grupo, tabla braille, perfil de lector y notas de cada alumno | `aula.sqlite`, en `%APPDATA%\ImaBraille` |
+| Registro de impresiones: fecha, usuario de Windows, destinatario, título y ruta del trabajo, impresora, hojas, copias, puntos y legibilidad | El mismo `aula.sqlite` |
+| Copia exacta de lo impreso, que en una ficha lleva el nombre del alumno | Carpeta `registro`, en `%APPDATA%\ImaBraille` |
+
+- **Todo queda en este equipo**, en la cuenta de Windows de quien lo usa. El programa no lo envía a ningún sitio ni lo pone en la biblioteca compartida. Los archivos no van cifrados: los protegen la contraseña y los permisos de Windows.
+- **Puede usar alias** en lugar de nombres. Es lo más prudente si otras personas usan la misma cuenta.
+- **Ver los datos de un alumno**: «Exportar sus datos» los guarda en un archivo `.json`, que se lee con el Bloc de notas.
+- **Borrar a un alumno**: «Borrar alumno» quita sus datos, sus anotaciones del registro y sus copias exactas. Antes dice cuántas son. No se puede deshacer.
+- **Borrar lo antiguo**: el registro se vacía solo al empezar cada curso: vea «Registro de impresiones».
+
+El programa no puede borrar lo que usted haya guardado fuera de esa carpeta: las fichas exportadas, que llevan el nombre en el archivo, los datos exportados, las listas del registro con nombres, las copias de seguridad y las hojas impresas. `registro.txt`, el archivo de errores, puede contener nombres de archivos: también se puede borrar.
+
+## Fichas de ejercicios
+«Nueva ficha» (Ctrl+Alt+F, en el menú Aula) abre un editor para hacer una hoja de ejercicios, imprimirla para un alumno o un grupo y sacar su solucionario. «Abrir ficha» abre una guardada.
+
+1. **Escriba la cabecera**: título, asignatura, curso y fecha. Elija el papel y la tabla braille que se usará si la ficha no es para un alumno.
+2. **Añada ejercicios** con «Añadir». Cada uno tiene su enunciado y, si quiere, un material o una pauta, líneas en blanco para la respuesta y una solución escrita, que solo sale en el solucionario.
+3. **Ordénelos** con Alt+flecha arriba y Alt+flecha abajo. Entrar edita el ejercicio elegido y Supr lo elimina.
+4. **Revise la ficha** con F5: la vista previa muestra las páginas de cada versión. Ctrl+AvPág y Ctrl+RePág pasan de una a otra.
+5. **Guárdela** con Ctrl+S, en un archivo `.imaficha`. Lleva dentro una copia de los proyectos que usa y nunca el nombre de un alumno.
+6. **Genere las copias** con Ctrl+P: vea «Generar las fichas de un grupo».
+
+El material puede ser un proyecto guardado, uno de la biblioteca, o una gráfica, una figura o un gráfico estadístico que se crea en ese momento. Cada gráfico va en su página, después de su enunciado, con el número del ejercicio en una esquina. En papel microcapsulado, el enunciado y el gráfico comparten página si caben.
+
+La página del enunciado dice solo lo necesario para leer el dibujo: la escala, las líneas y las claves. El estudio de una función y las medidas de una figura van en el solucionario, para no dar la respuesta.
+
+![Editor de fichas. Arriba, la cabecera: título Funciones cuadráticas, asignatura Matemáticas, curso 3.º ESO, fecha, tabla braille y papel. Debajo, la lista con dos ejercicios: el primero, con ejes vacíos y 2 líneas de respuesta; el segundo, con 3 líneas de respuesta. Debajo, los botones Añadir, Editar, Eliminar, Subir, Bajar, Vista previa y Generar.](manual/capturas/es/ficha.png)
+
+### Pautas y partes ocultas
+En «Se trabaja con» se elige una pauta en blanco en lugar de un material:
+
+| Pauta | Qué lleva |
+|---|---|
+| Ejes vacíos | Los ejes con sus marcas, con el rango que se escriba, para dibujar encima |
+| Cuadrícula de puntos | Un punto cada 4 puntos de la malla (8 mm a 2,0 mm), con ejes o sin ellos |
+| Puntos para unir | Los puntos que se escriban, uno por línea (`2; 3`). A 2,5 mm llevan su número al lado; a otras distancias, el enunciado da la lista en orden. Las líneas que los unen solo salen en el solucionario |
+
+Para dar un dibujo incompleto, oculte una parte al alumno. En una gráfica, en el paso «Funciones», use «Ocultar o mostrar al alumno». En una figura, marque «Oculto en la versión del alumno de las fichas» al añadir o editar el elemento. Lo oculto no se dibuja en la ficha del alumno y sí en el solucionario, con otro estilo de línea si queda alguno libre. Fuera de las fichas se dibuja como todo lo demás.
+
+### Variantes: datos distintos para cada alumno
+Los ejercicios con una gráfica o una figura pueden llevar datos que cambian de un alumno a otro.
+
+1. Con el material ya elegido, pulse «Variantes».
+2. Añada un dato: su nombre, por ejemplo `a`, y desde qué valor, hasta cuál y con qué paso; o una lista de valores separados por punto y coma. Marque «Que no pueda ser 0» si hace falta.
+3. Cambie los campos del proyecto donde va ese dato: escriba `{a}` en lugar del número. También puede escribir `{a}` en el enunciado y en la solución.
+4. Si es una gráfica, puede pedir que el discriminante sea mayor que 0 o que las raíces sean enteras.
+5. Pulse «Probar» para ver un ejemplo.
+
+Los mismos alumnos reciben siempre los mismos datos de la misma ficha, así que puede volver a imprimirla. Si cambia el orden de los ejercicios, cambian los datos. Dos alumnos pueden coincidir por azar. Cada solucionario lleva los datos de su alumno y el estudio o las medidas ya calculados. No se pueden usar variantes si el proyecto tiene puntos editados a mano.
+
+### Generar las fichas de un grupo
+1. En el editor, pulse Ctrl+P y elija en «Para:» un alumno, un grupo o ninguno.
+2. Elija la versión: la del alumno, el solucionario o las dos. Con las dos salen antes todas las fichas y después todos los solucionarios.
+3. Pulse «Preparar y contar las hojas». El programa hace una copia para cada alumno, con su nombre, su tabla y su perfil, y dice cuántas hojas son. Si una copia falla, lo dice y sigue con las demás.
+4. Pulse «Imprimir todo», o elija formato y carpeta y pulse «Exportar a la carpeta»: se guarda un archivo por copia, con el nombre del alumno.
+
+Para una copia en tinta, elija el formato `.pdf`. Las fichas todavía no se han comprobado en papel: imprima una antes de hacer las de todo un grupo.
+
+## Biblioteca del centro
+La biblioteca es una carpeta con trabajos que comparten varios docentes. Puede estar en este equipo o en la red del centro. No hace falta ningún servidor ni otro programa.
+
+### Preparar la carpeta compartida
+1. Pida a quien administre la red una carpeta compartida, por ejemplo `\\servidor\braille\biblioteca`. Quien vaya a guardar trabajos necesita permiso para leer, crear, cambiar y borrar; quien solo vaya a consultarlos, permiso de lectura.
+2. En cada equipo, abra «Preferencias de la biblioteca», en el menú Aula. Escriba la ruta de la carpeta o elíjala con «Examinar».
+3. Pulse «Probar el acceso». El programa dice si la carpeta se puede leer y escribir, y cuántas entradas tiene.
+4. Escriba su nombre como quiere que lo vean los demás docentes, y acepte.
+
+- **Use la misma carpeta en todos los equipos** y no cambie a mano lo que hay dentro.
+- **Con permiso de solo lectura** se puede buscar, abrir e imprimir, pero no guardar ni borrar.
+- **La ruta no puede ser muy larga**: si no cabe, el programa lo dice.
+- **Haga copias de seguridad** de la carpeta, como de cualquier otra del centro.
+- **Si la red se corta** con la ventana abierta, se sigue buscando en la última lista leída, pero no se pueden abrir los trabajos.
+
+### Guardar un trabajo
+Ctrl+Alt+G guarda en la biblioteca el trabajo de la ventana en la que esté: imagen, documento, gráfica, figura, gráfico estadístico o ficha. El título, la tabla y la legibilidad ya vienen puestos. Añada descripción, asignatura, curso, tema y etiquetas: sirven para encontrarlo después.
+
+Guardar no cambia nunca lo que ya había: si el trabajo salió de la biblioteca con «Duplicar y editar», se elige entre una versión nueva y un trabajo aparte. La lista muestra solo la última versión.
+
+De una ficha se guarda la plantilla, sin alumnos. Pero **los demás docentes leen lo que usted escriba**: no ponga nombres de alumnos en los títulos, las descripciones, las etiquetas ni los enunciados. Lo mismo vale para las imágenes y los documentos.
+
+### Buscar y usar un trabajo
+«Biblioteca» (Ctrl+Alt+B) abre la ventana de búsqueda. Escriba en «Buscar»: da igual con tildes o sin ellas y basta el principio de cada palabra. También puede filtrar por asignatura, curso, tema, etiqueta, idioma y perfil. El programa dice cuántos resultados hay.
+
+| Orden | Qué hace |
+|---|---|
+| Abrir copia (Entrar) | Abre una copia. Cambiarla no cambia la biblioteca |
+| Usar en ficha | Pone el trabajo como material de un ejercicio, en una ficha nueva o en una abierta |
+| Imprimir | Lo imprime sin abrirlo |
+| Duplicar y editar | Abre una copia que, al guardarla con Ctrl+Alt+G, puede ser la versión siguiente |
+| Borrar (Supr) | Lo quita para todo el centro, tras confirmarlo. Si lo guardó otra persona, avisa |
+
+Lo borrado pasa a la carpeta `_papelera` de la biblioteca, con sus versiones anteriores, y se elimina a los 30 días. El programa no tiene una orden para recuperarlo: avise antes a quien administre la carpeta.
+
+La lista se pone al día cada minuto; con F5, al momento.
+
+![Ventana Biblioteca. Arriba, el campo Buscar y las listas Asignatura, Curso, Tema, Etiqueta, Idioma, Perfil de lector y Orden. En el centro, los resultados: tres trabajos, cada uno con su título, asignatura, curso, perfil, autor y fecha. Debajo, los detalles del elegido y su miniatura. Abajo, los botones Abrir copia, Usar en ficha, Imprimir, Duplicar y editar, Borrar, Exportar paquete e Importar paquete.](manual/capturas/es/biblioteca.png)
+
+### Compartir con otros centros
+«Exportar paquete» guarda en un archivo `.imabiblio` el trabajo elegido o todos los resultados de la búsqueda. «Importar paquete» añade los de otro centro. Los que ya estaban no se cambian, y el programa dice cuáles son. El paquete lleva también el nombre de quien guardó cada trabajo.
+
+## Registro de impresiones
+«Registro de impresiones» (Ctrl+Alt+R, en el menú Aula) dice qué se ha impreso, para quién y cuántas hojas. Se anota solo cada envío a la impresora y cada archivo `.prn` o `.ibe` que se guarda, también los de los lotes, las fichas y la línea de órdenes. No se anotan las páginas de prueba ni la de calibración.
+
+1. **Filtre** por fechas, impresora, alumno, grupo o asignatura. El programa lee cuántas anotaciones y hojas hay.
+2. **Vea los totales** por mes, grupo y asignatura en la pestaña «Totales» (Ctrl+Tab). También cuentan los archivos guardados; el resumen dice cuántas de esas hojas no se imprimieron.
+3. **Reimprima** con Entrar o con «Reimprimir». Sale exactamente lo mismo, aunque el proyecto haya cambiado. Antes de enviar se lee un resumen y se puede cambiar de impresora.
+4. **Abra el proyecto** del que salió con «Abrir el proyecto original», si se guardó y sigue en su sitio.
+5. **Exporte la lista** a Excel o a CSV. Se propone sin nombres: los alumnos y los docentes salen con un código, y se ocultan las rutas y los títulos con nombres de alumnos. Revise el archivo antes de compartirlo.
+
+![Ventana Registro de impresiones. Arriba, los filtros Periodo, Impresora, Desde, Hasta, Alumno, Grupo y Asignatura. En la pestaña Impresiones, tres anotaciones con su fecha, hora, título, destinatario y hojas. Abajo, los botones Reimprimir, Abrir el proyecto original, Exportar la lista y Preferencias, y el resumen de hojas.](manual/capturas/es/registro.png)
+
+### Cuánto tiempo se conserva
+En «Preferencias» del registro se elige:
+- **Guardar una copia exacta** de lo que se imprime. Está marcada. Sin ella no se puede reimprimir desde el registro. Quitarla no borra las copias que ya hay.
+- **Borrar lo de cursos anteriores** al empezar cada curso, el 1 de septiembre. Está marcada. Si la quita, elija cuántos meses se conserva.
+- **Borrar ahora lo antiguo**, sin esperar.
+
+Lo antiguo se borra al abrir el programa, y la barra de estado lo dice.
+
 ## Menú Accesibilidad
 «Apariencia» cambia cómo se ve el programa. Los cambios se ven al momento; Aceptar los guarda, Cancelar los deshace y Restablecer vuelve a los iniciales.
 
@@ -545,6 +684,11 @@ Las traducciones al catalán, euskera y gallego están pendientes de revisión p
 | Ctrl+M | Nueva gráfica |
 | Ctrl+Mayús+M | Nueva figura |
 | Ctrl+Alt+M | Nuevo gráfico estadístico |
+| Ctrl+Alt+A | Alumnado |
+| Ctrl+Alt+F | Nueva ficha |
+| Ctrl+Alt+B | Biblioteca |
+| Ctrl+Alt+G | Guardar en la biblioteca |
+| Ctrl+Alt+R | Registro de impresiones |
 | Ctrl+L | Ver en línea braille |
 | F2, Mayús+F2 | Hallazgo siguiente o anterior de la revisión |
 | Ctrl+H | Repartir en varias hojas |
@@ -604,6 +748,7 @@ La página de calibración y la exportación para papel microcapsulado están en
 |---|---|
 | Ctrl+S | Guardar proyecto |
 | Ctrl+Mayús+S | Guardar proyecto como |
+| Ctrl+Alt+G | Guardar en la biblioteca |
 | Ctrl+Mayús+X | Exportar el estudio y la gráfica |
 | Ctrl+Mayús+E | Exportar la copia en tinta |
 | Ctrl+P | Imprimir el estudio y la gráfica |
@@ -628,6 +773,7 @@ Sirven también los atajos de edición y letra de la ventana principal.
 |---|---|
 | Ctrl+S | Guardar proyecto |
 | Ctrl+Mayús+S | Guardar proyecto como |
+| Ctrl+Alt+G | Guardar en la biblioteca |
 | Ctrl+Mayús+X | Exportar el texto y el dibujo |
 | Ctrl+Mayús+E | Exportar la copia en tinta |
 | Ctrl+P | Imprimir el texto y el dibujo |
@@ -640,6 +786,29 @@ Sirven también los atajos de edición y letra de la ventana principal.
 | Ctrl+W | Cerrar la ventana |
 
 Sirven también los atajos de edición y letra de la ventana principal.
+
+### En la ventana de una ficha
+| Teclas | Acción |
+|---|---|
+| Ctrl+S | Guardar la ficha |
+| Ctrl+Mayús+S | Guardar la ficha como |
+| Ctrl+Alt+G | Guardar en la biblioteca |
+| Entrar en la lista de ejercicios | Editar el ejercicio |
+| Supr en la lista de ejercicios | Eliminar el ejercicio |
+| Alt+Arriba, Alt+Abajo en la lista de ejercicios | Subir o bajar el ejercicio |
+| F5 | Vista previa |
+| Ctrl+AvPág, Ctrl+RePág en la vista previa | Página siguiente o anterior |
+| Ctrl+P | Generar, imprimir o exportar |
+| Ctrl+W | Cerrar la ventana |
+
+### En la biblioteca y en el registro de impresiones
+| Teclas | Acción |
+|---|---|
+| Entrar en la lista | En la biblioteca, abrir una copia; en el registro, reimprimir |
+| Supr en la lista de la biblioteca | Borrar el trabajo |
+| Ctrl+Tab en el registro | Cambiar entre las impresiones y los totales |
+| F5 | Actualizar la lista |
+| Ctrl+W | Cerrar la ventana |
 
 ### En el modo exploración de una gráfica
 | Teclas | Acción |
@@ -709,7 +878,7 @@ El diálogo de imprimir tiene «Modelo de impresora». Cada cola de Windows recu
 
 Las gráficas y los dibujos van siempre en hojas sueltas. El plegado en Z y el cuadernillo no se han probado en ningún modelo. El `.ibe` exportado y la orden `imprimir` usan hojas sueltas.
 
-![Diálogo de imprimir. Arriba, el resumen: legibilidad 70, con 2 errores, impresora Everest-D V5, papel A4 vertical y 2 páginas en 2 hojas. Debajo, el botón Revisar la legibilidad, las casillas Doble cara y Numerar páginas, las listas Modelo de impresora (Everest-D V5), Encuadernación del texto (Hojas sueltas) y Enviar por (archivo .prn), el campo Archivo y los botones Enviar y Cancelar.](manual/capturas/es/imprimir.png)
+![Diálogo de imprimir. Arriba, el resumen: legibilidad 70, con 2 errores, impresora Everest-D V5, papel A4 vertical y 2 páginas en 2 hojas. Debajo, el botón Revisar la legibilidad, la lista Para (ninguno), las casillas Doble cara y Numerar páginas, las listas Modelo de impresora (Everest-D V5), Encuadernación del texto (Hojas sueltas) y Enviar por (archivo .prn), los campos que no se usan, desactivados, y los botones Enviar y Cancelar.](manual/capturas/es/imprimir.png)
 
 ## Calibración
 Hágala la primera vez y cada vez que cambie de papel.
@@ -739,7 +908,7 @@ Mida también la distancia del borde izquierdo y del superior al primer punto: s
 - **Los puntos son débiles**: suba los impactos por punto a 2 o 3. Tarda más y puede perforar el papel fino.
 
 ## Si algo falla
-El programa explica qué ha pasado y qué puede hacer. Los detalles técnicos quedan en `%APPDATA%\ImaBraille\registro.txt`; puede contener nombres de archivos y carpetas. Las opciones están en `configuracion.json`, en la misma carpeta: si lo borra con el programa cerrado, vuelven las iniciales.
+El programa explica qué ha pasado y qué puede hacer. Los detalles técnicos quedan en `%APPDATA%\ImaBraille\registro.txt`; puede contener nombres de archivos y carpetas. No es el registro de impresiones. Las opciones están en `configuracion.json`, en la misma carpeta: si lo borra con el programa cerrado, vuelven las iniciales.
 
 ## Desde la línea de órdenes
 En la carpeta del programa:

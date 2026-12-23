@@ -187,8 +187,8 @@ def con_misma_escala(ventana: Ventana, pagina: Pagina) -> Ventana:
     return Ventana(x - dx, x + dx, y - dy, y + dy, paso, paso)
 
 
-def comprobar_ventana(ventana: Ventana, estudio: Estudio, pagina: Pagina) -> None:
-    """Lanza `ErrorVentana` si la gráfica no cabría en la página o no se podría leer."""
+def comprobar_ventana(ventana: Ventana, estudio: Estudio | None, pagina: Pagina) -> None:
+    """Lanza `ErrorVentana` si la gráfica, o los ejes solos, no caben o no se podrían leer."""
     v = ventana
     ancho, alto = _utiles(pagina.columnas), _utiles(pagina.filas)
     if min(ancho, alto) < MIN_PUNTOS:
@@ -202,7 +202,7 @@ def comprobar_ventana(ventana: Ventana, estudio: Estudio, pagina: Pagina) -> Non
                 "Las marcas del eje {eje} quedan demasiado juntas o son más de {maximo}. "
                 "Use un paso mayor, por ejemplo {propuesto}",
                 eje=eje, maximo=MAX_MARCAS, propuesto=propuesto))
-    for r in estudio.repeticiones:
+    for r in estudio.repeticiones if estudio else ():
         periodos = (v.x_max - v.x_min) / r.periodo.aproximado
         if periodos * MIN_PUNTOS_PERIODO > ancho:
             raise ErrorVentana(M_(

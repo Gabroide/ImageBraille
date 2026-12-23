@@ -294,6 +294,6 @@ class DialogoLote(wx.Dialog):
             return
         if self._principal.salida.imprimir_paginas(
             self, "lote", informe.documentos, self._lote.opciones.pagina, informe.avisos,
-            informe.legibilidad
+            informe.legibilidad, procedencias=informe.procedencias
         ):
             self._avisar(_("Lote enviado."))

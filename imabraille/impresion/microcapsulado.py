@@ -25,7 +25,8 @@ from imabraille.nucleo.documento_braille import (
 )
 from imabraille.nucleo.microcapsulado import (
     DIAMETRO_BRAILLE_MM, DIAMETRO_TRAMA_MM, RADIO_BLANCO_MM, RADIO_SIMBOLO_MM,
-    GraficoMicrocapsulado, Mm, Segmento, componer, paginas_finales,
+    GraficoMicrocapsulado, HojaMixta, Mm, PaginaMixta, Segmento, componer, grafica_de,
+    paginas_finales,
 )
 from imabraille.nucleo.pagina import FORMATOS, Pagina
 from imabraille.nucleo.serializacion import escribir_seguro
@@ -67,7 +68,7 @@ def papel_para(pagina: Pagina) -> str:
 
 
 def exportar_microcapsulado(
-    origen: Sequence[PaginaBraille], opciones: OpcionesMicrocapsulado, ruta: Path
+    origen: Sequence[PaginaBraille | PaginaMixta], opciones: OpcionesMicrocapsulado, ruta: Path
 ) -> tuple[Mensaje, ...]:
     """Guarda el PDF y devuelve los avisos. Lanza como `generar_microcapsulado`, u `OSError`."""
     datos, avisos = generar_microcapsulado(origen, opciones)
@@ -76,7 +77,7 @@ def exportar_microcapsulado(
 
 
 def generar_microcapsulado(
-    origen: Sequence[PaginaBraille], opciones: OpcionesMicrocapsulado
+    origen: Sequence[PaginaBraille | PaginaMixta], opciones: OpcionesMicrocapsulado
 ) -> tuple[bytes, tuple[Mensaje, ...]]:
     """Contenido del PDF, con una página por cada una de `origen`, y avisos.
 
@@ -90,11 +91,12 @@ def generar_microcapsulado(
             "El dibujo está hecho para una hoja de {ancho:g} × {alto:g} mm y no cabe a tamaño real "
             "en {papel}. Elija un papel mayor.",
             ancho=pagina.ancho_mm, alto=pagina.alto_mm, papel=papel))
-    comprobar_documento(origen, pagina)
+    comprobar_documento(
+        [hoja.texto if isinstance(hoja, PaginaMixta) else hoja for hoja in origen], pagina)
     completos = ajustes.rotulos is ModoRotulos.DENTRO
     graficos = {
-        n: componer(hoja, opciones.tabla, ajustes.grosor_mm, completos)
-        for n, hoja in enumerate(origen) if isinstance(hoja, PaginaGrafica)}
+        n: componer(grafica, opciones.tabla, ajustes.grosor_mm, completos)
+        for n, grafica in enumerate(map(grafica_de, origen)) if grafica is not None}
     salida = BytesIO()
     lienzo = Canvas(salida)
     lienzo.setTitle("Papel microcapsulado")
@@ -103,6 +105,9 @@ def generar_microcapsulado(
         dibujo = _Hoja(lienzo, pagina, papel, ajustes)
         if isinstance(hoja, PaginaTexto):
             dibujo.texto(hoja)
+        elif isinstance(hoja, HojaMixta):
+            dibujo.texto(hoja.texto)
+            dibujo.grafico(hoja.grafico, hoja.desde_mm)
         else:
             dibujo.grafico(hoja)
         lienzo.showPage()
@@ -122,7 +127,7 @@ def _cabe(pagina: Pagina, papel: str) -> bool:
 
 
 def _avisos(
-    origen: Sequence[PaginaBraille], graficos: dict[int, GraficoMicrocapsulado],
+    origen: Sequence[PaginaBraille | PaginaMixta], graficos: dict[int, GraficoMicrocapsulado],
     opciones: OpcionesMicrocapsulado,
 ) -> Iterable[Mensaje]:
     faltan = dict.fromkeys(clave for g in graficos.values() for clave in g.sin_sitio)
@@ -133,7 +138,7 @@ def _avisos(
         yield M_(
             "No caben enteros los rótulos {claves}: llevan su clave y están en la leyenda.",
             claves=unir(resumidos, ", "))
-    calculadas = any(g.textos and not origen[n].rotulos for n, g in graficos.items())
+    calculadas = any(g.textos and not grafica_de(origen[n]).rotulos for n, g in graficos.items())
     if calculadas and opciones.pagina.distancia_mm != DISTANCIA_LETRAS_MM:
         yield M_(
             "En este papel cada clave lleva sus letras, aunque las páginas de texto hablen de "
@@ -164,8 +169,9 @@ class _Hoja:
             self._tinta(tinta, lugar)
             self._celdas(linea, lugar)
 
-    def grafico(self, grafico: GraficoMicrocapsulado) -> None:
-        """Cada parte tapa o cruza las anteriores."""
+    def grafico(self, grafico: GraficoMicrocapsulado, desde_mm: float = 0.0) -> None:
+        """A `desde_mm` del principio de la página. Cada parte tapa o cruza las anteriores."""
+        self._y0 += desde_mm
         lienzo, vectorial = self._lienzo, grafico.vectorial
         for texto in grafico.textos:
             self._tinta(texto.tinta, texto.mm)

@@ -4,7 +4,8 @@ Uso: python -m herramientas.capturas_manual [carpeta del ejecutable]
 
 Arranca `ImaBraille.exe` con un APPDATA temporal (no toca la configuración del usuario y envía
 a archivo, para que no salgan nombres de impresoras), abre cada ventana desde su menú y guarda
-la imagen en `manual/capturas/<idioma>/`. El PDF escaneado de prueba se crea con Word.
+la imagen en `manual/capturas/<idioma>/`. El PDF escaneado de prueba se crea con Word y los datos del
+aula son inventados. La biblioteca se ve en una unidad temporal, para que no salga la ruta del usuario.
 """
 
 import ctypes
@@ -25,10 +26,12 @@ import win32print
 import win32process
 import win32ui
 
+from herramientas.aula_de_ejemplo import crear_aula
 from imabraille.i18n import IDIOMAS
 from imabraille.nucleo.apariencia import Tema
 from imabraille.nucleo.configuracion import (
     Configuracion,
+    OpcionesBiblioteca,
     OpcionesIdioma,
     TipoCanal,
     guardar_configuracion,
@@ -47,8 +50,12 @@ IMPRIMIR = (0, 13)
 HOJAS = (2, 12)
 TEXTOS = (3, 0)
 NUEVA_GRAFICA = (4, 0)
-APARIENCIA = (5, 0)
-IDIOMA = (5, 1)
+ALUMNADO = (5, 0)
+ABRIR_FICHA = (5, 2)
+BIBLIOTECA = (5, 4)
+REGISTRO = (5, 8)
+APARIENCIA = (6, 0)
+IDIOMA = (6, 1)
 CONVERTIR_TEXTO = (1, 0)  # en la ventana de textos
 
 
@@ -159,6 +166,21 @@ def dialogo(pid: int, principal: int, posicion: tuple[int, int], ruta: Path) -> 
     cerrar(hwnd)
 
 
+def ventana_aula(
+    pid: int, principal: int, posicion: tuple[int, int], ruta: Path, archivo: Path | None = None
+) -> None:
+    """Captura una ventana del menú Aula; `archivo` es el que pide al abrirse."""
+    conocidas = set(visibles(pid))
+    ordenar(principal, posicion)
+    if archivo is not None:
+        elegir_archivo(pid, conocidas, archivo)
+    hwnd = nueva(pid, conocidas)
+    win32gui.MoveWindow(hwnd, 0, 0, 1000, 800, True)
+    time.sleep(3)  # lectura de los datos en su hilo
+    capturar(hwnd, ruta)
+    cerrar(hwnd)
+
+
 def imagen_de_prueba(ruta: Path) -> None:
     """Dibujo sencillo de una casa con un rótulo."""
     lienzo = np.full((900, 1200), 255, np.uint8)
@@ -193,17 +215,23 @@ def pdf_escaneado(carpeta: Path) -> Path:
     return carpeta / "escaneado.pdf"
 
 
-def capturar_idioma(exe: Path, idioma: str, carpeta: Path, casa: Path, escaneado: Path) -> None:
+def capturar_idioma(
+    exe: Path, idioma: str, carpeta: Path, unidad: str, casa: Path, escaneado: Path
+) -> None:
     """Todas las capturas de un idioma."""
     appdata = carpeta / f"appdata-{idioma}"
+    os.environ["APPDATA"] = str(appdata)  # antes de crear el aula: no se toca la del usuario
+    biblioteca, ficha = Path(f"{unidad}/{idioma}/Biblioteca"), carpeta / f"{idioma}.imaficha"
+    crear_aula(idioma, biblioteca, ficha)
     configuracion = Configuracion()
     guardar_configuracion(replace(
         configuracion, idiomas=OpcionesIdioma(interfaz=idioma),
         apariencia=replace(configuracion.apariencia, tema=Tema.CLARO),
-        impresion=replace(configuracion.impresion, canal=TipoCanal.ARCHIVO)),
+        impresion=replace(configuracion.impresion, canal=TipoCanal.ARCHIVO),
+        biblioteca=OpcionesBiblioteca(str(biblioteca), "Marta")),
         appdata / "ImaBraille" / "configuracion.json")
     salida = DESTINO / idioma
-    proceso = subprocess.Popen([str(exe)], env={**os.environ, "APPDATA": str(appdata)})
+    proceso = subprocess.Popen([str(exe)])
     try:
         pid = proceso.pid
         principal = esperar(lambda: next((h for h in visibles(pid) if win32gui.GetMenu(h)), None))
@@ -218,6 +246,10 @@ def capturar_idioma(exe: Path, idioma: str, carpeta: Path, casa: Path, escaneado
                                  (HOJAS, "hojas"), (MICROCAPSULADO, "microcapsulado"),
                                  (NUEVA_GRAFICA, "grafica")):
             dialogo(pid, principal, posicion, salida / f"{nombre}.png")
+        for posicion, nombre, archivo in (
+            (ALUMNADO, "alumnado", None), (ABRIR_FICHA, "ficha", ficha),
+            (BIBLIOTECA, "biblioteca", None), (REGISTRO, "registro", None)):
+            ventana_aula(pid, principal, posicion, salida / f"{nombre}.png", archivo)
         conocidas = set(visibles(pid))
         ordenar(principal, TEXTOS)
         textos = nueva(pid, conocidas)
@@ -245,9 +277,14 @@ def main(argumentos: list[str]) -> None:
         casa = carpeta / "casa.png"
         imagen_de_prueba(casa)
         escaneado = pdf_escaneado(carpeta)
-        for idioma in IDIOMAS:
-            capturar_idioma(exe, idioma, carpeta, casa, escaneado)
-            print(f"{idioma}: capturas en {DESTINO / idioma}")
+        unidad = next(f"{letra}:" for letra in "BTUVWXYZ" if not Path(f"{letra}:/").exists())
+        subprocess.run(["subst", unidad, str(carpeta)], check=True)
+        try:
+            for idioma in IDIOMAS:
+                capturar_idioma(exe, idioma, carpeta, unidad, casa, escaneado)
+                print(f"{idioma}: capturas en {DESTINO / idioma}")
+        finally:
+            subprocess.run(["subst", unidad, "/d"], check=True)
 
 
 if __name__ == "__main__":

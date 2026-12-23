@@ -436,7 +436,7 @@ Se a liña non mostra os puntos, escolle en NVDA unha táboa de saída que admit
 |---|---|
 | Español | Grao 1, letra a letra. É a predeterminada e a máis fiable nos dous sentidos |
 | Español contraído | Estenografía. De braille a texto é pouco fiable: revisa o resultado, sobre todo os números |
-| Catalán | Textos en catalán. Algúns signos que non son cataláns, como «á», «ñ», «º» ou «#», saen como códigos. De braille a texto, revisa o punto, a interrogación final e a «l·l» |
+| Catalán | Textos en catalán. Algúns signos que non son cataláns, como «á», «ñ», «º» ou «#», saen como códigos: escribe «3r» e non «3.º». De braille a texto, revisa o punto, a interrogación final e a «l·l» |
 | Éuscaro | Textos en éuscaro. Hoxe usa o mesmo braille que o español de grao 1 |
 | Galego | Textos en galego. Hoxe usa o mesmo braille que o español de grao 1 |
 
@@ -503,6 +503,145 @@ A elección lémbrase. Os formatos `.brf` e `.bra`, a copia en tinta e a liña d
 
 Antes de usar a dobre cara nun traballo longo, proba con poucas páxinas: aínda non se comprobou en papel.
 
+## Menú Aula: alumnado e grupos
+«Alumnado» (Ctrl+Alt+A) garda os grupos e os seus alumnos neste equipo, para preparar o material de cada un sen escoller cada vez a súa táboa braille. É opcional: sen alumnado, o resto do programa funciona igual.
+
+1. Preme «Engadir grupo» e escribe o seu nome e, se queres, o curso e a materia.
+2. Preme «Engadir alumno» e escribe o seu nome ou un alias. Escolle o seu grupo, a súa táboa braille e o seu perfil de lector: mira «Perfil de lector».
+3. As notas son opcionais e breves. Non escribas nelas datos de saúde nin de contacto.
+
+Os grupos non se borran: «Arquivar grupo» quítaos das listas e «Recuperar grupo» devólveos. Nun mesmo grupo non pode haber dous nomes iguais: engade unha inicial ou usa un alias.
+
+Cando hai alumnado, os diálogos de imprimir e de exportar teñen a lista «Para:».
+- **Un alumno**: o texto tradúcese coa súa táboa e a lexibilidade mídese co seu perfil. Se cambia o número de páxinas, o programa dio. O braille aberto dun ficheiro ou cambiado a man non se toca.
+- **Un grupo**: non cambia nada nas páxinas; só queda anotado no rexistro.
+
+![Diálogo Alumnado. A árbore de grupos e alumnos ten o grupo 3.º B, 3.º ESO, Matemáticas, con Alias 1, Alias 2 e Alias 3, cada un co seu braille e o seu perfil. Están os botóns Engadir grupo, Engadir alumno, Editar, Arquivar grupo, Borrar alumno, Exportar os seus datos e Pechar.](manual/capturas/gl/alumnado.png)
+
+### Datos do alumnado: que se garda, onde e como se borra
+Esta sección describe o que fai o programa, para que o centro o teña en conta no seu rexistro de actividades de tratamento. Non é un consello legal: consulta a quen leve a protección de datos no teu centro.
+
+| Que se garda | Onde |
+|---|---|
+| Nome ou alias, grupo, táboa braille, perfil de lector e notas de cada alumno | `aula.sqlite`, en `%APPDATA%\ImaBraille` |
+| Rexistro de impresións: data, usuario de Windows, destinatario, título e ruta do traballo, impresora, follas, copias, puntos e lexibilidade | O mesmo `aula.sqlite` |
+| Copia exacta do impreso, que nunha ficha leva o nome do alumno | Cartafol `registro`, en `%APPDATA%\ImaBraille` |
+
+- **Todo queda neste equipo**, na conta de Windows de quen o usa. O programa non o envía a ningún sitio nin o pon na biblioteca compartida. Os ficheiros non van cifrados: protéxenos o contrasinal e os permisos de Windows.
+- **Podes usar alias** en lugar de nomes. É o máis prudente se outras persoas usan a mesma conta.
+- **Ver os datos dun alumno**: «Exportar os seus datos» gárdaos nun ficheiro `.json`, que se le co Bloc de notas.
+- **Borrar un alumno**: «Borrar alumno» quita os seus datos, as súas anotacións do rexistro e as súas copias exactas. Antes di cantas son. Non se pode desfacer.
+- **Borrar o antigo**: o rexistro baléirase só ao comezar cada curso: mira «Rexistro de impresións».
+
+O programa non pode borrar o que gardases fóra dese cartafol: as fichas exportadas, que levan o nome no ficheiro, os datos exportados, as listas do rexistro con nomes, as copias de seguridade e as follas impresas. `registro.txt`, o ficheiro de erros, pode conter nomes de ficheiros: tamén se pode borrar.
+
+## Fichas de exercicios
+«Nova ficha» (Ctrl+Alt+F, no menú Aula) abre un editor para facer unha folla de exercicios, imprimila para un alumno ou un grupo e sacar o seu solucionario. «Abrir ficha» abre unha gardada.
+
+1. **Escribe a cabeceira**: título, materia, curso e data. Escolle o papel e a táboa braille que se usará se a ficha non é para un alumno.
+2. **Engade exercicios** con «Engadir». Cada un ten o seu enunciado e, se queres, un material ou unha pauta, liñas en branco para a resposta e unha solución escrita, que só sae no solucionario.
+3. **Ordénaos** con Alt+frecha arriba e Alt+frecha abaixo. Intro edita o exercicio escollido e Supr elimínao.
+4. **Revisa a ficha** con F5: a vista previa mostra as páxinas de cada versión. Ctrl+AvPáx e Ctrl+RePáx pasan dunha a outra.
+5. **Gárdaa** con Ctrl+S, nun ficheiro `.imaficha`. Leva dentro unha copia dos proxectos que usa e nunca o nome dun alumno.
+6. **Xera as copias** con Ctrl+P: mira «Xerar as fichas dun grupo».
+
+O material pode ser un proxecto gardado, un da biblioteca, ou unha gráfica, unha figura ou un gráfico estatístico que se crea nese momento. Cada gráfico vai na súa páxina, despois do seu enunciado, co número do exercicio nunha esquina. En papel microcapsulado, o enunciado e o gráfico comparten páxina se caben.
+
+A páxina do enunciado di só o necesario para ler o debuxo: a escala, as liñas e as claves. O estudo dunha función e as medidas dunha figura van no solucionario, para non dar a resposta.
+
+![Editor de fichas. Arriba, a cabeceira: título Funcións cuadráticas, materia Matemáticas, curso 3.º ESO, data, táboa braille e papel. Debaixo, a lista con dous exercicios: o primeiro, con eixes baleiros e 2 liñas de resposta; o segundo, con 3 liñas de resposta. Despois, os botóns Engadir, Editar, Eliminar, Subir, Baixar, Vista previa e Xerar.](manual/capturas/gl/ficha.png)
+
+### Pautas e partes ocultas
+En «Trabállase con» escóllese unha pauta en branco en lugar dun material:
+
+| Pauta | Que leva |
+|---|---|
+| Eixes baleiros | Os eixes coas súas marcas, co rango que se escriba, para debuxar enriba |
+| Cuadrícula de puntos | Un punto cada 4 puntos da malla (8 mm a 2,0 mm), con eixes ou sen eles |
+| Puntos para unir | Os puntos que se escriban, un por liña (`2; 3`). A 2,5 mm levan o seu número ao lado; a outras distancias, o enunciado dá a lista en orde. As liñas que os unen só saen no solucionario |
+
+Para dar un debuxo incompleto, oculta unha parte ao alumno. Nunha gráfica, no paso «Funcións», usa «Ocultar ou amosar ao alumno». Nunha figura, marca «Oculto na versión do alumno das fichas» ao engadir ou editar o elemento. O oculto non se debuxa na ficha do alumno e si no solucionario, con outro estilo de liña se queda algún libre. Fóra das fichas debúxase como todo o demais.
+
+### Variantes: datos distintos para cada alumno
+Os exercicios cunha gráfica ou unha figura poden levar datos que cambian dun alumno a outro.
+
+1. Co material xa escollido, preme «Variantes».
+2. Engade un dato: o seu nome, por exemplo `a`, e desde que valor, ata cal e con que paso; ou unha lista de valores separados por punto e coma. Marca «Que non poida ser 0» se fai falta.
+3. Cambia os campos do proxecto onde vai ese dato: escribe `{a}` en lugar do número. Tamén podes escribir `{a}` no enunciado e na solución.
+4. Se é unha gráfica, podes pedir que o discriminante sexa maior que 0 ou que as raíces sexan enteiras.
+5. Preme «Probar» para ver un exemplo.
+
+Os mesmos alumnos reciben sempre os mesmos datos da mesma ficha, así que podes volver imprimila. Se cambias a orde dos exercicios, cambian os datos. Dous alumnos poden coincidir por azar. Cada solucionario leva os datos do seu alumno e o estudo ou as medidas xa calculados. Non se poden usar variantes se o proxecto ten puntos editados a man.
+
+### Xerar as fichas dun grupo
+1. No editor, preme Ctrl+P e escolle en «Para:» un alumno, un grupo ou ningún.
+2. Escolle a versión: a do alumno, o solucionario ou as dúas. Coas dúas saen antes todas as fichas e despois todos os solucionarios.
+3. Preme «Preparar e contar as follas». O programa fai unha copia para cada alumno, co seu nome, a súa táboa e o seu perfil, e di cantas follas son. Se unha copia falla, dio e segue coas demais.
+4. Preme «Imprimir todo», ou escolle formato e cartafol e preme «Exportar ao cartafol»: gárdase un ficheiro por copia, co nome do alumno.
+
+Para unha copia en tinta, escolle o formato `.pdf`. As fichas aínda non se comprobaron en papel: imprime unha antes de facer as de todo un grupo.
+
+## Biblioteca do centro
+A biblioteca é un cartafol con traballos que comparten varios docentes. Pode estar neste equipo ou na rede do centro. Non fai falta ningún servidor nin outro programa.
+
+### Preparar o cartafol compartido
+1. Pide a quen administre a rede un cartafol compartido, por exemplo `\\servidor\braille\biblioteca`. Quen vaia gardar traballos necesita permiso para ler, crear, cambiar e borrar; quen só os vaia consultar, permiso de lectura.
+2. En cada equipo, abre «Preferencias da biblioteca», no menú Aula. Escribe a ruta do cartafol ou escólleo con «Examinar».
+3. Preme «Probar o acceso». O programa di se o cartafol se pode ler e escribir, e cantas entradas ten.
+4. Escribe o teu nome como queres que o vexan os demais docentes, e acepta.
+
+- **Usa o mesmo cartafol en todos os equipos** e non cambies a man o que hai dentro.
+- **Con permiso de só lectura** pódese buscar, abrir e imprimir, pero non gardar nin borrar.
+- **A ruta non pode ser moi longa**: se non cabe, o programa dio.
+- **Fai copias de seguridade** do cartafol, como de calquera outro do centro.
+- **Se a rede se corta** coa xanela aberta, séguese buscando na última lista lida, pero non se poden abrir os traballos.
+
+### Gardar un traballo
+Ctrl+Alt+G garda na biblioteca o traballo da xanela na que esteas: imaxe, documento, gráfica, figura, gráfico estatístico ou ficha. O título, a táboa e a lexibilidade xa veñen postos. Engade descrición, materia, curso, tema e etiquetas: serven para atopalo despois.
+
+Gardar non cambia nunca o que xa había: se o traballo saíu da biblioteca con «Duplicar e editar», escóllese entre unha versión nova e un traballo á parte. A lista mostra só a última versión.
+
+Dunha ficha gárdase o modelo, sen alumnos. Pero **os demais docentes len o que ti escribes**: non poñas nomes de alumnos nos títulos, as descricións, as etiquetas nin os enunciados. O mesmo vale para as imaxes e os documentos.
+
+### Buscar e usar un traballo
+«Biblioteca» (Ctrl+Alt+B) abre a xanela de busca. Escribe en «Buscar»: dá igual con tiles ou sen eles e abonda o principio de cada palabra. Tamén podes filtrar por materia, curso, tema, etiqueta, idioma e perfil. O programa di cantos resultados hai.
+
+| Orde | Que fai |
+|---|---|
+| Abrir copia (Intro) | Abre unha copia. Cambiala non cambia a biblioteca |
+| Usar nunha ficha | Pon o traballo como material dun exercicio, nunha ficha nova ou nunha aberta |
+| Imprimir | Imprímeo sen abrilo |
+| Duplicar e editar | Abre unha copia que, ao gardala con Ctrl+Alt+G, pode ser a versión seguinte |
+| Borrar (Supr) | Quítao para todo o centro, tras confirmalo. Se o gardou outra persoa, avisa |
+
+O borrado pasa ao cartafol `_papelera` da biblioteca, coas súas versións anteriores, e elimínase aos 30 días. O programa non ten unha orde para recuperalo: avisa antes a quen administre o cartafol.
+
+A lista ponse ao día cada minuto; con F5, ao momento.
+
+![Xanela Biblioteca. Arriba, o campo Buscar e as listas Materia, Curso, Tema, Etiqueta, Idioma, Perfil de lector e Orde. No centro, os resultados: tres traballos, cada un co seu título, materia, curso, perfil, autora e data. Debaixo, os detalles do escollido e a súa miniatura, e os botóns para abrir, usar, imprimir, duplicar, borrar, exportar e importar.](manual/capturas/gl/biblioteca.png)
+
+### Compartir con outros centros
+«Exportar paquete» garda nun ficheiro `.imabiblio` o traballo escollido ou todos os resultados da busca. «Importar paquete» engade os doutro centro. Os que xa estaban non se cambian, e o programa di cales son. O paquete leva tamén o nome de quen gardou cada traballo.
+
+## Rexistro de impresións
+«Rexistro de impresións» (Ctrl+Alt+R, no menú Aula) di que se imprimiu, para quen e cantas follas. Anótase só cada envío á impresora e cada ficheiro `.prn` ou `.ibe` que se garda, tamén os dos lotes, as fichas e a liña de ordes. Non se anotan as páxinas de proba nin a de calibración.
+
+1. **Filtra** por datas, impresora, alumno, grupo ou materia. O programa le cantas anotacións e follas hai.
+2. **Mira os totais** por mes, grupo e materia na lapela «Totais» (Ctrl+Tab). Tamén contan os ficheiros gardados; o resumo di cantas desas follas non se imprimiron.
+3. **Reimprime** con Intro ou con «Reimprimir». Sae exactamente o mesmo, aínda que o proxecto cambiase. Antes de enviar lese un resumo e pódese cambiar de impresora.
+4. **Abre o proxecto** do que saíu con «Abrir o proxecto orixinal», se se gardou e segue no seu sitio.
+5. **Exporta a lista** a Excel ou a CSV. Proponse sen nomes: os alumnos e os docentes saen cun código, e ocúltanse as rutas e os títulos con nomes de alumnos. Revisa o ficheiro antes de compartilo.
+
+![Xanela Rexistro de impresións. Arriba, os filtros Período, Impresora, Desde, Ata, Alumno, Grupo e Materia. Na lapela Impresións, tres anotacións coa súa data, hora, título, destinatario e follas. Debaixo, os botóns Reimprimir, Abrir o proxecto orixinal, Exportar a lista e Preferencias, e o resumo de follas.](manual/capturas/gl/registro.png)
+
+### Canto tempo se conserva
+En «Preferencias» do rexistro escóllese:
+- **Gardar unha copia exacta** do que se imprime. Está marcada. Sen ela non se pode reimprimir desde o rexistro. Quitala non borra as copias que xa hai.
+- **Borrar o de cursos anteriores** ao comezar cada curso, o 1 de setembro. Está marcada. Se a quitas, escolle cantos meses se conserva.
+- **Borrar agora o antigo**, sen esperar.
+
+O antigo bórrase ao abrir o programa, e a barra de estado dio.
+
 ## Menú Accesibilidade
 «Aparencia» cambia como se ve o programa. Os cambios vense ao momento; Aceptar gárdaos, Cancelar desfaios e Restablecer volve aos iniciais.
 
@@ -547,6 +686,11 @@ As traducións ao catalán, éuscaro e galego están pendentes de revisión por 
 | Ctrl+M | Nova gráfica |
 | Ctrl+Maiús+M | Nova figura |
 | Ctrl+Alt+M | Novo gráfico estatístico |
+| Ctrl+Alt+A | Alumnado |
+| Ctrl+Alt+F | Nova ficha |
+| Ctrl+Alt+B | Biblioteca |
+| Ctrl+Alt+G | Gardar na biblioteca |
+| Ctrl+Alt+R | Rexistro de impresións |
 | Ctrl+L | Ver en liña braille |
 | F2, Maiús+F2 | Achado seguinte ou anterior da revisión |
 | Ctrl+H | Repartir en varias follas |
@@ -606,6 +750,7 @@ A páxina de calibración e a exportación para papel microcapsulado están no m
 |---|---|
 | Ctrl+S | Gardar proxecto |
 | Ctrl+Maiús+S | Gardar proxecto como |
+| Ctrl+Alt+G | Gardar na biblioteca |
 | Ctrl+Maiús+X | Exportar o estudo e a gráfica |
 | Ctrl+Maiús+E | Exportar a copia en tinta |
 | Ctrl+P | Imprimir o estudo e a gráfica |
@@ -630,6 +775,7 @@ Serven tamén os atallos de edición e letra da xanela principal.
 |---|---|
 | Ctrl+S | Gardar proxecto |
 | Ctrl+Maiús+S | Gardar proxecto como |
+| Ctrl+Alt+G | Gardar na biblioteca |
 | Ctrl+Maiús+X | Exportar o texto e o debuxo |
 | Ctrl+Maiús+E | Exportar a copia en tinta |
 | Ctrl+P | Imprimir o texto e o debuxo |
@@ -642,6 +788,29 @@ Serven tamén os atallos de edición e letra da xanela principal.
 | Ctrl+W | Pechar a xanela |
 
 Serven tamén os atallos de edición e letra da xanela principal.
+
+### Na xanela dunha ficha
+| Teclas | Acción |
+|---|---|
+| Ctrl+S | Gardar a ficha |
+| Ctrl+Maiús+S | Gardar a ficha como |
+| Ctrl+Alt+G | Gardar na biblioteca |
+| Intro na lista de exercicios | Editar o exercicio |
+| Supr na lista de exercicios | Eliminar o exercicio |
+| Alt+Arriba, Alt+Abaixo na lista de exercicios | Subir ou baixar o exercicio |
+| F5 | Vista previa |
+| Ctrl+AvPáx, Ctrl+RePáx na vista previa | Páxina seguinte ou anterior |
+| Ctrl+P | Xerar, imprimir ou exportar |
+| Ctrl+W | Pechar a xanela |
+
+### Na biblioteca e no rexistro de impresións
+| Teclas | Acción |
+|---|---|
+| Intro na lista | Na biblioteca, abrir unha copia; no rexistro, reimprimir |
+| Supr na lista da biblioteca | Borrar o traballo |
+| Ctrl+Tab no rexistro | Cambiar entre as impresións e os totais |
+| F5 | Actualizar a lista |
+| Ctrl+W | Pechar a xanela |
 
 ### No modo exploración dunha gráfica
 | Teclas | Acción |
@@ -711,7 +880,7 @@ O diálogo de imprimir ten «Modelo de impresora». Cada cola de Windows lembra 
 
 As gráficas e os debuxos van sempre en follas soltas. O pregado en Z e o caderno non se probaron en ningún modelo. O `.ibe` exportado e a orde `imprimir` usan follas soltas.
 
-![Diálogo de imprimir. Arriba, o resumo: lexibilidade 70, con 2 erros, impresora Everest-D V5, papel A4 vertical e 2 páxinas en 2 follas. Debaixo, o botón Revisar a lexibilidade, as caixas Dobre cara e Numerar páxinas, as listas Modelo de impresora (Everest-D V5), Encadernación do texto (Follas soltas) e Enviar por (ficheiro .prn), o campo Ficheiro e os botóns Enviar e Cancelar.](manual/capturas/gl/imprimir.png)
+![Diálogo de imprimir. Arriba, o resumo: lexibilidade 70, con 2 erros, impresora Everest-D V5, papel A4 vertical e 2 páxinas en 2 follas. Debaixo, o botón Revisar a lexibilidade, a lista Para (ningún), as caixas Dobre cara e Numerar páxinas, as listas Modelo de impresora (Everest-D V5), Encadernación do texto (Follas soltas) e Enviar por (ficheiro .prn), os campos que non se usan, desactivados, e os botóns Enviar e Cancelar.](manual/capturas/gl/imprimir.png)
 
 ## Calibración
 Faina a primeira vez e cada vez que cambies de papel.
@@ -741,7 +910,7 @@ Mide tamén a distancia do bordo esquerdo e do superior ao primeiro punto: serve
 - **Os puntos son febles**: sobe os impactos por punto a 2 ou 3. Tarda máis e pode perforar o papel fino.
 
 ## Se algo falla
-O programa explica que pasou e que podes facer. Os detalles técnicos quedan en `%APPDATA%\ImaBraille\registro.txt`; pode conter nomes de ficheiros e cartafoles. As opcións están en `configuracion.json`, no mesmo cartafol: se o borras co programa pechado, volven as iniciais.
+O programa explica que pasou e que podes facer. Os detalles técnicos quedan en `%APPDATA%\ImaBraille\registro.txt`; pode conter nomes de ficheiros e cartafoles. Non é o rexistro de impresións. As opcións están en `configuracion.json`, no mesmo cartafol: se o borras co programa pechado, volven as iniciais.
 
 ## Desde a liña de ordes
 No cartafol do programa (as ordes e as súas opcións están en castelán):
@@ -804,3 +973,11 @@ Os termos que usa o programa nos catro idiomas. As columnas de éuscaro e galego
 | abrir / guardar | obrir / desar | ireki / gorde | abrir / gardar |
 | deshacer / rehacer | desfer / refer | desegin / berregin | desfacer / refacer |
 | exportar / imprimir | exportar / imprimir | esportatu / inprimatu | exportar / imprimir |
+| alumno | alumne | ikaslea | alumno |
+| ficha | fitxa | fitxa | ficha |
+| ejercicio | exercici | ariketa | exercicio |
+| solucionario | solucionari | erantzunak | solucionario |
+| pauta | pauta | txantiloia | pauta |
+| variante | variant | aldaera | variante |
+| biblioteca | biblioteca | liburutegia | biblioteca |
+| registro de impresiones | registre d'impressions | inprimaketa-erregistroa | rexistro de impresións |

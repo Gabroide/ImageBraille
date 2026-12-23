@@ -436,7 +436,7 @@ Lerroak puntuak erakusten ez baditu, aukeratu NVDAn Unicode braille ereduak onar
 |---|---|
 | Gaztelania | 1. maila, letraz letra. Lehenetsia da eta bi norabideetan fidagarriena |
 | Gaztelania laburtua | Estenografia. Brailletik testura ez da oso fidagarria: berrikusi emaitza, batez ere zenbakiak |
-| Katalana | Katalanezko testuak. Katalanak ez diren zeinu batzuk, «á», «ñ», «º» edo «#» bezalakoak, kode gisa ateratzen dira. Brailletik testura, berrikusi puntua, amaierako galdera-ikurra eta «l·l» |
+| Katalana | Katalanezko testuak. Katalanak ez diren zeinu batzuk, «á», «ñ», «º» edo «#» bezalakoak, kode gisa ateratzen dira: idatzi «3r», eta ez «3.º». Brailletik testura, berrikusi puntua, amaierako galdera-ikurra eta «l·l» |
 | Euskara | Euskarazko testuak. Gaur egun gaztelaniaren 1. mailako braille bera erabiltzen du |
 | Galiziera | Galizierazko testuak. Gaur egun gaztelaniaren 1. mailako braille bera erabiltzen du |
 
@@ -503,6 +503,145 @@ Aukera gogoratu egiten da. `.brf` eta `.bra` formatuek, tintazko kopiak eta agin
 
 Lan luze batean bi aldeetan erabili aurretik, probatu orrialde gutxirekin: oraindik ez da paperean egiaztatu.
 
+## Ikasgela menua: ikasleak eta taldeak
+«Ikasleak» aukerak (Ctrl+Alt+A) taldeak eta haien ikasleak ordenagailu honetan gordetzen ditu, bakoitzaren materiala prestatzeko haren braille taula aldi bakoitzean aukeratu gabe. Aukerakoa da: ikaslerik gabe, programaren gainerakoak berdin funtzionatzen du.
+
+1. Sakatu «Gehitu taldea» eta idatzi izena eta, nahi izanez gero, maila eta irakasgaia.
+2. Sakatu «Gehitu ikaslea» eta idatzi izena edo ezizen bat. Aukeratu taldea, braille taula eta irakurlearen profila: ikusi «Irakurlearen profila».
+3. Oharrak aukerakoak eta laburrak dira. Ez idatzi haietan osasun- edo harreman-daturik.
+
+Taldeak ez dira ezabatzen: «Artxibatu taldea» aukerak zerrendetatik kentzen ditu eta «Berreskuratu taldea» aukerak itzultzen ditu. Talde berean ezin dira bi izen berdin egon: gehitu inizial bat edo erabili ezizen bat.
+
+Ikasleak daudenean, inprimatzeko eta esportatzeko elkarrizketa-koadroek «Norentzat:» zerrenda dute.
+- **Ikasle bat**: testua haren taularekin itzultzen da eta irakurgarritasuna haren profilarekin neurtzen da. Orrialde kopurua aldatzen bada, programak esaten du. Fitxategi batetik irekitako edo eskuz aldatutako braillea ez da ukitzen.
+- **Talde bat**: orrialdeetan ez da ezer aldatzen; erregistroan bakarrik geratzen da idatzita.
+
+![Ikasleak elkarrizketa-koadroa. Taldeen eta ikasleen zuhaitzak 3. B taldea du, DBH 3, Matematika, eta barruan Alias 1, Alias 2 eta Alias 3, bakoitza bere braillearekin eta bere profilarekin. Botoi hauek daude: Gehitu taldea, Gehitu ikaslea, Editatu, Artxibatu taldea, Ezabatu ikaslea, Esportatu datuak eta Itxi.](manual/capturas/eu/alumnado.png)
+
+### Ikasleen datuak: zer gordetzen den, non eta nola ezabatzen den
+Atal honek programak egiten duena deskribatzen du, ikastetxeak bere tratamendu-jardueren erregistroan kontuan har dezan. Ez da lege-aholkua: galdetu zure ikastetxean datuen babesaz arduratzen denari.
+
+| Zer gordetzen den | Non |
+|---|---|
+| Ikasle bakoitzaren izena edo ezizena, taldea, braille taula, irakurlearen profila eta oharrak | `aula.sqlite`, `%APPDATA%\ImaBraille` karpetan |
+| Inprimaketa-erregistroa: data, Windowseko erabiltzailea, hartzailea, lanaren izenburua eta bide-izena, inprimagailua, orriak, kopiak, puntuak eta irakurgarritasuna | `aula.sqlite` bera |
+| Inprimatutakoaren kopia zehatza; fitxa batean, ikaslearen izena darama | `registro` karpeta, `%APPDATA%\ImaBraille` barruan |
+
+- **Dena ordenagailu honetan geratzen da**, erabiltzen duenaren Windowseko kontuan. Programak ez du inora bidaltzen, ezta liburutegi partekatuan jartzen ere. Fitxategiak ez daude zifratuta: Windowsen pasahitzak eta baimenek babesten dituzte.
+- **Ezizenak erabil daitezke** izenen ordez. Zuhurrena da beste pertsona batzuek kontu bera erabiltzen badute.
+- **Ikasle baten datuak ikusi**: «Esportatu datuak» aukerak `.json` fitxategi batean gordetzen ditu, eta Ohar-blokarekin irakurtzen da.
+- **Ikasle bat ezabatu**: «Ezabatu ikaslea» aukerak haren datuak, erregistroko oharrak eta kopia zehatzak kentzen ditu. Aurretik zenbat diren esaten du. Ezin da desegin.
+- **Zaharra ezabatu**: erregistroa bakarrik husten da ikasturte bakoitza hastean: ikusi «Inprimaketa-erregistroa».
+
+Programak ezin du ezabatu karpeta horretatik kanpo gordetakoa: esportatutako fitxak, fitxategian izena daramatenak, esportatutako datuak, izenak dituzten erregistroko zerrendak, segurtasun-kopiak eta inprimatutako orriak. `registro.txt` erroreen fitxategiak fitxategi-izenak izan ditzake: hura ere ezaba daiteke.
+
+## Ariketa-fitxak
+«Fitxa berria» aukerak (Ctrl+Alt+F, Ikasgela menuan) editore bat irekitzen du ariketa-orri bat egiteko, ikasle edo talde batentzat inprimatzeko eta erantzunak ateratzeko. «Ireki fitxa» aukerak gordetako bat irekitzen du.
+
+1. **Idatzi goiburua**: izenburua, irakasgaia, maila eta data. Aukeratu papera eta fitxa ikasle batentzat ez denean erabiliko den braille taula.
+2. **Gehitu ariketak** «Gehitu» botoiarekin. Bakoitzak bere enuntziatua du eta, nahi izanez gero, material bat edo txantiloi bat, erantzuteko lerro hutsak eta idatzizko soluzio bat, erantzunen bertsioan bakarrik agertzen dena.
+3. **Ordenatu** Alt+gora gezia eta Alt+behera gezia teklekin. Sartu teklak aukeratutako ariketa editatzen du eta Supr teklak ezabatzen du.
+4. **Berrikusi fitxa** F5 teklarekin: aurrebistak bertsio bakoitzaren orrialdeak erakusten ditu. Ctrl+OrriBehera eta Ctrl+OrriGora teklek batetik bestera pasatzen dute.
+5. **Gorde** Ctrl+S teklekin, `.imaficha` fitxategi batean. Erabiltzen dituen proiektuen kopia bat darama barruan, eta inoiz ez ikasle baten izena.
+6. **Sortu kopiak** Ctrl+P teklekin: ikusi «Talde baten fitxak sortu».
+
+Materiala gordetako proiektu bat izan daiteke, liburutegiko bat, edo une horretan sortzen den grafiko bat, figura bat edo grafiko estatistiko bat. Grafiko bakoitza bere orrialdean doa, bere enuntziatuaren ondoren, ariketaren zenbakia izkina batean duela. Paper mikrokapsulatuan, enuntziatuak eta grafikoak orrialdea partekatzen dute, kabitzen badira.
+
+Enuntziatuaren orrialdeak marrazkia irakurtzeko behar dena bakarrik esaten du: eskala, lerroak eta gakoak. Funtzio baten azterketa eta figura baten neurriak erantzunen bertsioan doaz, erantzuna ez emateko.
+
+![Fitxen editorea. Goian, goiburua: Funtzio koadratikoak izenburua, Matematika irakasgaia, DBH 3 maila, data, braille taula eta papera. Azpian, bi ariketako zerrenda: lehena, ardatz hutsekin eta erantzuteko 2 lerrorekin; bigarrena, erantzuteko 3 lerrorekin. Gero, Gehitu, Editatu, Ezabatu, Igo, Jaitsi, Aurrebista eta Sortu botoiak.](manual/capturas/eu/ficha.png)
+
+### Txantiloiak eta ezkutuko zatiak
+«Zerekin lan egiten den» zerrendan, material baten ordez txantiloi huts bat aukera daiteke:
+
+| Txantiloia | Zer darama |
+|---|---|
+| Ardatz hutsak | Ardatzak beren markekin, idazten den tartearekin, gainean marrazteko |
+| Puntu-sareta | Puntu bat sareko 4 puntuan behin (8 mm 2,0 mm-ra), ardatzekin edo gabe |
+| Lotzeko puntuak | Idazten diren puntuak, lerroko bat (`2; 3`). 2,5 mm-ra zenbakia ondoan daramate; beste distantzietan, enuntziatuak zerrenda ordenan ematen du. Lotzen dituzten lerroak erantzunen bertsioan bakarrik agertzen dira |
+
+Osatu gabeko marrazki bat emateko, ezkutatu zati bat ikasleari. Grafiko batean, «Funtzioak» urratsean, erabili «Ezkutatu edo erakutsi ikasleari». Figura batean, markatu «Ezkutuan fitxen ikaslearen bertsioan» elementua gehitzean edo editatzean. Ezkutukoa ez da ikaslearen fitxan marrazten, baina bai erantzunen bertsioan, beste lerro-estilo batekin, libre geratzen bada. Fitxetatik kanpo gainerako guztia bezala marrazten da.
+
+### Aldaerak: datu desberdinak ikasle bakoitzarentzat
+Grafiko edo figura bat duten ariketek ikasle batetik bestera aldatzen diren datuak eraman ditzakete.
+
+1. Materiala aukeratuta dagoela, sakatu «Aldaerak».
+2. Gehitu datu bat: izena, adibidez `a`, eta zein baliotatik, zeinetara eta zer urratsekin; edo puntu eta komaz bereizitako balioen zerrenda bat. Markatu «Ezin izan dadila 0 izan», behar bada.
+3. Aldatu datu hori doan proiektuaren eremuak: idatzi `{a}` zenbakiaren ordez. `{a}` enuntziatuan eta soluzioan ere idatz daiteke.
+4. Grafiko bat bada, diskriminatzailea 0 baino handiagoa izatea edo erroak osoak izatea eska daiteke.
+5. Sakatu «Probatu» adibide bat ikusteko.
+
+Ikasle berek beti datu berak jasotzen dituzte fitxa beretik; beraz, berriro inprima daiteke. Ariketen ordena aldatuz gero, datuak aldatzen dira. Bi ikasle kasualitatez bat etor daitezke. Erantzunen bertsio bakoitzak bere ikaslearen datuak eta azterketa edo neurriak kalkulatuta daramatza. Ezin dira aldaerak erabili proiektuak eskuz editatutako puntuak baditu.
+
+### Talde baten fitxak sortu
+1. Editorean, sakatu Ctrl+P eta aukeratu «Norentzat:» zerrendan ikasle bat, talde bat edo bat ere ez.
+2. Aukeratu bertsioa: ikaslearena, erantzunena edo biak. Biekin, lehenengo fitxa guztiak ateratzen dira eta gero erantzun guztiak.
+3. Sakatu «Prestatu eta zenbatu orriak». Programak kopia bat egiten du ikasle bakoitzarentzat, haren izenarekin, taularekin eta profilarekin, eta zenbat orri diren esaten du. Kopia batek huts egiten badu, esaten du eta gainerakoekin jarraitzen du.
+4. Sakatu «Inprimatu dena», edo aukeratu formatua eta karpeta eta sakatu «Esportatu karpetara»: kopia bakoitzeko fitxategi bat gordetzen da, ikaslearen izenarekin.
+
+Tintazko kopia baterako, aukeratu `.pdf` formatua. Fitxak oraindik ez dira paperean egiaztatu: inprimatu bat talde oso batenak egin aurretik.
+
+## Ikastetxeko liburutegia
+Liburutegia hainbat irakaslek partekatzen dituzten lanen karpeta bat da. Ordenagailu honetan edo ikastetxeko sarean egon daiteke. Ez da zerbitzaririk ez beste programarik behar.
+
+### Karpeta partekatua prestatu
+1. Eskatu sarea administratzen duenari karpeta partekatu bat, adibidez `\\servidor\braille\biblioteca`. Lanak gorde behar dituenak irakurtzeko, sortzeko, aldatzeko eta ezabatzeko baimena behar du; kontsultatu bakarrik egingo dituenak, irakurtzeko baimena.
+2. Ordenagailu bakoitzean, ireki «Liburutegiaren hobespenak», Ikasgela menuan. Idatzi karpetaren bide-izena edo aukeratu «Arakatu» botoiarekin.
+3. Sakatu «Probatu sarbidea». Programak esaten du karpeta irakur eta idatz daitekeen, eta zenbat sarrera dituen.
+4. Idatzi zure izena gainerako irakasleek ikustea nahi duzun bezala, eta onartu.
+
+- **Erabili karpeta bera ordenagailu guztietan** eta ez aldatu eskuz barruan dagoena.
+- **Irakurtzeko baimen hutsarekin** bilatu, ireki eta inprima daiteke, baina ez gorde ezta ezabatu ere.
+- **Bide-izena ezin da oso luzea izan**: kabitzen ez bada, programak esaten du.
+- **Egin karpetaren segurtasun-kopiak**, ikastetxeko beste edozeinenak bezala.
+- **Sarea eteten bada** leihoa irekita dagoela, irakurritako azken zerrendan bilatzen jarrai daiteke, baina ezin dira lanak ireki.
+
+### Lan bat gorde
+Ctrl+Alt+G teklek zauden leihoko lana liburutegian gordetzen dute: irudia, dokumentua, grafikoa, figura, grafiko estatistikoa edo fitxa. Izenburua, taula eta irakurgarritasuna jarrita datoz. Gehitu deskribapena, irakasgaia, maila, gaia eta etiketak: gero aurkitzeko balio dute.
+
+Gordetzeak ez du inoiz lehendik zegoena aldatzen: lana liburutegitik «Bikoiztu eta editatu» aukerarekin atera bazen, bertsio berri baten eta aparteko lan baten artean aukeratzen da. Zerrendak azken bertsioa bakarrik erakusten du.
+
+Fitxa batetik eredua gordetzen da, ikaslerik gabe. Baina **gainerako irakasleek zuk idatzitakoa irakurtzen dute**: ez jarri ikasleen izenik izenburuetan, deskribapenetan, etiketetan ezta enuntziatuetan ere. Gauza bera irudietarako eta dokumentuetarako.
+
+### Lan bat bilatu eta erabili
+«Liburutegia» aukerak (Ctrl+Alt+B) bilaketa-leihoa irekitzen du. Idatzi «Bilatu» eremuan: berdin dio azentu-markekin edo gabe, eta hitz bakoitzaren hasiera nahikoa da. Irakasgaiaren, mailaren, gaiaren, etiketaren, hizkuntzaren eta profilaren arabera ere iragaz daiteke. Programak zenbat emaitza dauden esaten du.
+
+| Agindua | Zer egiten duen |
+|---|---|
+| Ireki kopia (Sartu) | Kopia bat irekitzen du. Hura aldatzeak ez du liburutegia aldatzen |
+| Erabili fitxan | Lana ariketa baten material gisa jartzen du, fitxa berri batean edo irekita dagoen batean |
+| Inprimatu | Ireki gabe inprimatzen du |
+| Bikoiztu eta editatu | Kopia bat irekitzen du; Ctrl+Alt+G teklekin gordetzean, hurrengo bertsioa izan daiteke |
+| Ezabatu (Supr) | Ikastetxe osoarentzat kentzen du, berretsi ondoren. Beste pertsona batek gorde bazuen, ohartarazten du |
+
+Ezabatutakoa liburutegiaren `_papelera` karpetara pasatzen da, aurreko bertsioekin, eta 30 egunera desagertzen da. Programak ez du berreskuratzeko agindurik: abisatu lehenago karpeta administratzen duenari.
+
+Zerrenda minuturo eguneratzen da; F5 teklarekin, unean bertan.
+
+![Liburutegia leihoa. Goian, Bilatu eremua eta Irakasgaia, Maila, Gaia, Etiketa, Hizkuntza, Irakurlearen profila eta Ordena zerrendak. Erdian, emaitzak: hiru lan, bakoitza bere izenburuarekin, irakasgaiarekin, mailarekin, profilarekin, egilearekin eta datarekin. Azpian, aukeratutakoaren xehetasunak eta miniatura, eta irekitzeko, erabiltzeko, inprimatzeko, bikoizteko, ezabatzeko, esportatzeko eta inportatzeko botoiak.](manual/capturas/eu/biblioteca.png)
+
+### Beste ikastetxe batzuekin partekatu
+«Esportatu paketea» aukerak aukeratutako lana edo bilaketaren emaitza guztiak `.imabiblio` fitxategi batean gordetzen ditu. «Inportatu paketea» aukerak beste ikastetxe batekoak gehitzen ditu. Lehendik zeudenak ez dira aldatzen, eta programak zein diren esaten du. Paketeak lan bakoitza gorde zuenaren izena ere badarama.
+
+## Inprimaketa-erregistroa
+«Inprimaketa-erregistroa» aukerak (Ctrl+Alt+R, Ikasgela menuan) esaten du zer inprimatu den, norentzat eta zenbat orri. Inprimagailura egindako bidalketa bakoitza eta gordetzen den `.prn` edo `.ibe` fitxategi bakoitza bakarrik idazten da, baita sortenak, fitxenak eta agindu-lerrokoak ere. Ez dira idazten proba-orrialdeak, ezta kalibraziokoa ere.
+
+1. **Iragazi** daten, inprimagailuaren, ikaslearen, taldearen edo irakasgaiaren arabera. Programak irakurtzen du zenbat ohar eta orri dauden.
+2. **Ikusi guztizkoak** hilabeteka, taldeka eta irakasgaika «Guztizkoak» fitxan (Ctrl+Tab). Gordetako fitxategiek ere zenbatzen dute; laburpenak esaten du orri horietatik zenbat ez ziren inprimatu.
+3. **Berrinprimatu** Sartu teklarekin edo «Berrinprimatu» botoiarekin. Gauza bera ateratzen da zehazki, proiektua aldatu bada ere. Bidali aurretik laburpen bat irakurtzen da eta inprimagailua alda daiteke.
+4. **Ireki proiektua**, lana atera zen hura, «Ireki jatorrizko proiektua» botoiarekin, gorde bazen eta bere lekuan jarraitzen badu.
+5. **Esportatu zerrenda** Excelera edo CSVra. Izenik gabe proposatzen da: ikasleak eta irakasleak kode batekin ateratzen dira, eta bide-izenak eta ikasleen izenak dituzten izenburuak ezkutatzen dira. Berrikusi fitxategia partekatu aurretik.
+
+![Inprimaketa-erregistroa leihoa. Goian, iragazkiak: Aldia, Inprimagailua, Noiztik, Noiz arte, Ikaslea, Taldea eta Irakasgaia. Inprimaketak fitxan, hiru ohar beren datarekin, orduarekin, izenburuarekin, hartzailearekin eta orriekin. Azpian, Berrinprimatu, Ireki jatorrizko proiektua, Esportatu zerrenda eta Hobespenak botoiak, eta orrien laburpena.](manual/capturas/eu/registro.png)
+
+### Zenbat denbora gordetzen den
+Erregistroaren «Hobespenak» atalean aukeratzen da:
+- **Kopia zehatza gordetzea** inprimatzen denarena. Markatuta dago. Hori gabe ezin da erregistrotik berrinprimatu. Kentzeak ez ditu lehendik dauden kopiak ezabatzen.
+- **Aurreko ikasturteetakoa ezabatzea** ikasturte bakoitza hastean, irailaren 1ean. Markatuta dago. Kenduz gero, aukeratu zenbat hilabete gordetzen den.
+- **Zaharra orain ezabatzea**, itxaron gabe.
+
+Zaharra programa irekitzean ezabatzen da, eta egoera-barrak esaten du.
+
 ## Irisgarritasuna menua
 «Itxura» aukerak programaren itxura aldatzen du. Aldaketak berehala ikusten dira; Onartu botoiak gordetzen ditu, Utzi botoiak desegiten ditu eta Leheneratu botoiak hasierakoetara itzultzen du.
 
@@ -547,6 +686,11 @@ Katalanerako, euskararako eta galizierarako itzulpenak jatorrizko hiztunek berri
 | Ctrl+M | Grafiko berria |
 | Ctrl+Maius+M | Figura berria |
 | Ctrl+Alt+M | Grafiko estatistiko berria |
+| Ctrl+Alt+A | Ikasleak |
+| Ctrl+Alt+F | Fitxa berria |
+| Ctrl+Alt+B | Liburutegia |
+| Ctrl+Alt+G | Gorde liburutegian |
+| Ctrl+Alt+R | Inprimaketa-erregistroa |
 | Ctrl+L | Ikusi braille lerroan |
 | F2, Maius+F2 | Berrikuspenaren hurrengo edo aurreko aurkikuntza |
 | Ctrl+H | Banatu hainbat orritan |
@@ -606,6 +750,7 @@ Kalibrazio-orrialdea eta paper mikrokapsulaturako esportazioa Fitxategia menuan 
 |---|---|
 | Ctrl+S | Gorde proiektua |
 | Ctrl+Maius+S | Gorde proiektua honela |
+| Ctrl+Alt+G | Gorde liburutegian |
 | Ctrl+Maius+X | Esportatu azterketa eta grafikoa |
 | Ctrl+Maius+E | Esportatu tintazko kopia |
 | Ctrl+P | Inprimatu azterketa eta grafikoa |
@@ -630,6 +775,7 @@ Leiho nagusiko edizio- eta letra-lasterbideek ere balio dute.
 |---|---|
 | Ctrl+S | Gorde proiektua |
 | Ctrl+Maius+S | Gorde proiektua honela |
+| Ctrl+Alt+G | Gorde liburutegian |
 | Ctrl+Maius+X | Esportatu testua eta marrazkia |
 | Ctrl+Maius+E | Esportatu tintazko kopia |
 | Ctrl+P | Inprimatu testua eta marrazkia |
@@ -642,6 +788,29 @@ Leiho nagusiko edizio- eta letra-lasterbideek ere balio dute.
 | Ctrl+W | Itxi leihoa |
 
 Leiho nagusiko edizio- eta letra-lasterbideek ere balio dute.
+
+### Fitxa baten leihoan
+| Teklak | Ekintza |
+|---|---|
+| Ctrl+S | Gorde fitxa |
+| Ctrl+Maius+S | Gorde fitxa honela |
+| Ctrl+Alt+G | Gorde liburutegian |
+| Sartu ariketen zerrendan | Editatu ariketa |
+| Supr ariketen zerrendan | Ezabatu ariketa |
+| Alt+Gora, Alt+Behera ariketen zerrendan | Igo edo jaitsi ariketa |
+| F5 | Aurrebista |
+| Ctrl+OrriBehera, Ctrl+OrriGora aurrebistan | Hurrengo edo aurreko orrialdea |
+| Ctrl+P | Sortu, inprimatu edo esportatu |
+| Ctrl+W | Itxi leihoa |
+
+### Liburutegian eta inprimaketa-erregistroan
+| Teklak | Ekintza |
+|---|---|
+| Sartu zerrendan | Liburutegian, ireki kopia bat; erregistroan, berrinprimatu |
+| Supr liburutegiaren zerrendan | Ezabatu lana |
+| Ctrl+Tab erregistroan | Aldatu inprimaketen eta guztizkoen artean |
+| F5 | Eguneratu zerrenda |
+| Ctrl+W | Itxi leihoa |
 
 ### Grafiko baten arakatze moduan
 | Teklak | Ekintza |
@@ -711,7 +880,7 @@ Inprimatzeko elkarrizketa-koadroak «Inprimagailuaren eredua» du. Windows-eko i
 
 Grafikoak eta marrazkiak beti orri solteetan doaz. Z tolestura eta koadernoa ez dira inongo eredutan probatu. Esportatutako `.ibe` fitxategiak eta `imprimir` aginduak orri solteak erabiltzen dituzte.
 
-![Inprimatzeko elkarrizketa-koadroa. Goian, laburpena: irakurgarritasuna 70, 2 errorerekin, Everest-D V5 inprimagailua, A4 paper bertikala eta 2 orrialde 2 orritan. Azpian, Berrikusi irakurgarritasuna botoia, Bi aldeetan eta Orrialdeak zenbakitu kontrol-laukiak, Inprimagailuaren eredua (Everest-D V5), Testuaren koadernaketa (Orri solteak) eta Bidaltzeko bidea (.prn fitxategia) zerrendak, Fitxategia eremua eta Bidali eta Utzi botoiak.](manual/capturas/eu/imprimir.png)
+![Inprimatzeko elkarrizketa-koadroa. Goian, laburpena: irakurgarritasuna 70, 2 errorerekin, Everest-D V5 inprimagailua, A4 paper bertikala eta 2 orrialde 2 orritan. Azpian, Berrikusi irakurgarritasuna botoia, Norentzat zerrenda (bat ere ez), Bi aldeetan eta Orrialdeak zenbakitu kontrol-laukiak, Inprimagailuaren eredua (Everest-D V5), Testuaren koadernaketa (Orri solteak) eta Bidaltzeko bidea (.prn fitxategia) zerrendak, erabiltzen ez diren eremuak desaktibatuta, eta Bidali eta Utzi botoiak.](manual/capturas/eu/imprimir.png)
 
 ## Kalibrazioa
 Egin lehen aldian eta papera aldatzen den bakoitzean.
@@ -741,7 +910,7 @@ Neurtu ere ezkerreko ertzetik eta goikotik lehen puntura dagoen distantzia: tint
 - **Puntuak ahulak dira**: igo puntu bakoitzeko kolpeak 2ra edo 3ra. Denbora gehiago behar du eta paper mehea zula dezake.
 
 ## Zerbaitek huts egiten badu
-Programak azaltzen du zer gertatu den eta zer egin daitekeen. Xehetasun teknikoak `%APPDATA%\ImaBraille\registro.txt` fitxategian geratzen dira; fitxategi- eta karpeta-izenak izan ditzake. Aukerak `configuracion.json` fitxategian daude, karpeta berean: programa itxita dagoela ezabatzen bada, hasierakoak itzultzen dira.
+Programak azaltzen du zer gertatu den eta zer egin daitekeen. Xehetasun teknikoak `%APPDATA%\ImaBraille\registro.txt` fitxategian geratzen dira; fitxategi- eta karpeta-izenak izan ditzake. Ez da inprimaketa-erregistroa. Aukerak `configuracion.json` fitxategian daude, karpeta berean: programa itxita dagoela ezabatzen bada, hasierakoak itzultzen dira.
 
 ## Agindu-lerrotik
 Programaren karpetan (aginduak eta haien aukerak gaztelaniaz daude):
@@ -804,3 +973,11 @@ Programak lau hizkuntzetan erabiltzen dituen terminoak. Euskarazko eta galiziera
 | abrir / guardar | obrir / desar | ireki / gorde | abrir / gardar |
 | deshacer / rehacer | desfer / refer | desegin / berregin | desfacer / refacer |
 | exportar / imprimir | exportar / imprimir | esportatu / inprimatu | exportar / imprimir |
+| alumno | alumne | ikaslea | alumno |
+| ficha | fitxa | fitxa | ficha |
+| ejercicio | exercici | ariketa | exercicio |
+| solucionario | solucionari | erantzunak | solucionario |
+| pauta | pauta | txantiloia | pauta |
+| variante | variant | aldaera | variante |
+| biblioteca | biblioteca | liburutegia | biblioteca |
+| registro de impresiones | registre d'impressions | inprimaketa-erregistroa | rexistro de impresións |

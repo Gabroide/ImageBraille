@@ -21,10 +21,14 @@ from .lectura import leer_campo, mismo_punto, nombre_citado
 
 @dataclass(frozen=True)
 class DatosElemento:
-    """Forma de definirlo y el texto de sus campos; los que faltan, por defecto."""
+    """Forma de definirlo y el texto de sus campos; los que faltan, por defecto.
+
+    Si está `oculto`, no se dibuja en la versión del alumno de una ficha.
+    """
 
     forma: str
     campos: dict[str, str] = field(default_factory=dict)
+    oculto: bool = False
 
     def __post_init__(self) -> None:
         if self.forma not in FORMAS:

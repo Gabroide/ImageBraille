@@ -251,7 +251,7 @@ class TrabajoDocumento:
             return
         destino = self._ventana.salida.exportar_paginas(
             self._ventana, _("Exportar documento"), Path(estado.nombre).stem, resultado.paginas,
-            estado.pagina, FORMATOS_IMAGEN, self.revisar_peor)
+            estado.pagina, FORMATOS_IMAGEN, self.revisar_peor, self._ventana.archivo.ruta)
         if destino is not None:
             self._ventana.avisar(
                 _("Exportado a {archivo}. Páginas: {n}.").format(
@@ -278,6 +278,6 @@ class TrabajoDocumento:
         if resultado is not None and self._ventana.salida.imprimir_paginas(
             self._ventana, Path(estado.nombre).stem, [resultado.paginas], estado.pagina,
             list(resultado.avisos), self._ventana.salida.legibilidad(resultado.paginas),
-            self.revisar_peor
+            self.revisar_peor, proyecto=self._ventana.archivo.ruta
         ):
             self._ventana.avisar(_("Documento enviado."))

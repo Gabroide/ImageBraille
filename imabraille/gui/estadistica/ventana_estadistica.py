@@ -9,6 +9,7 @@ import wx
 from imabraille.gui.dialogos_archivo import mostrar_error
 from imabraille.gui.ventana_dibujo import VentanaDibujo
 from imabraille.i18n import _, traducir
+from imabraille.nucleo.biblioteca.entrada import Entrada
 from imabraille.nucleo.documento_braille import PaginaBraille
 from imabraille.nucleo.estadistica.entrada import describir_datos
 from imabraille.nucleo.estadistica.estado import (
@@ -47,7 +48,10 @@ class VentanaEstadistica(VentanaDibujo):
             replace(self._grafico.dibujo, malla=malla), estado.tabla, con_tabla=estado.con_tabla)
 
 
-def abrir_grafico(principal: "Ventana", estado: EstadoEstadistica, ruta: Path) -> None:
+def abrir_grafico(
+    principal: "Ventana", estado: EstadoEstadistica, ruta: Path | None,
+    entrada: Entrada | None = None,
+) -> None:
     """Dibuja un gráfico guardado y lo muestra en su ventana."""
     try:
         with wx.BusyCursor():
@@ -55,4 +59,4 @@ def abrir_grafico(principal: "Ventana", estado: EstadoEstadistica, ruta: Path) -
     except ValueError as error:
         mostrar_error(principal, _("No se puede abrir el gráfico"), error)
         return
-    VentanaEstadistica(principal, terminado, ruta).mostrar()
+    VentanaEstadistica(principal, terminado, ruta).mostrar(entrada=entrada)

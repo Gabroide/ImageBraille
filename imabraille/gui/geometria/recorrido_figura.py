@@ -108,7 +108,11 @@ class RecorridoFigura:
     # Elementos.
     def textos(self) -> list[str]:
         """Una línea por elemento."""
-        return textos_elementos(self._construidos, self.formulas, interfaz())
+        return [
+            _("{elemento}; oculto en la versión del alumno").format(elemento=texto)
+            if datos.oculto else texto
+            for texto, datos in zip(
+                textos_elementos(self._construidos, self.formulas, interfaz()), self.elementos)]
 
     def nombre(self, indice: int) -> str:
         """«Triángulo ABC»."""

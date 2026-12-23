@@ -25,10 +25,14 @@ CON_LIMITES = (TipoRegion.BAJO, TipoRegion.ENTRE)  # en las demás son opcionale
 
 @dataclass(frozen=True)
 class DatosFuncion:
-    """Tramos de una función y su estilo de línea. Su letra depende de su lugar en la gráfica."""
+    """Tramos de una función y su estilo de línea. Su letra depende de su lugar en la gráfica.
+
+    Si está `oculta`, no se dibuja en la versión del alumno de una ficha.
+    """
 
     tramos: tuple[DatosTramo, ...]
     estilo: Estilo = Estilo.CONTINUA
+    oculta: bool = False
 
     @property
     def a_trozos(self) -> bool:

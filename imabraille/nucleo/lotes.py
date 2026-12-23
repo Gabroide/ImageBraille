@@ -3,22 +3,20 @@
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from itertools import count
 from pathlib import Path
-from time import perf_counter
 
 from imabraille.i18n import CASTELLANO, MN_, M_, Contenido, unir
+from imabraille.impresion.anotacion import registrar
 from imabraille.impresion.exportadores import Formato, exportar
 from imabraille.impresion.microcapsulado import OpcionesMicrocapsulado, generar_microcapsulado
 from imabraille.impresion.tinta_pdf import OpcionesTinta, avisos_tinta
 from imabraille.nucleo.ajustes_microcapsulado import AjustesMicrocapsulado
 from imabraille.nucleo.ajustes_tinta import AjustesTinta
 from imabraille.nucleo.braille.tablas import Tabla
-from imabraille.nucleo.braille.traductor import ErrorTraduccion
-from imabraille.nucleo.cancelacion import Cancelado, Comprobar, comprobar_bandera
+from imabraille.nucleo.cancelacion import Comprobar
 from imabraille.nucleo.conversion_documento import ConversorDocumento, EstadoDocumento
 from imabraille.nucleo.documento_braille import PaginaBraille, PaginaGrafica
-from imabraille.nucleo.errores import anotar, explicar_archivo
+from imabraille.nucleo.errores import explicar_archivo
 from imabraille.nucleo.filtros import PREAJUSTES
 from imabraille.nucleo.imagen import EXTENSIONES_IMAGEN, codificar_png
 from imabraille.nucleo.importacion.geogebra import EXTENSION_GEOGEBRA, importar_geogebra
@@ -30,6 +28,7 @@ from imabraille.nucleo.legibilidad.perfiles import PERFIL_PREDETERMINADO, PERFIL
 from imabraille.nucleo.legibilidad.resumen import resumir
 from imabraille.nucleo.pagina import Pagina
 from imabraille.nucleo.proceso import Proceso
+from imabraille.nucleo.recorrido_lote import guardar_nuevo, recorrer
 from imabraille.nucleo.rotulos.leyenda import paginas_con_leyenda
 
 ADMITIDAS = (*EXTENSIONES_IMAGEN, *EXTENSIONES_VECTORIALES, EXTENSION_GEOGEBRA, *EXTENSIONES)
@@ -99,21 +98,11 @@ def ejecutar(
         raise ErrorLote(M_(
             "No se puede usar la carpeta de salida «{ruta}». {causa}",
             ruta=lote.salida, causa=explicar_archivo(error))) from error
-    inicio, comprobar = perf_counter(), comprobar_bandera(cancelado)
-    resultados: list[ResultadoArchivo] = []
-    total = len(lote.archivos)
-    for numero, origen in enumerate(lote.archivos, 1):
-        avisar(Avance(numero, total, origen))
-        try:
-            resultado = _convertir_archivo(origen, lote, comprobar)
-        except Cancelado:
-            break
-        resultados.append(resultado)
-        avisar(Avance(numero, total, origen, resultado))
-    informe = InformeLote(
-        tuple(resultados), lote.archivos[len(resultados):], perf_counter() - inicio)
+    informe = recorrer(
+        lote.archivos, lambda origen, comprobar: _convertir_archivo(origen, lote, comprobar),
+        avisar, cancelado)
     try:
-        ruta = _guardar(
+        ruta = guardar_nuevo(
             lote.salida, NOMBRE_INFORME, ".txt", informe.texto().en(idioma).encode("utf-8"))
     except OSError as error:
         return replace(informe, error_informe=explicar_archivo(error))
@@ -121,38 +110,26 @@ def ejecutar(
 
 
 def _convertir_archivo(origen: Path, lote: Lote, comprobar: Comprobar) -> ResultadoArchivo:
-    """Convierte y guarda un archivo; los errores quedan en el resultado. Lanza `Cancelado`."""
-    inicio, opciones = perf_counter(), lote.opciones
-    try:
-        comprobar()
-        extension = origen.suffix.lower()
-        convertir = _documento if extension in EXTENSIONES else _imagen
-        if extension == EXTENSION_GEOGEBRA:
-            convertir = _geogebra
-        paginas, avisos = convertir(origen, opciones, comprobar)
-        datos, propios = _escribir(paginas, opciones)
-        avisos += propios
-        legibilidad = resumir(paginas, PERFILES[opciones.perfil])
-        comprobar()
-        salida = _guardar(lote.salida, origen.stem, opciones.formato.extension, datos)
-    except Cancelado:
-        raise
-    except OSError as error:
-        mensaje = explicar_archivo(error)
-    except (ErrorTraduccion, ValueError) as error:
-        mensaje = str(error)
-    except Exception as error:  # noqa: BLE001 - un archivo no debe parar los demás
-        anotar(f"Error no previsto al convertir «{origen}»", error)
-        mensaje = M_("Error inesperado. Los detalles están en el registro del programa.")
-    else:
-        # Sin las imágenes originales: las de todo el lote ocuparían mucha memoria.
-        paginas = tuple(
-            replace(h, imagen=b"") if isinstance(h, PaginaGrafica) else h for h in paginas)
-        return ResultadoArchivo(
-            origen, perf_counter() - inicio, salida, paginas, avisos, legibilidad=legibilidad)
-    # El informe ya da la ruta; en los anuncios, entera sería muy larga de oír.
-    mensaje = unir((mensaje,)).sustituir(str(origen), origen.name)
-    return ResultadoArchivo(origen, perf_counter() - inicio, error=mensaje)
+    """Convierte y guarda un archivo. Lanza `Cancelado` o el error que haya."""
+    opciones, extension = lote.opciones, origen.suffix.lower()
+    convertir = _documento if extension in EXTENSIONES else _imagen
+    if extension == EXTENSION_GEOGEBRA:
+        convertir = _geogebra
+    paginas, avisos = convertir(origen, opciones, comprobar)
+    datos, propios = _escribir(paginas, opciones)
+    legibilidad = resumir(paginas, PERFILES[opciones.perfil])
+    comprobar()
+    salida = guardar_nuevo(lote.salida, origen.stem, opciones.formato.extension, datos)
+    # Sin las imágenes originales: las de todo el lote ocuparían mucha memoria.
+    paginas = tuple(
+        replace(h, imagen=b"") if isinstance(h, PaginaGrafica) else h for h in paginas)
+    resultado = ResultadoArchivo(
+        origen, 0, salida, paginas, avisos + propios, legibilidad=legibilidad)
+    if opciones.formato is Formato.IBE:
+        aviso = registrar([datos], resultado.procedencia, opciones.pagina.modelo)
+        if aviso is not None:
+            return replace(resultado, avisos=(*resultado.avisos, aviso))
+    return resultado
 
 
 def _escribir(
@@ -215,20 +192,3 @@ def _documento(
     if not resultado.paginas:
         raise ValueError(unir((M_("No tiene nada que convertir."), *resultado.avisos)))
     return resultado.paginas, resultado.avisos
-
-
-def _guardar(carpeta: Path, nombre: str, extension: str, datos: bytes) -> Path:
-    """Escribe un archivo nuevo. Si el nombre existe, añade « (2)», « (3)»… (OSError)."""
-    for numero in count(1):
-        ruta = carpeta / f"{nombre}{f' ({numero})' if numero > 1 else ''}{extension}"
-        try:
-            archivo = ruta.open("xb")
-        except FileExistsError:
-            continue
-        try:
-            with archivo:
-                archivo.write(datos)
-        except OSError:
-            ruta.unlink(missing_ok=True)
-            raise
-        return ruta

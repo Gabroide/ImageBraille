@@ -131,7 +131,7 @@ def test_imagen_danada(tmp_path: Path) -> None:
 
 def test_version_futura_y_sin_version(tmp_path: Path) -> None:
     ruta = tmp_path / "p.imabraille"
-    _reescribir(ruta, {"version": 14, "cosas": "nuevas"})
+    _reescribir(ruta, {"version": 99, "cosas": "nuevas"})
     with pytest.raises(ProyectoNoValido, match="más nueva"):
         abrir_proyecto(ruta)
     for contenido in ({}, [], {"version": "1"}, {"version": True}, {"version": 0}):

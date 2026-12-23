@@ -5,8 +5,10 @@ from dataclasses import replace
 
 import wx
 
+from imabraille.gui.aula.selector import SelectorDestinatario
 from imabraille.gui.voz import Aviso
 from imabraille.i18n import _, traducir
+from imabraille.nucleo.aula.destinatario import Destinatario
 from imabraille.nucleo.braille.numeracion import ANCHO_MINIMO_NUMERADA, numerar
 from imabraille.nucleo.caras import Reparto, hay_texto, repartir
 from imabraille.nucleo.configuracion import OpcionesImpresion
@@ -41,7 +43,7 @@ class ControlesCaras:
             padre, caja, _("Numerar pá&ginas"), opciones.numerar, texto and ancha)
         self.aviso = Aviso(padre)
         caja.Add(self.aviso, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.reparto = self._repartir()
+        self._repartir()
         self.aviso.SetLabelText(traducir(self.reparto.resumen()))
 
     def _casilla(
@@ -54,17 +56,26 @@ class ControlesCaras:
         caja.Add(casilla, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         return casilla
 
-    def _repartir(self) -> Reparto:
+    def _repartir(self) -> None:
+        """Pone `reparto`, el de todo, y `repartos`, el de cada documento por separado."""
         documentos = self._documentos
         if self.numerar.GetValue():
             ancho, alto = self._pagina.caracteres_por_linea, self._pagina.lineas_por_pagina
             documentos = [numerar(paginas, ancho, alto) for paginas in documentos]
-        return repartir(documentos, self.doble.GetValue())
+        self.reparto = repartir(documentos, self.doble.GetValue())
+        self.repartos = [repartir([paginas], self.doble.GetValue()) for paginas in documentos]
 
     def _cambiar(self, _evento: wx.CommandEvent) -> None:
-        self.reparto = self._repartir()
+        self._repartir()
         self.aviso.avisar(self.reparto.resumen())
         self._al_cambiar()
+
+    def poner_documentos(self, documentos: Sequence[Sequence[PaginaBraille]]) -> None:
+        """Reparte otras páginas, con las mismas casillas."""
+        if documentos is not self._documentos:
+            self._documentos = documentos
+            self._repartir()
+            self.aviso.avisar(self.reparto.resumen())
 
     def recordar(self, opciones: OpcionesImpresion) -> OpcionesImpresion:
         """Opciones con lo elegido; una casilla desactivada conserva su valor anterior."""
@@ -75,16 +86,16 @@ class ControlesCaras:
 
 
 class DialogoExportar(wx.Dialog):
-    """Legibilidad de los gráficos, si los hay, y caras del texto, si `con_caras`.
+    """Legibilidad de los gráficos, si los hay, para quién es y caras del texto, si `con_caras`.
 
-    Al aceptar, `controles` tiene el reparto. Termina con `ID_REVISAR` si se quieren ver los
+    Al aceptar, `reparto` tiene las páginas. Termina con `ID_REVISAR` si se quieren ver los
     hallazgos en vez de exportar.
     """
 
     def __init__(
         self, padre: wx.Window, paginas: Sequence[PaginaBraille], pagina: Pagina,
         opciones: OpcionesImpresion, con_caras: bool, legibilidad: Legibilidad | None,
-        con_revisar: bool,
+        con_revisar: bool, destinatarios: Sequence[Destinatario],
     ) -> None:
         super().__init__(padre, title=_("Opciones de la exportación"))
         caja = wx.BoxSizer(wx.VERTICAL)
@@ -96,8 +107,10 @@ class DialogoExportar(wx.Dialog):
             caja.Add(self.resumen, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
             if con_revisar:
                 boton_revisar(self, caja, self.EndModal)
-        if con_caras:
-            self.controles = ControlesCaras(self, caja, [paginas], pagina, opciones, self.Layout)
+        self.para = SelectorDestinatario(
+            self, caja, destinatarios, [paginas], pagina, legibilidad, self._al_elegir)
+        self.controles = ControlesCaras(
+            self, caja, [paginas], pagina, opciones, self.Layout) if con_caras else None
         botones = wx.StdDialogButtonSizer()
         aceptar = wx.Button(self, wx.ID_OK, _("Aceptar"))
         botones.AddButton(aceptar)
@@ -107,4 +120,21 @@ class DialogoExportar(wx.Dialog):
         aceptar.SetDefault()
         self.SetSizerAndFit(caja)
         self.CentreOnParent()
-        (self.controles.doble if legibilidad is None else self.resumen).SetFocus()
+        if legibilidad is not None:
+            self.resumen.SetFocus()
+        else:
+            (self.para.lista if destinatarios else self.controles.doble).SetFocus()
+
+    @property
+    def reparto(self) -> Reparto:
+        """Las páginas del destinatario, repartidas en hojas."""
+        if self.controles is None:
+            return repartir(self.para.documentos, doble_cara=False)
+        return self.controles.reparto
+
+    def _al_elegir(self) -> None:
+        if self.para.legibilidad is not None:
+            self.resumen.ChangeValue(f"{traducir(self.para.legibilidad.texto())}.")
+        if self.controles is not None:
+            self.controles.poner_documentos(self.para.documentos)
+        self.Layout()

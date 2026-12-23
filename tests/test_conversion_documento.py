@@ -12,7 +12,7 @@ import pytest
 from docx import Document as DocumentoWord
 
 from imabraille.__main__ import main
-from imabraille.gui.dialogo_imprimir import canales_de_trabajos
+from imabraille.gui.envio import canales_de_trabajos
 from imabraille.gui.resumen_impresion import texto_resumen
 from imabraille.gui.panel_documento import filas_documento
 from imabraille.impresion.canales import CanalArchivo, CanalTCP

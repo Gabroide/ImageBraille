@@ -63,6 +63,15 @@ def confirmar_perder_edicion(padre: wx.Window, edicion: CapaEdicion) -> bool:
         _("Confirmar"), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING, padre) == wx.YES
 
 
+def preguntar_guardar(padre: wx.Window, pregunta: str) -> int:
+    """`wx.ID_YES` para guardar los cambios, `wx.ID_NO` para perderlos o `wx.ID_CANCEL`."""
+    with wx.MessageDialog(
+        padre, pregunta, _("Cambios sin guardar"), wx.YES_NO | wx.CANCEL | wx.ICON_WARNING,
+    ) as dialogo:
+        dialogo.SetYesNoCancelLabels(_("&Guardar"), _("&No guardar"), _("&Cancelar"))
+        return dialogo.ShowModal()
+
+
 def mostrar_error(padre: wx.Window, titulo: str, error: Exception) -> None:
     """Mensaje con la causa del error y qué hacer."""
     texto = explicar_archivo(error) if isinstance(error, OSError) else error

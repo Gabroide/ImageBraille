@@ -28,27 +28,35 @@ def redactar_figura(
 ) -> tuple[Seccion, ...]:
     """Un apartado por elemento y, detrás, claves, rellenos, símbolos y escala."""
     elementos = dibujo.figura.elementos
-    nombres = nombrar_todos(elementos, idioma)
-    secciones = [
-        Seccion(nombre[0].upper() + nombre[1:], _elemento(e, dibujo.figura.ejes, idioma))
-        for e, nombre in zip(elementos, nombres)]
-    rellenos = tuple(
-        texto(
-            "relleno", idioma, trama=texto_funciones(NOMBRES_TRAMA[e.trama], idioma), region=nombre)
-        for e, nombre in zip(elementos, nombres)
-        if isinstance(e, Poligono | Circular | Elipse) and e.trama)
+    secciones = [*redactar_elementos(dibujo, idioma)]
     secciones += [
         Seccion(texto(clave, idioma), frases)
         for clave, frases in (
-            ("claves", _claves(dibujo, idioma)), ("rellenos", rellenos),
+            ("claves", _claves(dibujo, idioma)), ("rellenos", _rellenos(dibujo, idioma)),
             ("simbolos", _simbolos(elementos, idioma)), ("escala", _escala(dibujo, idioma)))
         if frases]
     return tuple(secciones)
 
 
+def redactar_elementos(dibujo: FiguraTactil, idioma: Contenido) -> tuple[Seccion, ...]:
+    """Las propiedades de cada elemento, sin nada de cómo se lee el dibujo."""
+    elementos = dibujo.figura.elementos
+    return tuple(
+        Seccion(nombre[0].upper() + nombre[1:], _elemento(e, dibujo.figura.ejes, idioma))
+        for e, nombre in zip(elementos, nombrar_todos(elementos, idioma)))
+
+
 def redactar_encima(dibujo: FiguraTactil, idioma: Contenido) -> tuple[Seccion, ...]:
     """Como `redactar_figura`, para la geometría de una gráfica, que ya explica su escala."""
     return redactar_figura(dibujo, idioma)[:-1]
+
+
+def frases_lectura(
+    dibujo: FiguraTactil, idioma: Contenido, con_escala: bool = True
+) -> tuple[str, ...]:
+    """Claves, rellenos y escala: lo necesario para leer el dibujo, sin las propiedades."""
+    escala = _escala(dibujo, idioma)[1:] if con_escala else ()  # la primera dice su página
+    return (*_claves(dibujo, idioma), *_rellenos(dibujo, idioma), *escala)
 
 
 def componer_figura(dibujo: FiguraTactil, tabla: Tabla, titulo: str = "") -> list[PaginaBraille]:
@@ -145,6 +153,15 @@ def _claves(dibujo: FiguraTactil, idioma: Contenido) -> tuple[str, ...]:
     en_orden = sorted(dibujo.claves, key=lambda c: (c.fila, c.columna))
     nombres = enumerar([f"{que[c.que]} {c.nombre}" for c in en_orden], idioma)
     return (texto("rombos", idioma, claves=nombres),)
+
+
+def _rellenos(dibujo: FiguraTactil, idioma: Contenido) -> tuple[str, ...]:
+    elementos = dibujo.figura.elementos
+    return tuple(
+        texto(
+            "relleno", idioma, trama=texto_funciones(NOMBRES_TRAMA[e.trama], idioma), region=nombre)
+        for e, nombre in zip(elementos, nombrar_todos(elementos, idioma))
+        if isinstance(e, Poligono | Circular | Elipse) and e.trama)
 
 
 def _simbolos(elementos: tuple[Elemento, ...], idioma: Contenido) -> tuple[str, ...]:

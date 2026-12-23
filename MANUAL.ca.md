@@ -436,7 +436,7 @@ Si la línia no mostra els punts, tria a NVDA una taula de sortida que admeti el
 |---|---|
 | Espanyol | Grau 1, lletra a lletra. És la predeterminada i la més fiable en els dos sentits |
 | Espanyol contret | Estenografia. De braille a text és poc fiable: revisa el resultat, sobretot els nombres |
-| Català | Textos en català. Alguns signes que no són catalans, com «á», «ñ», «º» o «#», surten com a codis. De braille a text, revisa el punt, l'interrogant final i la «l·l» |
+| Català | Textos en català. Alguns signes que no són catalans, com «á», «ñ», «º» o «#», surten com a codis: escriu «3r» i no «3.º». De braille a text, revisa el punt, l'interrogant final i la «l·l» |
 | Basc | Textos en basc. Avui fa servir el mateix braille que l'espanyol de grau 1 |
 | Gallec | Textos en gallec. Avui fa servir el mateix braille que l'espanyol de grau 1 |
 
@@ -503,6 +503,145 @@ L'elecció es recorda. Els formats `.brf` i `.bra`, la còpia en tinta i la lín
 
 Abans de fer servir la doble cara en un treball llarg, prova amb poques pàgines: encara no s'ha comprovat en paper.
 
+## Menú Aula: alumnat i grups
+«Alumnat» (Ctrl+Alt+A) desa els grups i els seus alumnes en aquest ordinador, per preparar el material de cadascun sense triar cada vegada la seva taula braille. És opcional: sense alumnat, la resta del programa funciona igual.
+
+1. Prem «Afegeix un grup» i escriu el nom i, si vols, el curs i l'assignatura.
+2. Prem «Afegeix un alumne» i escriu el nom o un àlies. Tria el grup, la taula braille i el perfil de lector: vegeu «Perfil de lector».
+3. Les notes són opcionals i breus. No hi escriguis dades de salut ni de contacte.
+
+Els grups no s'esborren: «Arxiva el grup» els treu de les llistes i «Recupera el grup» els torna. En un mateix grup no hi pot haver dos noms iguals: afegeix una inicial o fes servir un àlies.
+
+Quan hi ha alumnat, els diàlegs d'imprimir i d'exportar tenen la llista «Per a:».
+- **Un alumne**: el text es tradueix amb la seva taula i la llegibilitat es mesura amb el seu perfil. Si canvia el nombre de pàgines, el programa ho diu. El braille obert d'un fitxer o canviat a mà no es toca.
+- **Un grup**: no canvia res a les pàgines; només queda anotat al registre.
+
+![Diàleg Alumnat. L'arbre de grups i alumnes té el grup 3r B, 3r ESO, Matemàtiques, amb Alias 1, Alias 2 i Alias 3, cadascun amb el seu braille i el seu perfil. Hi ha els botons Afegeix un grup, Afegeix un alumne, Edita, Arxiva el grup, Esborra l'alumne, Exporta les seves dades i Tanca.](manual/capturas/ca/alumnado.png)
+
+### Dades de l'alumnat: què es desa, on i com s'esborra
+Aquesta secció descriu el que fa el programa, perquè el centre ho tingui en compte al seu registre d'activitats de tractament. No és un consell legal: consulta qui porti la protecció de dades al teu centre.
+
+| Què es desa | On |
+|---|---|
+| Nom o àlies, grup, taula braille, perfil de lector i notes de cada alumne | `aula.sqlite`, a `%APPDATA%\ImaBraille` |
+| Registre d'impressions: data, usuari de Windows, destinatari, títol i camí del treball, impressora, fulls, còpies, punts i llegibilitat | El mateix `aula.sqlite` |
+| Còpia exacta del que s'ha imprès, que en una fitxa porta el nom de l'alumne | Carpeta `registro`, a `%APPDATA%\ImaBraille` |
+
+- **Tot queda en aquest ordinador**, al compte de Windows de qui el fa servir. El programa no ho envia enlloc ni ho posa a la biblioteca compartida. Els fitxers no van xifrats: els protegeixen la contrasenya i els permisos de Windows.
+- **Pots fer servir àlies** en lloc de noms. És el més prudent si altres persones fan servir el mateix compte.
+- **Veure les dades d'un alumne**: «Exporta les seves dades» les desa en un fitxer `.json`, que es llegeix amb el Bloc de notes.
+- **Esborrar un alumne**: «Esborra l'alumne» treu les seves dades, les seves anotacions del registre i les seves còpies exactes. Abans diu quantes són. No es pot desfer.
+- **Esborrar el que és antic**: el registre es buida sol en començar cada curs: vegeu «Registre d'impressions».
+
+El programa no pot esborrar el que hagis desat fora d'aquesta carpeta: les fitxes exportades, que porten el nom al fitxer, les dades exportades, les llistes del registre amb noms, les còpies de seguretat i els fulls impresos. `registro.txt`, el fitxer d'errors, pot contenir noms de fitxers: també es pot esborrar.
+
+## Fitxes d'exercicis
+«Nova fitxa» (Ctrl+Alt+F, al menú Aula) obre un editor per fer un full d'exercicis, imprimir-lo per a un alumne o un grup i treure'n el solucionari. «Obrir fitxa» n'obre una de desada.
+
+1. **Escriu la capçalera**: títol, assignatura, curs i data. Tria el paper i la taula braille que es farà servir si la fitxa no és per a un alumne.
+2. **Afegeix exercicis** amb «Afegeix». Cadascun té el seu enunciat i, si vols, un material o una pauta, línies en blanc per a la resposta i una solució escrita, que només surt al solucionari.
+3. **Ordena'ls** amb Alt+fletxa amunt i Alt+fletxa avall. Retorn edita l'exercici triat i Supr l'elimina.
+4. **Revisa la fitxa** amb F5: la previsualització mostra les pàgines de cada versió. Ctrl+AvPàg i Ctrl+RePàg passen de l'una a l'altra.
+5. **Desa-la** amb Ctrl+S, en un fitxer `.imaficha`. Porta a dins una còpia dels projectes que fa servir i mai el nom d'un alumne.
+6. **Genera les còpies** amb Ctrl+P: vegeu «Generar les fitxes d'un grup».
+
+El material pot ser un projecte desat, un de la biblioteca, o una gràfica, una figura o un gràfic estadístic que es crea en aquell moment. Cada gràfic va a la seva pàgina, després del seu enunciat, amb el número de l'exercici en una cantonada. En paper microcapsulat, l'enunciat i el gràfic comparteixen pàgina si hi caben.
+
+La pàgina de l'enunciat diu només el necessari per llegir el dibuix: l'escala, les línies i les claus. L'estudi d'una funció i les mesures d'una figura van al solucionari, per no donar la resposta.
+
+![Editor de fitxes. A dalt, la capçalera: títol Funcions quadràtiques, assignatura Matemàtiques, curs 3r ESO, data, taula braille i paper. A sota, la llista amb dos exercicis: el primer, amb eixos buits i 2 línies de resposta; el segon, amb 3 línies de resposta. Després, els botons Afegeix, Edita, Eliminar, Puja, Baixa, Previsualització i Genera.](manual/capturas/ca/ficha.png)
+
+### Pautes i parts ocultes
+A «Es treballa amb» es tria una pauta en blanc en lloc d'un material:
+
+| Pauta | Què porta |
+|---|---|
+| Eixos buits | Els eixos amb les seves marques, amb l'interval que s'escrigui, per dibuixar-hi a sobre |
+| Quadrícula de punts | Un punt cada 4 punts de la malla (8 mm a 2,0 mm), amb eixos o sense |
+| Punts per unir | Els punts que s'escriguin, un per línia (`2; 3`). A 2,5 mm porten el número al costat; a altres distàncies, l'enunciat en dona la llista en ordre. Les línies que els uneixen només surten al solucionari |
+
+Per donar un dibuix incomplet, oculta'n una part a l'alumne. En una gràfica, al pas «Funcions», fes servir «Oculta o mostra a l'alumne». En una figura, marca «Ocult a la versió de l'alumne de les fitxes» en afegir o editar l'element. El que és ocult no es dibuixa a la fitxa de l'alumne i sí al solucionari, amb un altre estil de línia si en queda cap de lliure. Fora de les fitxes es dibuixa com tota la resta.
+
+### Variants: dades diferents per a cada alumne
+Els exercicis amb una gràfica o una figura poden portar dades que canvien d'un alumne a un altre.
+
+1. Amb el material ja triat, prem «Variants».
+2. Afegeix una dada: el nom, per exemple `a`, i des de quin valor, fins a quin i amb quin pas; o una llista de valors separats per punt i coma. Marca «Que no pugui ser 0» si cal.
+3. Canvia els camps del projecte on va aquesta dada: escriu `{a}` en lloc del nombre. També pots escriure `{a}` a l'enunciat i a la solució.
+4. Si és una gràfica, pots demanar que el discriminant sigui més gran que 0 o que les arrels siguin enteres.
+5. Prem «Prova» per veure'n un exemple.
+
+Els mateixos alumnes reben sempre les mateixes dades de la mateixa fitxa, així que la pots tornar a imprimir. Si canvies l'ordre dels exercicis, canvien les dades. Dos alumnes poden coincidir per atzar. Cada solucionari porta les dades del seu alumne i l'estudi o les mesures ja calculats. No es poden fer servir variants si el projecte té punts editats a mà.
+
+### Generar les fitxes d'un grup
+1. A l'editor, prem Ctrl+P i tria a «Per a:» un alumne, un grup o cap.
+2. Tria la versió: la de l'alumne, el solucionari o totes dues. Amb totes dues surten abans totes les fitxes i després tots els solucionaris.
+3. Prem «Prepara i compta els fulls». El programa fa una còpia per a cada alumne, amb el seu nom, la seva taula i el seu perfil, i diu quants fulls són. Si una còpia falla, ho diu i segueix amb les altres.
+4. Prem «Imprimeix-ho tot», o tria format i carpeta i prem «Exporta a la carpeta»: es desa un fitxer per còpia, amb el nom de l'alumne.
+
+Per a una còpia en tinta, tria el format `.pdf`. Les fitxes encara no s'han comprovat en paper: imprimeix-ne una abans de fer les de tot un grup.
+
+## Biblioteca del centre
+La biblioteca és una carpeta amb treballs que comparteixen diversos docents. Pot ser en aquest ordinador o a la xarxa del centre. No cal cap servidor ni cap altre programa.
+
+### Preparar la carpeta compartida
+1. Demana a qui administri la xarxa una carpeta compartida, per exemple `\\servidor\braille\biblioteca`. Qui hagi de desar treballs necessita permís per llegir, crear, canviar i esborrar; qui només els hagi de consultar, permís de lectura.
+2. A cada ordinador, obre «Preferències de la biblioteca», al menú Aula. Escriu el camí de la carpeta o tria-la amb «Examina».
+3. Prem «Prova l'accés». El programa diu si la carpeta es pot llegir i escriure, i quantes entrades té.
+4. Escriu el teu nom com vols que el vegin els altres docents, i accepta.
+
+- **Fes servir la mateixa carpeta a tots els ordinadors** i no canviïs a mà el que hi ha a dins.
+- **Amb permís de només lectura** es pot cercar, obrir i imprimir, però no desar ni esborrar.
+- **El camí no pot ser gaire llarg**: si no hi cap, el programa ho diu.
+- **Fes còpies de seguretat** de la carpeta, com de qualsevol altra del centre.
+- **Si la xarxa es talla** amb la finestra oberta, se segueix cercant a l'última llista llegida, però no es poden obrir els treballs.
+
+### Desar un treball
+Ctrl+Alt+G desa a la biblioteca el treball de la finestra on siguis: imatge, document, gràfica, figura, gràfic estadístic o fitxa. El títol, la taula i la llegibilitat ja venen posats. Afegeix-hi descripció, assignatura, curs, tema i etiquetes: serveixen per trobar-lo després.
+
+Desar no canvia mai el que ja hi havia: si el treball va sortir de la biblioteca amb «Duplica i edita», es tria entre una versió nova i un treball a part. La llista mostra només l'última versió.
+
+D'una fitxa es desa la plantilla, sense alumnes. Però **els altres docents llegeixen el que tu escrius**: no posis noms d'alumnes als títols, les descripcions, les etiquetes ni els enunciats. El mateix val per a les imatges i els documents.
+
+### Cercar i fer servir un treball
+«Biblioteca» (Ctrl+Alt+B) obre la finestra de cerca. Escriu a «Cerca»: tant és amb accents o sense i n'hi ha prou amb el principi de cada paraula. També pots filtrar per assignatura, curs, tema, etiqueta, idioma i perfil. El programa diu quants resultats hi ha.
+
+| Ordre | Què fa |
+|---|---|
+| Obre una còpia (Retorn) | Obre una còpia. Canviar-la no canvia la biblioteca |
+| Usa en una fitxa | Posa el treball com a material d'un exercici, en una fitxa nova o en una d'oberta |
+| Imprimeix | L'imprimeix sense obrir-lo |
+| Duplica i edita | Obre una còpia que, en desar-la amb Ctrl+Alt+G, pot ser la versió següent |
+| Esborra (Supr) | El treu per a tot el centre, després de confirmar-ho. Si el va desar una altra persona, avisa |
+
+El que s'esborra passa a la carpeta `_papelera` de la biblioteca, amb les seves versions anteriors, i s'elimina al cap de 30 dies. El programa no té cap ordre per recuperar-ho: avisa abans qui administri la carpeta.
+
+La llista es posa al dia cada minut; amb F5, a l'instant.
+
+![Finestra Biblioteca. A dalt, el camp Cerca i les llistes Assignatura, Curs, Tema, Etiqueta, Idioma, Perfil de lector i Ordre. Al mig, els resultats: tres treballs, cadascun amb el títol, l'assignatura, el curs, el perfil, l'autora i la data. A sota, els detalls del triat i la seva miniatura, i els botons per obrir, usar, imprimir, duplicar, esborrar, exportar i importar.](manual/capturas/ca/biblioteca.png)
+
+### Compartir amb altres centres
+«Exporta un paquet» desa en un fitxer `.imabiblio` el treball triat o tots els resultats de la cerca. «Importa un paquet» afegeix els d'un altre centre. Els que ja hi eren no es canvien, i el programa diu quins són. El paquet porta també el nom de qui va desar cada treball.
+
+## Registre d'impressions
+«Registre d'impressions» (Ctrl+Alt+R, al menú Aula) diu què s'ha imprès, per a qui i quants fulls. S'anota sol cada enviament a la impressora i cada fitxer `.prn` o `.ibe` que es desa, també els dels lots, les fitxes i la línia d'ordres. No s'anoten les pàgines de prova ni la de calibratge.
+
+1. **Filtra** per dates, impressora, alumne, grup o assignatura. El programa llegeix quantes anotacions i fulls hi ha.
+2. **Mira els totals** per mes, grup i assignatura a la pestanya «Totals» (Ctrl+Tab). També compten els fitxers desats; el resum diu quants d'aquests fulls no es van imprimir.
+3. **Reimprimeix** amb Retorn o amb «Reimprimeix». Surt exactament el mateix, encara que el projecte hagi canviat. Abans d'enviar es llegeix un resum i es pot canviar d'impressora.
+4. **Obre el projecte** d'on va sortir amb «Obre el projecte original», si es va desar i segueix al seu lloc.
+5. **Exporta la llista** a Excel o a CSV. Es proposa sense noms: els alumnes i els docents surten amb un codi, i s'oculten els camins i els títols amb noms d'alumnes. Revisa el fitxer abans de compartir-lo.
+
+![Finestra Registre d'impressions. A dalt, els filtres Període, Impressora, Des de, Fins a, Alumne, Grup i Assignatura. A la pestanya Impressions, tres anotacions amb la data, l'hora, el títol, el destinatari i els fulls. A sota, els botons Reimprimeix, Obre el projecte original, Exporta la llista i Preferències, i el resum de fulls.](manual/capturas/ca/registro.png)
+
+### Quant de temps es conserva
+A «Preferències» del registre es tria:
+- **Desar una còpia exacta** del que s'imprimeix. Està marcada. Sense ella no es pot reimprimir des del registre. Treure-la no esborra les còpies que ja hi ha.
+- **Esborrar el de cursos anteriors** en començar cada curs, l'1 de setembre. Està marcada. Si la treus, tria quants mesos es conserva.
+- **Esborrar ara el que és antic**, sense esperar.
+
+El que és antic s'esborra en obrir el programa, i la barra d'estat ho diu.
+
 ## Menú Accessibilitat
 «Aparença» canvia com es veu el programa. Els canvis es veuen al moment; Accepta els desa, Cancel·la els desfà i Restableix torna als inicials.
 
@@ -547,6 +686,11 @@ Les traduccions al català, basc i gallec estan pendents de revisió per parlant
 | Ctrl+M | Gràfica nova |
 | Ctrl+Maj+M | Figura nova |
 | Ctrl+Alt+M | Gràfic estadístic nou |
+| Ctrl+Alt+A | Alumnat |
+| Ctrl+Alt+F | Nova fitxa |
+| Ctrl+Alt+B | Biblioteca |
+| Ctrl+Alt+G | Desar a la biblioteca |
+| Ctrl+Alt+R | Registre d'impressions |
 | Ctrl+L | Veure en línia braille |
 | F2, Maj+F2 | Troballa següent o anterior de la revisió |
 | Ctrl+H | Repartir en diversos fulls |
@@ -606,6 +750,7 @@ La pàgina de calibratge i l'exportació per a paper microcapsulat són al menú
 |---|---|
 | Ctrl+S | Desar projecte |
 | Ctrl+Maj+S | Desar projecte com a |
+| Ctrl+Alt+G | Desar a la biblioteca |
 | Ctrl+Maj+X | Exportar l'estudi i la gràfica |
 | Ctrl+Maj+E | Exportar la còpia en tinta |
 | Ctrl+P | Imprimir l'estudi i la gràfica |
@@ -630,6 +775,7 @@ També serveixen les dreceres d'edició i de lletra de la finestra principal.
 |---|---|
 | Ctrl+S | Desar projecte |
 | Ctrl+Maj+S | Desar projecte com a |
+| Ctrl+Alt+G | Desar a la biblioteca |
 | Ctrl+Maj+X | Exportar el text i el dibuix |
 | Ctrl+Maj+E | Exportar la còpia en tinta |
 | Ctrl+P | Imprimir el text i el dibuix |
@@ -642,6 +788,29 @@ També serveixen les dreceres d'edició i de lletra de la finestra principal.
 | Ctrl+W | Tancar la finestra |
 
 També serveixen les dreceres d'edició i de lletra de la finestra principal.
+
+### A la finestra d'una fitxa
+| Tecles | Acció |
+|---|---|
+| Ctrl+S | Desar la fitxa |
+| Ctrl+Maj+S | Desar la fitxa com a |
+| Ctrl+Alt+G | Desar a la biblioteca |
+| Retorn a la llista d'exercicis | Editar l'exercici |
+| Supr a la llista d'exercicis | Eliminar l'exercici |
+| Alt+Amunt, Alt+Avall a la llista d'exercicis | Pujar o baixar l'exercici |
+| F5 | Previsualització |
+| Ctrl+AvPàg, Ctrl+RePàg a la previsualització | Pàgina següent o anterior |
+| Ctrl+P | Generar, imprimir o exportar |
+| Ctrl+W | Tancar la finestra |
+
+### A la biblioteca i al registre d'impressions
+| Tecles | Acció |
+|---|---|
+| Retorn a la llista | A la biblioteca, obrir una còpia; al registre, reimprimir |
+| Supr a la llista de la biblioteca | Esborrar el treball |
+| Ctrl+Tab al registre | Canviar entre les impressions i els totals |
+| F5 | Actualitzar la llista |
+| Ctrl+W | Tancar la finestra |
 
 ### Al mode exploració d'una gràfica
 | Tecles | Acció |
@@ -711,7 +880,7 @@ El diàleg d'imprimir té «Model d'impressora». Cada cua del Windows recorda e
 
 Les gràfiques i els dibuixos van sempre en fulls solts. El plegat en Z i el quadernet no s'han provat en cap model. El `.ibe` exportat i l'ordre `imprimir` fan servir fulls solts.
 
-![Diàleg d'imprimir. A dalt, el resum: llegibilitat 70, amb 2 errors, impressora Everest-D V5, paper A4 vertical i 2 pàgines en 2 fulls. A sota, el botó Revisar la llegibilitat, les caselles Doble cara i Numerar pàgines, les llistes Model d'impressora (Everest-D V5), Enquadernació del text (Fulls solts) i Envia per (fitxer .prn), el camp Fitxer i els botons per enviar i cancel·lar.](manual/capturas/ca/imprimir.png)
+![Diàleg d'imprimir. A dalt, el resum: llegibilitat 70, amb 2 errors, impressora Everest-D V5, paper A4 vertical i 2 pàgines en 2 fulls. A sota, el botó Revisar la llegibilitat, la llista Per a (cap), les caselles Doble cara i Numerar pàgines, les llistes Model d'impressora (Everest-D V5), Enquadernació del text (Fulls solts) i Envia per (fitxer .prn), els camps que no s'usen, desactivats, i els botons per enviar i cancel·lar.](manual/capturas/ca/imprimir.png)
 
 ## Calibratge
 Fes-lo la primera vegada i cada vegada que canviïs de paper.
@@ -741,7 +910,7 @@ Mesura també la distància de la vora esquerra i de la superior al primer punt:
 - **Els punts són febles**: puja els impactes per punt a 2 o 3. Triga més i pot perforar el paper prim.
 
 ## Si alguna cosa falla
-El programa explica què ha passat i què pots fer. Els detalls tècnics queden a `%APPDATA%\ImaBraille\registro.txt`; pot contenir noms de fitxers i carpetes. Les opcions són a `configuracion.json`, a la mateixa carpeta: si l'esborres amb el programa tancat, tornen les inicials.
+El programa explica què ha passat i què pots fer. Els detalls tècnics queden a `%APPDATA%\ImaBraille\registro.txt`; pot contenir noms de fitxers i carpetes. No és el registre d'impressions. Les opcions són a `configuracion.json`, a la mateixa carpeta: si l'esborres amb el programa tancat, tornen les inicials.
 
 ## Des de la línia d'ordres
 A la carpeta del programa (les ordres i les seves opcions són en castellà):
@@ -804,3 +973,11 @@ Els termes que fa servir el programa en els quatre idiomes. Les columnes de basc
 | abrir / guardar | obrir / desar | ireki / gorde | abrir / gardar |
 | deshacer / rehacer | desfer / refer | desegin / berregin | desfacer / refacer |
 | exportar / imprimir | exportar / imprimir | esportatu / inprimatu | exportar / imprimir |
+| alumno | alumne | ikaslea | alumno |
+| ficha | fitxa | fitxa | ficha |
+| ejercicio | exercici | ariketa | exercicio |
+| solucionario | solucionari | erantzunak | solucionario |
+| pauta | pauta | txantiloia | pauta |
+| variante | variant | aldaera | variante |
+| biblioteca | biblioteca | liburutegia | biblioteca |
+| registro de impresiones | registre d'impressions | inprimaketa-erregistroa | rexistro de impresións |

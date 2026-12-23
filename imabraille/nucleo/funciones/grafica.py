@@ -89,7 +89,7 @@ def dibujar(
     """
     if opciones.misma_escala:
         ventana = con_misma_escala(ventana, pagina)
-    for estudio in estudios:
+    for estudio in estudios or (None,):
         comprobar_ventana(ventana, estudio, pagina)
     return _Dibujo(modelo, estudios, Escala(ventana, pagina), opciones).dibujar(tuple(regiones))
 

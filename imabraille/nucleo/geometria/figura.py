@@ -14,7 +14,7 @@ from imabraille.nucleo.funciones.estilos import PATRONES, aplicar_patron
 from imabraille.nucleo.funciones.modelo import Estilo
 from imabraille.nucleo.funciones.numeros import escribir_aproximado
 from imabraille.nucleo.funciones.simbolos import JuegoSimbolos, Posicion, Simbolo, colocar
-from imabraille.nucleo.funciones.ventana import Escala, Ventana
+from imabraille.nucleo.funciones.ventana import Escala
 from imabraille.nucleo.legibilidad.origen import MapaOrigen, Registro
 from imabraille.nucleo.malla import MallaPuntos
 from imabraille.nucleo.pagina import Pagina
@@ -25,8 +25,8 @@ from imabraille.nucleo.vectorial import TipoTrazo
 
 from .elementos import Circular, Elemento, Elipse, Lineal, Poligono, TipoLinea
 from .encaje import encajar
-from .exactos import ErrorGeometria
 from .marcas import Esquina, Lado, avisos_de_marcas, esquinas_de, lados_de
+from .modelo_figura import Figura
 from .nombres import ClaveFigura, en_mm, lugares
 from .recorte import Recorte
 from .simbolos_figura import simbolos_de
@@ -38,26 +38,6 @@ from .trazado import (
 
 LADO_MIN_MM = 10.0
 SEPARACION_CLAVE = 4  # puntos desde el lugar hasta el centro de su clave
-
-
-@dataclass(frozen=True)
-class Figura:
-    """Elementos en un plano. Sin `mm_por_unidad` ni `ventana`, la figura se ajusta a la página.
-
-    `ventana` es la parte del plano que se dibuja; lo que sale de ella se recorta.
-    """
-
-    elementos: tuple[Elemento, ...]
-    ejes: bool = False
-    mm_por_unidad: float | None = None
-    ventana: Ventana | None = None
-
-    def __post_init__(self) -> None:
-        if not self.elementos:
-            raise ErrorGeometria(M_("La figura no tiene ningún elemento"))
-        mm = self.mm_por_unidad
-        if mm is not None and not (math.isfinite(mm) and mm > 0):
-            raise ErrorGeometria(M_("La escala debe ser mayor que 0 mm por unidad"))
 
 
 @dataclass(frozen=True)
@@ -76,7 +56,9 @@ class FiguraTactil:
 
 def dibujar_figura(figura: Figura, pagina: Pagina) -> FiguraTactil:
     """Lanza `ErrorGeometria` si la figura no cabe y `ErrorTraduccion` si no hay braille."""
-    escala = encajar(figura.elementos, figura.ejes, figura.mm_por_unidad, pagina, figura.ventana)
+    escala = encajar(
+        figura.elementos + figura.ocultos, figura.ejes, figura.mm_por_unidad, pagina,
+        figura.ventana)
     return _Dibujo(figura, escala, MallaPuntos(pagina)).dibujar({})
 
 

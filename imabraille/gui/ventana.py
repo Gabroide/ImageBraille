@@ -24,7 +24,6 @@ from imabraille.gui.revision_imagen import RevisorImagen
 from imabraille.gui.salida import Salida
 from imabraille.gui.tarea import Tarea
 from imabraille.gui.teclas import cambiar_panel
-from imabraille.gui.ventana_dibujo import VentanaDibujo
 from imabraille.gui.ventana_texto import VentanaTexto
 from imabraille.gui.vista import Vista
 from imabraille.i18n import _, traducir
@@ -288,7 +287,7 @@ class Ventana(wx.Frame):
 
     def _al_cerrar(self, evento: wx.CloseEvent) -> None:
         if evento.CanVeto() and not (
-            all(v.confirmar_cambios() for v in self.GetChildren() if isinstance(v, (VentanaTexto, VentanaDibujo)))
+            all(v.confirmar_cambios() for v in self.GetChildren() if hasattr(v, "confirmar_cambios"))
             and self.archivo.confirmar_cambios()
         ):
             evento.Veto()

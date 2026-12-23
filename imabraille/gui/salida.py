@@ -7,18 +7,22 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from imabraille.gui.aula.selector import SelectorDestinatario, pedir_destinatarios
 from imabraille.gui.caras import ID_REVISAR, DialogoExportar
 from imabraille.gui.dialogo_imprimir import DialogoImprimir
 from imabraille.gui.resumen_impresion import avisos_resultado
 from imabraille.gui.dialogo_tinta import DialogoTinta
 from imabraille.gui.dialogos_archivo import elegir_exportacion, mostrar_error
 from imabraille.i18n import _, traducir
+from imabraille.impresion.anotacion import registrar
 from imabraille.impresion.calibracion import pagina_calibracion
 from imabraille.impresion.canales import CanalArchivo, ErrorEnvio
 from imabraille.impresion.exportadores import FORMATOS_IMAGEN, Formato, exportar
 from imabraille.impresion.tinta_pdf import OpcionesTinta, exportar_tinta
 from imabraille.nucleo.ajustes_microcapsulado import AjustesMicrocapsulado
 from imabraille.nucleo.ajustes_tinta import AjustesTinta
+from imabraille.nucleo.aula.alumnado import Alumno
+from imabraille.nucleo.aula.registro import Procedencia
 from imabraille.nucleo.braille.tablas import tabla_de_idioma
 from imabraille.nucleo.braille.traductor import ErrorTraduccion
 from imabraille.nucleo.caras import hay_texto, repartir
@@ -59,6 +63,12 @@ class Salida:
         """Revisa los gráficos de las páginas. None si solo hay texto."""
         with wx.BusyCursor():
             return resumir(paginas, PERFILES[self.perfil])
+
+    def _revisar(self, para: SelectorDestinatario, al_revisar: Callable[[], None]) -> None:
+        """Lleva a los hallazgos, que se buscan con el perfil del alumno elegido."""
+        if isinstance(para.elegido, Alumno):
+            self.poner_perfil(para.elegido.perfil)
+        wx.CallAfter(al_revisar)
 
     def _resultado_listo(self) -> Resultado | None:
         """Resultado al día y con puntos, o None tras avisar del motivo."""
@@ -119,7 +129,8 @@ class Salida:
         (paginas, avisos), hojas = compuestas, self._ventana.proceso.hojas
         destino = self.exportar_paginas(
             self._ventana, _("Exportar imagen"), self._ventana.archivo.nombre_salida, paginas,
-            self._ventana.proceso.hoja, FORMATOS_IMAGEN, self._ventana.revision.ir_al_primero)
+            self._ventana.proceso.hoja, FORMATOS_IMAGEN, self._ventana.revision.ir_al_primero,
+            self._ventana.archivo.ruta)
         if destino is None:
             return
         ruta, formato = destino[:2]
@@ -139,12 +150,13 @@ class Salida:
     def exportar_paginas(
         self, padre: wx.Window, titulo: str, nombre: str, paginas: Sequence[PaginaBraille],
         pagina: Pagina, formatos: Sequence[Formato],
-        al_revisar: Callable[[], None] | None = None,
+        al_revisar: Callable[[], None] | None = None, proyecto: Path | None = None,
     ) -> tuple[Path, Formato, int] | None:
         """Pide la ruta y escribe el archivo. None si se cancela o falla, ya avisado.
 
         Al numerar puede haber más páginas: devuelve también las que se han escrito. Si el usuario
-        prefiere ver los hallazgos de la revisión, no exporta y llama a `al_revisar`.
+        prefiere ver los hallazgos de la revisión, no exporta y llama a `al_revisar`. `proyecto`
+        es el archivo del que sale, para el registro de impresiones.
         """
         destino = elegir_exportacion(padre, titulo, nombre, formatos)
         if destino is None:
@@ -153,18 +165,21 @@ class Salida:
         reparto = repartir([paginas], doble_cara=False)
         con_caras = formato is Formato.IBE and hay_texto([paginas])
         legibilidad = self.legibilidad(paginas)
-        if con_caras or legibilidad is not None:
+        destinatarios, elegido = pedir_destinatarios(padre), None
+        if con_caras or legibilidad is not None or destinatarios:
             with DialogoExportar(
                 padre, paginas, pagina, self.opciones, con_caras, legibilidad,
-                al_revisar is not None,
+                al_revisar is not None, destinatarios,
             ) as dialogo:
                 self._ventana.apariencia.preparar(dialogo)
                 respuesta = dialogo.ShowModal()
-                if respuesta == wx.ID_OK and con_caras:
-                    self.opciones = dialogo.controles.recordar(self.opciones)
-                    reparto = dialogo.controles.reparto
-            if respuesta == ID_REVISAR:
-                wx.CallAfter(al_revisar)
+                if respuesta == wx.ID_OK:
+                    reparto, elegido = dialogo.reparto, dialogo.para.elegido
+                    legibilidad = dialogo.para.legibilidad
+                    if con_caras:
+                        self.opciones = dialogo.controles.recordar(self.opciones)
+                elif respuesta == ID_REVISAR:
+                    self._revisar(dialogo.para, al_revisar)
             if respuesta != wx.ID_OK:
                 return None
             self._ventana.archivo.guardar_configuracion()
@@ -176,6 +191,11 @@ class Salida:
         except (ErrorEnvio, ValueError) as error:
             mostrar_error(padre, _("No se pudo exportar"), error)
             return None
+        if formato is Formato.IBE:
+            procedencia = Procedencia.de(nombre, proyecto, legibilidad, elegido)
+            aviso = registrar([datos], procedencia, pagina.modelo)
+            if aviso is not None:
+                mostrar_error(padre, _("Registro de impresiones"), aviso)
         return ruta, formato, len(reparto.paginas)
 
     def exportar_copia(self) -> None:
@@ -227,7 +247,8 @@ class Salida:
             paginas, avisos = compuestas
             self._imprimir(
                 self._ventana.archivo.nombre_salida, paginas, self._ventana.proceso.hoja,
-                [*avisos_resultado(resultado), *avisos], self.legibilidad(paginas))
+                [*avisos_resultado(resultado), *avisos], self.legibilidad(paginas),
+                self._ventana.archivo.ruta)
 
     def calibrar(self) -> None:
         """Imprime la página de calibración con el papel y la distancia elegidos."""
@@ -240,32 +261,36 @@ class Salida:
 
     def _imprimir(
         self, nombre: str, paginas: Sequence[PaginaBraille], pagina: Pagina, avisos: list[str],
-        legibilidad: Legibilidad | None = None,
+        legibilidad: Legibilidad | None = None, proyecto: Path | None = None,
     ) -> None:
         if self.imprimir_paginas(
             self._ventana, nombre, [paginas], pagina, avisos, legibilidad,
-            self._ventana.revision.ir_al_primero
+            self._ventana.revision.ir_al_primero, proyecto=proyecto
         ):
             self._ventana.estado(_("Trabajo enviado."))
 
     def imprimir_paginas(
         self, padre: wx.Window, nombre: str, documentos: Sequence[Sequence[PaginaBraille]],
         pagina: Pagina, avisos: list[str], legibilidad: Legibilidad | None = None,
-        al_revisar: Callable[[], None] | None = None,
+        al_revisar: Callable[[], None] | None = None, con_destinatario: bool = True,
+        proyecto: Path | None = None, procedencias: Sequence[Procedencia] | None = None,
     ) -> bool:
         """Abre el diálogo de imprimir y recuerda la impresora. True si se envió.
 
         Cada documento se numera aparte y, a doble cara, empieza en una hoja nueva. `al_revisar`
-        lleva a los hallazgos si el usuario lo pide en vez de imprimir.
+        lleva a los hallazgos si el usuario lo pide en vez de imprimir. Sin `con_destinatario` no
+        se pregunta para quién es. En el registro de impresiones se anota cada documento con su
+        procedencia o, si es uno solo, con el nombre y el archivo del `proyecto`.
         """
         with DialogoImprimir(
             padre, nombre, documentos, pagina, avisos, self.opciones, legibilidad,
-            al_revisar is not None,
+            al_revisar is not None, pedir_destinatarios(padre) if con_destinatario else None,
+            procedencias or [Procedencia.de(nombre, proyecto, legibilidad)],
         ) as dialogo:
             self._ventana.apariencia.preparar(dialogo)
             respuesta = dialogo.ShowModal()
             if respuesta == ID_REVISAR:
-                wx.CallAfter(al_revisar)
+                self._revisar(dialogo.para, al_revisar)
             if respuesta != wx.ID_OK:
                 return False
             self.opciones = dialogo.opciones

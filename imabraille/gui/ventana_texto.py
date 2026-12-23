@@ -250,7 +250,8 @@ class VentanaTexto(wx.Frame):
         if not paginas:
             return False
         destino = self._principal.salida.exportar_paginas(
-            self, _("Exportar braille"), self._nombre, paginas, self._pagina, FORMATOS_TEXTO)
+            self, _("Exportar braille"), self._nombre, paginas, self._pagina, FORMATOS_TEXTO,
+            proyecto=self._ruta)
         if destino is None:
             return False
         self.braille.SetModified(False)
@@ -270,7 +271,7 @@ class VentanaTexto(wx.Frame):
         """Imprime el braille con el diálogo común."""
         paginas = self._paginas()
         if paginas and self._principal.salida.imprimir_paginas(
-            self, self._nombre, [paginas], self._pagina, []
+            self, self._nombre, [paginas], self._pagina, [], proyecto=self._ruta
         ):
             self._avisar(_("Trabajo enviado."))
 
